@@ -28,7 +28,9 @@ export default {
           "sans-serif",
         ],
         // Editorial display voice — h1–h3 only (see docs/DESIGN.md)
-        display: ["Lora", "ui-serif", "Georgia", "Cambria", "Times New Roman", "serif"],
+        display: ["Newsreader Variable", "ui-serif", "Georgia", "Cambria", "Times New Roman", "serif"],
+        // Handwritten accents — conversational lines only, never labels or body copy
+        hand: ["Caveat", "Segoe Script", "Bradley Hand", "cursive"],
         mono: [
           "Space Mono",
           "ui-monospace",
@@ -40,7 +42,7 @@ export default {
           "Courier New",
           "monospace",
         ],
-        serif: ["Lora", "ui-serif", "Georgia", "Cambria", "Times New Roman", "Times", "serif"],
+        serif: ["Newsreader Variable", "ui-serif", "Georgia", "Cambria", "Times New Roman", "Times", "serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -98,6 +100,7 @@ export default {
         card: "var(--shadow-card)",
         lift: "var(--shadow-lift)",
         glow: "var(--shadow-glow)",
+        portrait: "var(--shadow-portrait)",
       },
       keyframes: {
         "typing-dot": {

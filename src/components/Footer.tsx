@@ -14,9 +14,9 @@ export const Footer = () => {
   return (
     <footer className="border-t border-border/70 px-4 py-10 sm:px-6">
       <div className="mx-auto w-full max-w-6xl">
-        {pathname === "/" ? (
+        {showQuote ? (
           <blockquote className="mb-8 border-b border-border/50 pb-8 text-center">
-            <p className="font-display text-xl italic leading-relaxed text-foreground sm:text-2xl">
+            <p className="font-display text-xl font-medium leading-relaxed text-foreground sm:text-2xl">
               &ldquo;{quote.text}&rdquo;
             </p>
             <cite className="mt-2 block text-xs not-italic text-muted-foreground">— {quote.author}</cite>
