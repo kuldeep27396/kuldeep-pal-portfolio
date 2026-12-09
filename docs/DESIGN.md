@@ -32,7 +32,7 @@ When editing UI with an AI agent, paste this file (or point the agent at it) fir
 | `--background-end` | `38 30% 93%` | Bottom of the page wash |
 | `--foreground` | `214 30% 16%` ink | Body text |
 | `--card` | `0 0% 100%` | Cards, raised surfaces (the 30) |
-| `--primary` | `18 65% 44%` terracotta | Accent (the 10): CTAs, active states |
+| `--primary` | `18 72% 30%` terracotta | Accent (the 10): CTAs, active states. Lightness 30% keeps small primary text ≥4.5:1 on card/white |
 | `--secondary` | `202 23% 24%` deep slate-teal | Secondary emphasis |
 | `--muted` / `--muted-foreground` | `38 24% 89%` / `212 18% 34%` | Quiet surfaces / secondary text |
 | `--accent` | `188 28% 86%` pale cyan | Page-top wash, hover tints |
@@ -66,7 +66,8 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 
 | Family | Variable | Role |
 | --- | --- | --- |
-| **Lora** (serif) | `font-display` | h1–h3 display headings. The site's voice. |
+| **Newsreader** (serif, optical-size variable) | `font-display` | h1–h3 display headings. The site's voice. |
+| **Caveat** (handwriting, 600) | `font-hand` | The person behind the work: a greeting, a note, a one-line quip |
 | **Inter** (sans) | `font-sans` | Body text, UI labels, h4–h6, buttons |
 | **Space Mono** | `font-mono` | Code, real data, measurements only — never as a "technical" costume |
 
@@ -74,10 +75,11 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 
 | Step | Size | Weight | Family | Notes |
 | --- | --- | --- | --- | --- |
-| Display | `clamp(2.75rem, 6vw, 4rem)` / 1.05 | 600 | Lora | Hero statement; tracking −0.025em |
-| h1 (page title) | `text-3xl sm:text-4xl` | 600 | Lora | tracking −0.025em |
-| h2 (section) | `text-2xl sm:text-3xl` | 600 | Lora | tracking −0.02em |
-| h3 (card title) | `text-lg`–`text-xl` | 600 | Inter | |
+| Display | `clamp(2.5rem, 6.2vw, 4.25rem)` / 1.04 | 500 | Newsreader | Hero statement; tracking −0.02em |
+| h1 (page title) | `text-3xl sm:text-4xl` | 600 | Newsreader | tracking −0.025em |
+| h2 (section) | `text-2xl sm:text-3xl` | 600 | Newsreader | tracking −0.02em |
+| h3 (card title) | `text-[15px]`–`text-xl` | 600 | Newsreader | |
+| Handwritten | `text-2xl`–`text-3xl` | 600 | Caveat | Small x-height: set it about 1.5× the body size it should read as |
 | Body | `16px` / 1.7 | 400 | Inter | measure `65–75ch` (`.text-measure`) |
 | Secondary | `14px` | 400 | Inter | `text-muted-foreground` |
 | Small | `13px` | 400 | Inter | metadata |
@@ -86,6 +88,15 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 **Rules**
 - Headings are balanced (`text-wrap: balance`) and get **more space above than below**.
 - No kicker/eyebrow labels above headings. The heading carries its own weight.
+- **The handwritten voice speaks in sentences, never in labels.** It is for things a person
+  would say — the hero greeting, the note on the portrait, a trip's one-liner. Never for
+  navigation, tag pills, buttons, numbers, or body copy. At most one handwritten line per
+  section, always in `--primary`.
+- **Handwritten lead-in:** a `font-hand` phrase may sit on the *same baseline* as a serif
+  heading (`flex items-baseline`) — "off the clock *Beyond the desk*". That is the one
+  sanctioned pairing; it is not licence for an eyebrow above the heading.
+- Only the roman face of Newsreader is loaded. Emphasis inside display type comes from
+  weight or size, not italics.
 - Numbers that measure things (stats, dates, counts) use `.tnum` (tabular numerals).
 
 ## 4. Spacing & layout
@@ -105,6 +116,26 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 - One card recipe: `bg-card rounded-xl` + either `shadow-card` (at rest) or `shadow-soft`
   (nested/quiet). Hover lift = `hover:shadow-lift` + `hover:-translate-y-0.5`, transition 200ms.
 - Shadows always carry offset + blur. A zero-offset colored halo is decoration, not depth.
+- `shadow-portrait` is the one deeper drop: a framed photo should sit further off the page
+  than a card.
+- **One organic shape.** `.shape-blob` (`--shape-blob`) frames the hero portrait only. It is
+  a photo shape with its own token — never apply it to cards, buttons, or avatars elsewhere.
+
+## Photos
+
+Real photography is welcome, but it only appears inside the two frames below, so the page
+keeps one radius story.
+
+- **Pinned labels** sit on a photo, not beside it: a white `bg-card` chip (`rounded-md`,
+  `shadow-card`, 13px semibold `text-primary`, rotated ≤3°) for a place, and a handwritten
+  note (`font-hand` on `tone-frontend-bg/90`, rotated ≤6°) for a voice. A photo carries at
+  most three labels, and they hang over the frame's edge.
+- **Photo card:** `rounded-xl bg-card shadow-soft`, a 4:3 photo, location chip top-left,
+  serif title, handwritten quip, two-line story. Cards tilt ±1° and straighten on hover.
+  Clicking the photo opens the **photo viewer**: the image over a dimmed page inside a
+  Radix dialog, where any click or Escape closes it.
+- Photos are real, own, landscape, about 1200px wide. A photo that does not exist yet is a
+  labelled placeholder, never stock imagery.
 
 ## 6. Motion
 
@@ -119,7 +150,7 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 
 ## 7. Component recipes
 
-- **PageHeader:** h1 (Lora) + one-sentence lede (`text-measure text-muted-foreground`). No eyebrow.
+- **PageHeader:** h1 (Newsreader) + one-sentence lede (`text-measure text-muted-foreground`). No eyebrow.
 - **Card:** the one recipe above. Content order: title, description, meta. No icon-tile
   decorations unless the icon carries information.
 - **TagPill:** `rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground`.
@@ -137,7 +168,7 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 - [ ] Icon-only controls have `aria-label`
 - [ ] Mobile menu: `aria-expanded` + `aria-controls`; Radix Sheet for focus trapping
 - [ ] Modals/tooltips use Radix primitives with dialog semantics and Escape-to-close
-- [ ] Touch targets ≥ 44×44px on mobile
+- [ ] Touch targets ≥ 24×24px on mobile (WCAG 2.2 §2.5.8)
 - [ ] `prefers-reduced-motion` yields a still, fully usable page
 - [ ] Heading order is logical (one h1 per page, no skipped levels)
 
@@ -155,6 +186,7 @@ Run before finishing any UI change:
 3. Spacing snaps to the 4px grid; groups are tighter than the gaps between them.
 4. Type hierarchy is obvious when you squint: display, headings, body, meta are distinct steps.
 5. No eyebrow labels, no gradient text outside the hero accent word, no decorative glass/blur.
-6. Hover/disabled/loading/error states exist for every interactive element.
-7. Both 1440px and 390px look intentional; nothing overflows, nothing is cramped.
-8. Squint test passes: the page reads as blocks with clear priority, not as even tiles.
+6. The handwritten face appears only in sentences — at most one per section, never as a label.
+7. Hover/disabled/loading/error states exist for every interactive element.
+8. Both 1440px and 390px look intentional; nothing overflows, nothing is cramped.
+9. Squint test passes: the page reads as blocks with clear priority, not as even tiles.

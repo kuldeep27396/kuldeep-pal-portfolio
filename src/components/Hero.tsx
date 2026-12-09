@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ExternalLink, CalendarDays, Send } from "lucide-react";
+import { CalendarDays, ExternalLink, MapPin, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SocialRow } from "@/components/SocialRow";
 import { enterOnMount, EASE_OUT } from "@/lib/motion";
@@ -21,11 +21,78 @@ const highlights = [
   },
 ];
 
+/**
+ * Portrait as a pinned photo: the cutout inside an organic frame, with a
+ * handwritten note and a location label stuck to it (see docs/DESIGN.md §7).
+ */
+const Portrait = () => (
+  <div className="relative mx-auto w-full max-w-[290px] sm:max-w-[360px]">
+    {/* The frame clips the shoulders like a real crop, so the cutout needs no mask */}
+    <div className="shape-blob relative aspect-[4/5] overflow-hidden shadow-portrait">
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(80% 55% at 50% 30%, hsl(var(--card) / 0.75), transparent 70%), linear-gradient(170deg, hsl(var(--accent)), hsl(var(--muted)) 55%, hsl(var(--tone-frontend-bg)))",
+        }}
+        aria-hidden="true"
+      />
+      <img
+        src="/profile.webp"
+        alt="Kuldeep Pal"
+        width={800}
+        height={1067}
+        className="absolute left-1/2 top-[-6%] w-[112%] max-w-none -translate-x-1/2"
+        fetchPriority="high"
+      />
+    </div>
+
+    <motion.span
+      initial={{ opacity: 0, y: 8, rotate: -6 }}
+      animate={{ opacity: 1, y: 0, rotate: -6 }}
+      transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.45 }}
+      className="absolute -left-2 top-3 bg-tone-frontend-bg/90 px-3.5 py-1 font-hand text-xl leading-tight text-tone-frontend-fg shadow-soft sm:-left-5 sm:top-4 sm:px-4 sm:text-2xl"
+    >
+      backend is my craft
+    </motion.span>
+
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.4 }}
+      className="absolute -bottom-3 right-0 rotate-3 sm:-bottom-4 sm:-right-2"
+    >
+      <p className="flex items-center gap-1.5 rounded-md bg-card px-3.5 py-2 shadow-card">
+        <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+        <span className="text-[13px] font-semibold text-primary">Bengaluru, India</span>
+      </p>
+    </motion.div>
+
+    <motion.a
+      href="https://linkedin.com/in/kuldeep27396/recent-activity/articles/"
+      target="_blank"
+      rel="noopener noreferrer"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.5 }}
+      className="absolute -left-2 bottom-[12%] -rotate-2 rounded-xl border border-border/70 bg-card px-3.5 py-2.5 shadow-card transition-shadow hover:shadow-lift sm:-left-8 sm:bottom-[17%] sm:-rotate-1"
+    >
+      <div className="flex items-center gap-2">
+        <ExternalLink className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+        <div>
+          <p className="text-xs font-semibold">Writing on LinkedIn &amp; Medium</p>
+          <p className="text-xs text-muted-foreground">12k+ reads on data &amp; AI</p>
+        </div>
+      </div>
+    </motion.a>
+  </div>
+);
+
 export const Hero = () => {
   return (
     <section className="min-h-screen flex items-center py-16 sm:py-20 px-4 sm:px-6">
       <div className="mx-auto w-full max-w-6xl">
-        <div className="grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 items-center">
+        <div className="grid gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 items-center">
           <motion.div {...enterOnMount} className="space-y-7">
             <div className="inline-flex items-center gap-2 rounded-full bg-tone-backend-bg px-3.5 py-1.5">
               <span className="h-2 w-2 rounded-full bg-tone-backend-fg" aria-hidden="true" />
@@ -35,12 +102,10 @@ export const Hero = () => {
             </div>
 
             <div>
-              <h1 className="text-display">
+              <p className="font-hand text-3xl leading-none text-primary">hey, I&rsquo;m Kuldeep &mdash;</p>
+              <h1 className="mt-2 text-display">
                 Building <span className="gradient-text">production systems</span> across backend, data &amp; AI.
               </h1>
-              <p className="mt-5 text-lg sm:text-xl text-muted-foreground">
-                Kuldeep Pal · Bengaluru, India.
-              </p>
             </div>
 
             <p className="text-measure text-base sm:text-lg text-muted-foreground leading-relaxed">
@@ -87,52 +152,9 @@ export const Hero = () => {
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.2 }}
-            className="relative flex justify-center lg:justify-end"
+            className="relative flex justify-center lg:justify-end lg:pr-4"
           >
-            <div className="relative">
-              <div
-                className="h-[23rem] sm:h-[26rem] md:h-[28rem]"
-                style={{ filter: "drop-shadow(0 20px 28px hsl(212 30% 16% / 0.14))" }}
-              >
-                {/* Transparent cutout sits directly on the page canvas. The mask
-                    dissolves the canvas-cut edges (shoulders/bottom) into the
-                    page — a mask always matches the background behind it. */}
-                <img
-                  src="/profile.webp"
-                  alt="Kuldeep Pal"
-                  width={800}
-                  height={1067}
-                  className="h-full w-auto"
-                  style={{
-                    maskImage:
-                      "linear-gradient(to bottom, black 80%, transparent 99%), linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%)",
-                    maskComposite: "intersect",
-                    WebkitMaskImage:
-                      "linear-gradient(to bottom, black 80%, transparent 99%), linear-gradient(to right, transparent 0%, black 16%, black 84%, transparent 100%)",
-                    WebkitMaskComposite: "source-in",
-                  }}
-                  fetchPriority="high"
-                />
-              </div>
-
-              <motion.a
-                href="https://linkedin.com/in/kuldeep27396/recent-activity/articles/"
-                target="_blank"
-                rel="noopener noreferrer"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.45 }}
-                className="absolute bottom-10 right-0 rounded-xl border border-border/70 bg-card px-3.5 py-2.5 shadow-card transition-shadow hover:shadow-lift sm:right-2"
-              >
-                <div className="flex items-center gap-2">
-                  <ExternalLink className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-                  <div>
-                    <p className="text-xs font-semibold">Writing on LinkedIn &amp; Medium</p>
-                    <p className="text-xs text-muted-foreground">12k+ reads on data &amp; AI</p>
-                  </div>
-                </div>
-              </motion.a>
-            </div>
+            <Portrait />
           </motion.div>
         </div>
       </div>

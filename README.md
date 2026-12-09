@@ -43,6 +43,14 @@ npm run sync:articles
 
 `npm run build` already runs this via the `prebuild` hook — no manual step needed for deployments.
 
+## Travel Stories
+
+The home page has an optional "Beyond the desk" section for travel stories. Add a landscape photo
+(about 1200px wide) at `public/travel/<id>.jpg` and an entry in `src/data/travel.ts`.
+
+While the list is empty the section is hidden on the live site; `npm run dev` shows labelled sample
+cards so the layout can be reviewed first.
+
 ## Deployment
 
 Vercel (see `vercel.json`). The SPA rewrite rules also work out of the box on Netlify and Cloudflare Pages if you prefer those hosts.
