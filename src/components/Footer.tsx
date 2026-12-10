@@ -30,7 +30,7 @@ const ContactCta = () => (
         </p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-shrink-0">
-        <Button size="lg" asChild className="shadow-glow">
+        <Button size="lg" asChild>
           <Link to="/#contact">
             <Send className="w-4 h-4" aria-hidden="true" />
             Get in Touch
@@ -45,6 +45,7 @@ const ContactCta = () => (
           <a href="https://cal.com/kuldeep.pal/meet-kuldeep" target="_blank" rel="noopener noreferrer">
             <CalendarDays className="w-4 h-4" aria-hidden="true" />
             Book a Call
+            <span className="sr-only">(opens in new tab)</span>
           </a>
         </Button>
       </div>
@@ -57,7 +58,8 @@ export const Footer = ({ closingCta = true }: { closingCta?: boolean }) => {
   const isHome = pathname === "/";
 
   return (
-    <>
+    // The closing band sits inside the footer landmark, so no content falls outside one
+    <footer>
       {closingCta && !isHome ? (
         <div className="px-4 pb-12 sm:px-6 sm:pb-16">
           <div className="mx-auto w-full max-w-6xl">
@@ -66,7 +68,7 @@ export const Footer = ({ closingCta = true }: { closingCta?: boolean }) => {
         </div>
       ) : null}
 
-      <footer className="border-t border-border/70 px-4 py-10 sm:px-6">
+      <div className="border-t border-border/70 px-4 py-10 sm:px-6">
         <div className="mx-auto w-full max-w-6xl">
           {isHome ? (
             <blockquote className="mb-8 border-b border-border/50 pb-8 text-center">
@@ -88,7 +90,7 @@ export const Footer = ({ closingCta = true }: { closingCta?: boolean }) => {
             <p className="text-sm text-muted-foreground">Bengaluru, India © {new Date().getFullYear()}</p>
           </div>
         </div>
-      </footer>
-    </>
+      </div>
+    </footer>
   );
 };

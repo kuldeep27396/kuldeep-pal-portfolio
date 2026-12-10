@@ -104,7 +104,7 @@ export const ChatAgent = () => {
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-11 right-0 whitespace-nowrap rounded-lg border border-border/70 bg-card px-3 py-1.5 text-xs font-medium opacity-0 shadow-soft transition-opacity group-hover:opacity-100"
               >
-                Ask my AI assistant
+                Ask Kuldeep&rsquo;s AI assistant
               </div>
             </motion.div>
           )}
@@ -121,15 +121,10 @@ export const ChatAgent = () => {
                 <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-tone-ai-bg text-tone-ai-fg">
                   <Bot className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <div>
-                  <DialogPrimitive.Title className="text-base font-semibold">
-                    Kuldeep’s AI Assistant
-                  </DialogPrimitive.Title>
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 rounded-full bg-tone-backend-fg" aria-hidden="true" />
-                    <span className="text-xs text-muted-foreground">Online</span>
-                  </div>
-                </div>
+                {/* No "Online" label: nothing on the page can know whether the assistant is reachable */}
+                <DialogPrimitive.Title className="text-base font-semibold">
+                  Kuldeep&rsquo;s AI Assistant
+                </DialogPrimitive.Title>
               </div>
               <DialogPrimitive.Close asChild>
                 <Button variant="ghost" size="icon" aria-label="Close chat">
@@ -198,14 +193,19 @@ export const ChatAgent = () => {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask about my work, skills, or projects…"
-                  className="w-full rounded-xl border border-border/70 bg-background px-4 py-3 pr-12 text-sm transition-colors focus:border-primary focus:outline-none"
+                  placeholder="Ask about Kuldeep’s work, skills, or projects…"
+                  enterKeyHint="send"
+                  autoComplete="off"
+                  // 16px on phones (iOS zooms the page under a smaller focused field);
+                  // the outline is the field's only edge, so it needs 3:1 like the form's
+                  className="h-[52px] w-full rounded-xl border border-input bg-background pl-4 pr-14 text-base transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-sm"
                 />
+                {/* 44×44, whatever the input's height */}
                 <button
                   type="submit"
                   disabled={!input.trim() || isLoading}
                   aria-label="Send message"
-                  className="absolute bottom-2 right-2 top-2 flex w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
+                  className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
                 </button>
