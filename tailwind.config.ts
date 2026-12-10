@@ -100,7 +100,6 @@ export default {
         soft: "var(--shadow-soft)",
         card: "var(--shadow-card)",
         lift: "var(--shadow-lift)",
-        glow: "var(--shadow-glow)",
         portrait: "var(--shadow-portrait)",
       },
       keyframes: {

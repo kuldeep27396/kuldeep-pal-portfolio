@@ -93,69 +93,75 @@ export const Hero = () => {
   return (
     <section className="min-h-screen flex items-center py-16 sm:py-20 px-4 sm:px-6">
       <div className="mx-auto w-full max-w-6xl">
-        <div className="grid gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-16 items-center">
+        {/* Three grid children in reading order: the pitch, the portrait, the proof. Phones stack
+            them as they are, so the photo lands in the first screen; from lg the portrait owns the
+            right column across both rows. */}
+        <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:grid-rows-[auto_auto] lg:items-center lg:gap-x-16 lg:gap-y-0">
           <motion.div {...enterOnMount} className="space-y-7">
-            <div className="inline-flex items-center gap-2 rounded-full bg-tone-backend-bg px-3.5 py-1.5">
-              <span className="h-2 w-2 rounded-full bg-tone-backend-fg" aria-hidden="true" />
-              <span className="text-sm font-medium text-tone-backend-fg">
-                Senior Software Engineer · Walmart Global Tech
+            <div className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-tone-backend-bg px-2.5 py-1.5 sm:gap-2 sm:px-3.5">
+              <span className="h-2 w-2 shrink-0 rounded-full bg-tone-backend-fg" aria-hidden="true" />
+              {/* Each part stays whole, so a narrow screen wraps after the dot, never inside the
+                  employer's name. Below 380px the label steps down one size and fits on one line. */}
+              <span className="min-w-0 text-xs font-medium text-tone-backend-fg min-[380px]:text-[13px] sm:text-sm">
+                <span className="whitespace-nowrap">Senior Software Engineer ·</span>{" "}
+                <span className="whitespace-nowrap">Walmart Global Tech</span>
               </span>
             </div>
 
             <div>
               <p className="font-hand text-3xl leading-none text-primary">hey, I&rsquo;m Kuldeep &mdash;</p>
-              <h1 className="mt-2 text-display">
-                Building <span className="gradient-text">production systems</span> across backend, data &amp; AI.
-              </h1>
+              <h1 className="mt-2 text-display">Building production systems across backend, data &amp; AI.</h1>
             </div>
 
             <p className="text-measure text-base sm:text-lg text-muted-foreground leading-relaxed">
               I build production software where backend design, large-scale data, and intelligent systems
               come together — with strong ownership across APIs, data platforms, and AI agents.
             </p>
-
-            <ul className="space-y-3">
-              {highlights.map((item, index) => (
-                <motion.li
-                  key={item.title}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.15 + index * 0.06 }}
-                  className="flex items-start gap-3 text-sm sm:text-base"
-                >
-                  <span className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-                  <span className="text-muted-foreground">
-                    <span className="font-medium text-foreground">{item.title}</span> — {item.detail}
-                  </span>
-                </motion.li>
-              ))}
-            </ul>
-
-            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-1">
-              <Button size="lg" className="w-full sm:w-auto justify-center gap-2 shadow-glow" asChild>
-                <a href="#contact">
-                  <Send className="w-4 h-4" />
-                  Get in Touch
-                </a>
-              </Button>
-              <Button size="lg" variant="outline" className="w-full sm:w-auto justify-center gap-2" asChild>
-                <a href="https://cal.com/kuldeep.pal/meet-kuldeep" target="_blank" rel="noopener noreferrer">
-                  <CalendarDays className="w-4 h-4" />
-                  Book a Call
-                </a>
-              </Button>
-            </div>
-
-            <SocialRow className="pt-1" />
           </motion.div>
 
           <motion.div
             initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, ease: EASE_OUT, delay: 0.2 }}
-            className="relative flex justify-center lg:justify-end lg:pr-4"
+            className="relative flex justify-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-end lg:pr-4"
           >
             <Portrait />
+          </motion.div>
+
+          {/* One entrance for the rest of the pitch: bullets, buttons and icons arrive together */}
+          <motion.div
+            {...enterOnMount}
+            transition={{ ...enterOnMount.transition, delay: 0.15 }}
+            className="space-y-7 lg:col-start-1 lg:row-start-2 lg:pt-7"
+          >
+            <ul className="space-y-3">
+              {highlights.map((item) => (
+                <li key={item.title} className="flex items-start gap-3 text-sm sm:text-base">
+                  <span className="mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                  <span className="text-muted-foreground">
+                    <span className="font-medium text-foreground">{item.title}</span> — {item.detail}
+                  </span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-1">
+              <Button size="lg" className="w-full sm:w-auto justify-center gap-2" asChild>
+                <a href="#contact">
+                  <Send className="w-4 h-4" aria-hidden="true" />
+                  Get in Touch
+                </a>
+              </Button>
+              <Button size="lg" variant="outline" className="w-full sm:w-auto justify-center gap-2" asChild>
+                <a href="https://cal.com/kuldeep.pal/meet-kuldeep" target="_blank" rel="noopener noreferrer">
+                  <CalendarDays className="w-4 h-4" aria-hidden="true" />
+                  Book a Call
+                  <span className="sr-only">(opens in new tab)</span>
+                </a>
+              </Button>
+            </div>
+
+            <SocialRow className="pt-1" />
           </motion.div>
         </div>
       </div>

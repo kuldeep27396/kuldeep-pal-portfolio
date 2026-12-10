@@ -31,7 +31,7 @@ export const highlightTags = [
   "MCP"
 ] as const;
 
-export const lastUpdated = "2026-09-13T19:26:31.235Z";
+export const lastUpdated = "2026-12-10T18:11:28.038Z";
 
 export const articles: ArticleItem[] = [
   {
