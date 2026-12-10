@@ -43,7 +43,8 @@ const Portrait = () => (
         width={800}
         height={1067}
         className="absolute left-1/2 top-[-6%] w-[112%] max-w-none -translate-x-1/2"
-        fetchPriority="high"
+        // React 18 drops `fetchPriority` (and warns); only the lowercase spelling reaches the DOM
+        {...{ fetchpriority: "high" }}
       />
     </div>
 

@@ -170,7 +170,7 @@ export const Travel = () => {
           <h2 className="text-2xl font-semibold sm:text-3xl">Beyond the desk</h2>
         </motion.div>
 
-        {preview ? (
+        {import.meta.env.DEV && preview ? (
           <p className="mb-6 rounded-lg border border-dashed border-border px-4 py-3 text-xs leading-relaxed text-muted-foreground">
             Preview with sample cards. This section stays hidden on the live site until real trips are added
             in <code className="font-mono">src/data/travel.ts</code>.
@@ -182,7 +182,7 @@ export const Travel = () => {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, amount: 0.1 }}
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+          className="grid gap-6 px-1.5 sm:grid-cols-2 sm:px-0 lg:grid-cols-3"
         >
           {shown.map((trip, index) => (
             <TripCard key={trip.id} trip={trip} index={index} />

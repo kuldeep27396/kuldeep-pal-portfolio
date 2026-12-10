@@ -27,7 +27,7 @@ export const Contact = () => {
       const data = await response.json();
 
       if (data.success) {
-        toast.success("Message sent — I'll get back to you soon.");
+        toast.success("Message sent — I’ll get back to you soon.");
         form.reset();
       } else {
         toast.error("Something went wrong. Please try again in a moment.");
