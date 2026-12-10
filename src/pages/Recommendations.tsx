@@ -98,15 +98,10 @@ const RecommendationCard = ({
   const preview = previewOf(recommendation.content);
   const displayContent = preview.clipped && !expanded ? preview.text : recommendation.content;
 
-  return (
-    <motion.article
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.06 }}
-      className={cn("rounded-xl bg-card p-5 shadow-soft sm:p-6", lead && "md:col-span-2 md:p-8")}
-    >
-      <Quote className="mb-4 h-6 w-6 text-primary/30" aria-hidden="true" />
+  const glyph = <Quote className="mb-4 h-6 w-6 text-primary/30" aria-hidden="true" />;
 
+  const attribution = (
+    <>
       <div className="mb-4">
         <h2 className={cn("font-semibold", lead ? "text-xl sm:text-2xl" : "text-lg")}>{recommendation.name}</h2>
         <p className="mt-0.5 text-sm text-muted-foreground" title={recommendation.headline}>
@@ -122,38 +117,70 @@ const RecommendationCard = ({
           <span>{recommendation.context}</span>
         </span>
       </div>
+    </>
+  );
 
-      {/* The quotes are the page's content, not metadata — full ink at reading size */}
-      <div className={cn("space-y-4", lead && "max-w-[78ch]")}>
-        {displayContent.split("\n\n").map((paragraph, paragraphIndex) => (
-          <p
-            key={`${recommendation.name}-${paragraphIndex}`}
-            className="text-[15px] leading-relaxed text-foreground/85 sm:text-base"
-          >
-            {paragraph}
-          </p>
-        ))}
-      </div>
-
-      {preview.clipped ? (
-        <button
-          onClick={() => setExpanded((value) => !value)}
-          aria-expanded={expanded}
-          className="mt-4 inline-flex items-center gap-1 py-1.5 text-sm font-medium text-primary hover:underline"
+  /* The quotes are the page's content, not metadata — full ink at reading size.
+     A full-width card would run ~100 characters per line; `ch` is a zero's width,
+     which is wider than an average letter, so 60ch reads as about 75 characters. */
+  const quote = (
+    <div className={cn("space-y-4", lead && "max-w-[60ch]")}>
+      {displayContent.split("\n\n").map((paragraph, paragraphIndex) => (
+        <p
+          key={`${recommendation.name}-${paragraphIndex}`}
+          className="text-[15px] leading-relaxed text-foreground/85 sm:text-base"
         >
-          {expanded ? (
-            <>
-              Show less
-              <ChevronUp className="w-4 h-4" />
-            </>
-          ) : (
-            <>
-              Read full recommendation
-              <ChevronDown className="w-4 h-4" />
-            </>
-          )}
-        </button>
-      ) : null}
+          {paragraph}
+        </p>
+      ))}
+    </div>
+  );
+
+  const toggle = preview.clipped ? (
+    <button
+      onClick={() => setExpanded((value) => !value)}
+      aria-expanded={expanded}
+      className="mt-4 inline-flex items-center gap-1 py-1.5 text-sm font-medium text-primary hover:underline"
+    >
+      {expanded ? (
+        <>
+          Show less
+          <ChevronUp className="w-4 h-4" />
+        </>
+      ) : (
+        <>
+          Read full recommendation
+          <ChevronDown className="w-4 h-4" />
+        </>
+      )}
+    </button>
+  ) : null;
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: index * 0.06 }}
+      className={cn("rounded-xl bg-card p-5 shadow-soft sm:p-6", lead && "md:col-span-2 md:p-8")}
+    >
+      {glyph}
+
+      {lead ? (
+        // Who said it beside the quote, so the full width is used without long lines
+        <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16">
+          <header>{attribution}</header>
+          <div>
+            {quote}
+            {toggle}
+          </div>
+        </div>
+      ) : (
+        <>
+          <header>{attribution}</header>
+          {quote}
+          {toggle}
+        </>
+      )}
     </motion.article>
   );
 };

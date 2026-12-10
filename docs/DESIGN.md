@@ -110,6 +110,9 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 - Only the roman face of Newsreader is loaded. Emphasis inside display type comes from
   weight or size, not italics.
 - Numbers that measure things (stats, dates, counts) use `.tnum` (tabular numerals).
+- **`ch` counts zeros, not letters.** Inter's zero is wider than an average character, so
+  `.text-measure` (68ch) holds about 84 characters and `max-w-[60ch]` about 75 — the latter is
+  the cap for multi-paragraph reading text in a full-width card.
 
 ## 4. Spacing & layout
 
@@ -184,7 +187,8 @@ keeps one radius story.
   stamped on every card.
 - **Quote card:** name (h2), the job part of the headline (the full headline in `title`),
   date · relationship, then the quote as reading text. A long quote previews to its last sentence
-  end, never a mid-word cut. The first quote leads at full width.
+  end, never a mid-word cut. The first quote leads at full width: who said it in a left column,
+  the quote held to a reading measure beside it.
 - **Stat:** value in `.tnum text-xl font-semibold`, label in `text-sm text-muted-foreground`.
   No gradient values, no hero-metric template — and no number the site cannot stand behind
   (a vanity count that undersells is worse than none).
