@@ -21,8 +21,9 @@ When editing UI with an AI agent, paste this file (or point the agent at it) fir
    obvious at arm's length — never with color or decorative labels.
 5. **Motion has one job.** Content arrives (fade + small rise); nothing bounces, spins, or glows.
    One authored moment per page, not an identical entrance on every section.
-6. **Accessible by default.** 4.5:1 contrast for body text, visible focus on every interactive
-   element, 12px minimum font size, `prefers-reduced-motion` respected everywhere.
+6. **Accessible by default.** 4.5:1 contrast for body text, 3:1 for control edges, visible focus on
+   every interactive element, 12px minimum font size, 44px tap targets, `prefers-reduced-motion`
+   respected everywhere.
 
 ## 2. Color tokens
 
@@ -36,7 +37,8 @@ When editing UI with an AI agent, paste this file (or point the agent at it) fir
 | `--secondary` | `202 23% 24%` deep slate-teal | Secondary emphasis |
 | `--muted` / `--muted-foreground` | `38 24% 89%` / `212 18% 34%` | Quiet surfaces / secondary text |
 | `--accent` | `188 28% 86%` pale cyan | Page-top wash, hover tints |
-| `--border` / `--input` | `32 24% 82%` | Hairlines, form outlines |
+| `--border` | `32 24% 82%` | Hairlines and card outlines — decorative, so no contrast minimum |
+| `--input` | `28 12% 50%` | Form outlines and outline buttons: a field's border is its only edge (fill and page differ by 1.06:1), so it needs ≥3:1 on page and card (WCAG 1.4.11) |
 | `--ring` | = primary | Focus rings |
 
 **Rules**
@@ -44,8 +46,13 @@ When editing UI with an AI agent, paste this file (or point the agent at it) fir
   text from that surface's hue — never reach for gray.
 - No color outside these tokens. Brand icons (e.g. LinkedIn) use `tone-*` tokens or the icon's
   own glyph in `--foreground`/`--muted-foreground`, not raw hex.
-- Gradient text: the brand gradient (`--gradient-hero`) is reserved for **one accent word in the
-  hero**. Emphasis everywhere else comes from weight or size.
+- **No gradient text.** The headline is plain ink; emphasis comes from weight or size. (Until
+  Dec 2026 "production systems" wore a terracotta-to-teal gradient: it broke over two lines and
+  turned grey mid-phrase, and a coloured phrase in a headline is the commonest generated-page tell.)
+- **Terracotta is rationed, not sprinkled** — one per group of content: one primary button per
+  screen, one terracotta link per card (the others take `link-ink`), one handwritten line per
+  section. Projects went from 25 accent text nodes to 9 this way. The home hero keeps its four
+  (greeting, button, bullet dots, the labels on the portrait): the portrait is the one bold element.
 
 ### Semantic skill-category tones
 
@@ -81,10 +88,10 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 | h2 (section) | `text-xl sm:text-2xl` (20/24px) | 600 | Newsreader | tracking −0.02em. The same step on every page |
 | h3 (card title) | `text-lg` (18px) | 600 | Newsreader | Never smaller than 16px in the serif |
 | Handwritten | `text-2xl`–`text-3xl` | 600 | Caveat | Small x-height: set it about 1.5× the body size it should read as |
-| Body | `16px` / 1.5–1.625 | 400 | Inter | `leading-relaxed` on multi-line paragraphs; measure `65–75ch` (`.text-measure`) |
-| Secondary | `14px` | 400 | Inter | `text-muted-foreground` |
+| Body | `16px` / 1.5–1.625 | 400 | Inter | `leading-relaxed` on multi-line paragraphs; measure about 70 characters (`.text-measure`) |
+| Secondary | `14px` | 400 | Inter | `text-muted-foreground`; also the floor for any full sentence |
 | Small | `13px` | 400 | Inter | metadata, skill names |
-| Micro | `12px` | 500 | Inter | absolute floor; uppercase tracking +0.08em only for real labels |
+| Micro | `12px` | 500 | Inter | absolute floor, labels and captions only — never a sentence; uppercase tracking +0.08em only for real labels |
 
 **Rules**
 - Headings are balanced (`text-wrap: balance`) and get **more space above than below**.
@@ -101,8 +108,9 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 - **Content that is the point of the page is set as reading text** — quotes and stories at
   15–16px in full ink. Muted 14px is for metadata (dates, context, descriptions), never for the
   thing the visitor came to read.
-- **One date format sitewide:** `Mon YYYY`, with an en dash for ranges (`Jun 2022 – Present`).
-  Long-form dates (`March 20, 2026`) only where a quote is cited.
+- **Dates:** roles, education and credentials read `Mon YYYY`, with an en dash for ranges
+  (`Jun 2022 – Present`). Posts read `Mon D, YYYY` (`Apr 13, 2026`) because a post's date is its
+  currency. Long-form dates (`March 20, 2026`) only where a quote is cited.
 - **Typographic punctuation:** curly apostrophes and quotes (`’ “ ”`), em dashes with spaces,
   en dashes in ranges. Never a straight `'` or a hyphen between dates.
 - **Title case for display titles.** Repository slugs, uppercase course names and pipe-separated
@@ -110,9 +118,9 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 - Only the roman face of Newsreader is loaded. Emphasis inside display type comes from
   weight or size, not italics.
 - Numbers that measure things (stats, dates, counts) use `.tnum` (tabular numerals).
-- **`ch` counts zeros, not letters.** Inter's zero is wider than an average character, so
-  `.text-measure` (68ch) holds about 84 characters and `max-w-[60ch]` about 75 — the latter is
-  the cap for multi-paragraph reading text in a full-width card.
+- **`ch` counts zeros, not letters.** Inter's zero is wider than an average character: 68ch held
+  about 86 characters per line, past the 80-character ceiling for sans body copy. `.text-measure`
+  is 58ch, about 70–75 characters — use it for every paragraph and never set a wider measure.
 
 ## 4. Spacing & layout
 
@@ -131,8 +139,11 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
   `rounded-xl` (1.0) standard cards · `rounded-2xl` (1.25) featured/large surfaces ·
   `rounded-full` pills/avatars. **No arbitrary values like `rounded-[1.75rem]`.**
 - One card recipe: `bg-card rounded-xl` + either `shadow-card` (at rest) or `shadow-soft`
-  (nested/quiet). Hover lift = `hover:shadow-lift` + `hover:-translate-y-0.5`, transition 200ms.
-- Shadows always carry offset + blur. A zero-offset colored halo is decoration, not depth.
+  (nested/quiet). A card that is not a link never moves on hover — a lift promises a click that
+  never comes. On cards that are links: `hover:shadow-lift` + `hover:-translate-y-0.5`,
+  `transition-[transform,box-shadow]` 200ms.
+- Shadows always carry offset + blur. A zero-offset colored halo is decoration, not depth, and
+  no button carries a glow: the terracotta fill is enough.
 - `shadow-portrait` is the one deeper drop: a framed photo should sit further off the page
   than a card.
 - **One organic shape.** `.shape-blob` (`--shape-blob`) frames the hero portrait only. It is
@@ -158,10 +169,13 @@ keeps one radius story.
 
 - **Entrance:** `opacity: 0 → 1`, `y: 12px → 0`, 0.4s, ease-out. Shared presets live in
   `src/lib/motion.ts` — never hand-roll per component.
-- **Stagger:** 60ms between siblings, one stagger group per section.
-- **Scroll reveal:** `whileInView` with `once: true`, threshold 0.15 — for below-fold sections only.
-- **Hover:** small translate/scale (≤1.02 cards, ≤1.08 icons), 200ms.
-- One authored moment per page (e.g. the hero). Everything else stays quiet.
+- **Lists arrive whole.** A list or tall block uses `revealSection`, which fires as soon as its
+  top edge is 80px inside the viewport, whatever its height. No card inside a list animates on
+  its own: `staggerContainer` / `staggerItem` are for the hero sequence and the travel prints only.
+- **Scroll reveal:** `whileInView` with `once: true`. `fadeInUp` (15% visible) for single blocks
+  below the fold; `revealSection` for lists.
+- **Hover:** small translate/scale (≤1.02 cards, ≤1.08 icons), 200ms — on interactive elements only.
+- One authored moment per page (the hero's page-load sequence). Everything else stays quiet.
 - All motion is wrapped in `<MotionConfig reducedMotion="user">` and the CSS reduced-motion
   kill-switch in `index.css`.
 
@@ -169,10 +183,13 @@ keeps one radius story.
 
 - **PageHeader:** h1 (Newsreader 500, 36/48px) + one-sentence lede (`text-measure
   text-muted-foreground`) + an optional single action. Every page has a lede. No eyebrow.
-- **Closing band** (inner pages, rendered by the footer): `bg-secondary rounded-2xl shadow-card`,
-  handwritten "say hello" in `text-accent`, h2 "Let's talk." in `text-secondary-foreground`, one
-  line at 75% opacity, then a primary Get in Touch (to `/#contact`) over an outline Book a Call.
+- **Closing band** (inner pages, rendered inside the footer landmark): `bg-secondary rounded-2xl
+  shadow-card`, handwritten "say hello" in `text-accent`, h2 "Let's talk." in `text-secondary-foreground`,
+  one line at 75% opacity, then a primary Get in Touch (to `/#contact`) over an outline Book a Call.
   Terracotta stays on that one button — the band itself is the deep slate-teal.
+- **Home leads to the work.** The statement panel's three fact chips link to the pages that back
+  them (Experience, Projects), and a "Newest post:" line links the latest article and All posts.
+  The menu is never the only route to an inner page.
 - **Card:** the one recipe above. Content order: title, description, meta. No icon-tile
   decorations unless the icon carries information.
 - **TagPill:** `rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground`.
@@ -192,23 +209,37 @@ keeps one radius story.
 - **Stat:** value in `.tnum text-xl font-semibold`, label in `text-sm text-muted-foreground`.
   No gradient values, no hero-metric template — and no number the site cannot stand behind
   (a vanity count that undersells is worse than none).
-- **Buttons:** primary = `bg-primary text-primary-foreground shadow-glow` (the only glow use);
-  secondary = `border bg-card hover:bg-accent/40`. Both `rounded-lg px-5 py-2.5 text-sm font-medium`.
-  On the closing band the secondary is `border-secondary-foreground/40 bg-transparent`.
+- **Buttons:** primary = `bg-primary text-primary-foreground` (no glow); secondary = the
+  `outline` variant (`border border-input bg-background hover:bg-accent`). Both
+  `rounded-lg px-5 py-2.5 text-sm font-medium`, and never under 44px tall. On the closing band the
+  secondary is `border-secondary-foreground/40 bg-transparent`.
+- **Links beside an accent link:** `link-ink` — ink text with a hairline underline that fills on
+  hover. One terracotta link per card (Projects: the live app, else the source code).
+- **Tap targets are at least 44px.** Buttons and icon buttons are `h-11`; inline links use
+  `-my-1 py-3`, so the hit area grows without moving the row; icon-only links get an invisible
+  rim (`after:absolute after:-inset-1`).
 - **Links that leave the site:** if the whole card is the link, append `sr-only`
-  "(opens in new tab)". An image that only decorates a title right below it gets `alt=""`.
+  "(opens in new tab)". An icon-only link says so in its `aria-label`. An image that only
+  decorates a title right below it gets `alt=""`.
 
 ## 8. Accessibility checklist
 
 - [ ] Contrast: body ≥ 4.5:1, large text ≥ 3:1 (check muted text on tinted surfaces)
+- [ ] Form outlines ≥ 3:1 against the page and the card (`--input`; automated scans do not check this)
+- [ ] Text inputs are 16px on phones (iOS zooms the page under a smaller focused field)
+- [ ] Name and email fields carry `autocomplete` tokens
 - [ ] Every interactive element has a visible `:focus-visible` ring (global default in index.css)
+- [ ] The skip link moves focus into `<main>` (`tabIndex={-1}`)
 - [ ] Icon-only controls have `aria-label`
 - [ ] Mobile menu: `aria-expanded` + `aria-controls`; Radix Sheet for focus trapping
 - [ ] Modals/tooltips use Radix primitives with dialog semantics and Escape-to-close
-- [ ] Touch targets ≥ 24×24px on mobile (WCAG 2.2 §2.5.8)
+- [ ] Tap targets ≥ 44×44px (WCAG 2.2 §2.5.8 asks 24px; phones deserve 44)
 - [ ] `prefers-reduced-motion` yields a still, fully usable page
 - [ ] Heading order is logical (one h1 per page, no skipped levels)
 - [ ] Every page renders inside `Layout` — header, skip link and footer included
+- [ ] Every page ends with a way forward (closing band or a back link)
+- [ ] Content sits inside a landmark; the closing band is part of the footer
+- [ ] A failed form submission explains itself beside the form and stays until the next attempt
 - [ ] Card-wide external links announce "(opens in new tab)"; decorative images have `alt=""`
 
 ## 9. Browser surfaces (do not ship defaults)
@@ -224,8 +255,11 @@ Run before finishing any UI change:
 2. One card recipe, one radius story, one pill size per page.
 3. Spacing snaps to the 4px grid; groups are tighter than the gaps between them.
 4. Type hierarchy is obvious when you squint: display, headings, body, meta are distinct steps.
-5. No eyebrow labels, no gradient text outside the hero accent word, no decorative glass/blur.
+5. No eyebrow labels, no gradient text, no glow on buttons, no decorative glass/blur.
 6. The handwritten face appears only in sentences — at most one per section, never as a label.
 7. Hover/disabled/loading/error states exist for every interactive element.
 8. Both 1440px and 390px look intentional; nothing overflows, nothing is cramped.
 9. Squint test passes: the page reads as blocks with clear priority, not as even tiles.
+10. No list staggers in, and nothing lifts on hover unless it is a link.
+11. Body paragraphs hold about 70 characters per line; no sentence is set below 14px.
+12. Home links to its inner pages from the body, not only from the menu.
