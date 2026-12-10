@@ -15,6 +15,24 @@ const decodeEntities = (text: string) => {
 
 const SUBSCRIBE_URL = "https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=6983848189787271168";
 
+/** Medium excerpts often open by repeating the title; start where the title ends. */
+const excerptOf = (article: ArticleItem) => {
+  const description = decodeEntities(article.description);
+  const title = decodeEntities(article.title);
+  if (title.trim().split(/\s+/).length < 3) return description;
+
+  // Compare letters and digits only, so "A : B" matches "A: B"
+  const target = title.toLowerCase().replace(/[^a-z0-9]/g, "");
+  let seen = "";
+  let index = 0;
+  while (index < description.length && seen.length < target.length) {
+    const character = description[index].toLowerCase();
+    if (/[a-z0-9]/.test(character)) seen += character;
+    index += 1;
+  }
+  return seen === target ? description.slice(index).trimStart() : description;
+};
+
 /** Where else the writing lives. Quiet links — Subscribe is the page's one primary action. */
 const profiles = [
   { label: "LinkedIn Newsletter", href: sourceLinks.linkedin, icon: Newspaper },
@@ -50,7 +68,7 @@ const FeaturedArticle = ({ article }: { article: ArticleItem }) => {
         <OpensInNewTab />
       </h2>
       <p className="mt-4 max-w-[65ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-        {decodeEntities(article.description)}
+        {excerptOf(article)}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
         <span className="tnum text-sm text-muted-foreground">{article.date}</span>
@@ -84,7 +102,7 @@ const ArticleRow = ({ article }: { article: ArticleItem }) => {
             <OpensInNewTab />
           </h3>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground line-clamp-2">
-            {decodeEntities(article.description)}
+            {excerptOf(article)}
           </p>
           <div className="mt-3">
             <Tags tags={article.tags} />
@@ -126,7 +144,7 @@ const ArticleCard = ({ article }: { article: ArticleItem }) => {
             <OpensInNewTab />
           </h3>
           <p className="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-3">
-            {decodeEntities(article.description)}
+            {excerptOf(article)}
           </p>
           <Tags tags={article.tags} />
         </div>

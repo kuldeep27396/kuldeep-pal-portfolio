@@ -116,8 +116,7 @@ const Skills = () => {
             className="grid gap-4 md:grid-cols-2"
           >
             {skillCategories.map((category, index) => {
-              // Backend is the craft, so it leads: full first row, and the six
-              // cards below it close the grid with no empty cell.
+              // Backend is the craft, so it leads with the full first row
               const leads = index === 0;
 
               return (
@@ -134,7 +133,7 @@ const Skills = () => {
                     <div>
                       <h2
                         id={`skills-${categorySlug(category.title)}`}
-                        className={cn("font-semibold", leads ? "text-xl sm:text-2xl" : "text-xl")}
+                        className="text-xl font-semibold sm:text-2xl"
                       >
                         {category.title}
                       </h2>
