@@ -42,7 +42,8 @@ export const Header = () => {
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-md">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <div className="flex h-16 items-center justify-between gap-4">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Kuldeep Pal — Home">
+          {/* The padding with matching negative margins gives the brand a 44px-tall hit area without moving it */}
+          <Link to="/" className="-my-1 flex shrink-0 items-center gap-2.5 py-1" aria-label="Kuldeep Pal — Home">
             <BrandMark />
             <span className="text-[15px] font-semibold">Kuldeep Pal</span>
           </Link>
@@ -53,7 +54,8 @@ export const Header = () => {
                 key={link.href}
                 to={link.href}
                 className={cn(
-                  "py-1 text-sm font-medium transition-colors",
+                  // Padding with matching negative margins: every link is a 44×44 hit area, in the same place
+                  "-mx-1.5 px-1.5 py-3 text-sm font-medium transition-colors",
                   isActive(link.href)
                     ? "text-foreground underline decoration-primary decoration-2 underline-offset-8"
                     : "text-muted-foreground hover:text-foreground",
@@ -66,7 +68,8 @@ export const Header = () => {
           </nav>
 
           <div className="flex items-center gap-3">
-            <SocialRow size="sm" className="hidden md:flex" />
+            {/* 14px between the icons, so their 44px hit areas never overlap */}
+            <SocialRow size="sm" className="hidden gap-3.5 md:flex" />
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild>
                 <Button

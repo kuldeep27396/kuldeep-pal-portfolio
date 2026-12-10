@@ -29,7 +29,9 @@ export const Layout = ({
       Skip to content
     </a>
     <Header />
-    <main id="main-content" className={flushTop ? "pb-16" : "pt-24 pb-16"}>
+    {/* `tabIndex={-1}`: the skip link can then move focus here, in Safari and for screen
+        readers too — in Chrome the next Tab already lands inside. No outline on a landmark. */}
+    <main id="main-content" tabIndex={-1} className={`focus:outline-none ${flushTop ? "pb-16" : "pt-24 pb-16"}`}>
       {children}
     </main>
     <Footer closingCta={closingCta} />
@@ -67,7 +69,7 @@ export const PageHeader = ({
       >
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-1.5 py-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M10.5 3.5 6 8l4.5 4.5" />

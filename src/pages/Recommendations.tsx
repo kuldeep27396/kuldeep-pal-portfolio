@@ -140,7 +140,7 @@ const RecommendationCard = ({
     <button
       onClick={() => setExpanded((value) => !value)}
       aria-expanded={expanded}
-      className="mt-4 inline-flex items-center gap-1 py-1.5 text-sm font-medium text-primary hover:underline"
+      className="-my-1 mt-4 inline-flex items-center gap-1 py-3 text-sm font-medium text-primary hover:underline"
     >
       {expanded ? (
         <>
