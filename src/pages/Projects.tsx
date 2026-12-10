@@ -4,7 +4,7 @@ import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { TagPill, Reveal } from "@/components/primitives";
 import { Button } from "@/components/ui/button";
-import { staggerContainer, staggerItem } from "@/lib/motion";
+import { revealSection } from "@/lib/motion";
 
 const GITHUB_USER = "kuldeep27396";
 
@@ -106,47 +106,59 @@ const repoName = (url?: string) => url?.replace("https://github.com/", "") ?? ""
 /** Every link leaves the site; say so for screen readers. */
 const OpensInNewTab = () => <span className="sr-only">(opens in new tab)</span>;
 
-const ProjectLinks = ({ project }: { project: Project }) => (
-  <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-4">
-    {project.github && (
-      <a
-        href={project.github}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Source code for ${project.title} on GitHub`}
-        className="inline-flex items-center gap-1.5 py-1.5 text-sm font-medium text-primary hover:underline"
-      >
-        <Github className="h-4 w-4" aria-hidden="true" />
-        Source Code
-        <OpensInNewTab />
-      </a>
-    )}
-    {project.liveApp && (
-      <a
-        href={project.liveApp}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 py-1.5 text-sm font-medium text-primary hover:underline"
-      >
-        <ExternalLink className="h-4 w-4" aria-hidden="true" />
-        {project.liveLabel ?? "Live App"}
-        <OpensInNewTab />
-      </a>
-    )}
-    {project.aboutUrl && (
-      <a
-        href={project.aboutUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-1.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary hover:underline"
-      >
-        <ExternalLink className="h-4 w-4" aria-hidden="true" />
-        About &amp; Architecture
-        <OpensInNewTab />
-      </a>
-    )}
-  </div>
-);
+/* 44px hit areas without growing the row: the padding is pulled back with negative margins. */
+const primaryLink =
+  "-my-1 inline-flex items-center gap-1.5 py-3 text-sm font-medium text-primary hover:underline";
+const secondaryLink =
+  "-my-1 link-ink inline-flex items-center gap-1.5 py-3 text-sm font-medium text-foreground";
+
+/** One terracotta link per card — the one that shows the work (the live app, else the
+    source). The rest are ink with an underline, so the accent stays an accent. */
+const ProjectLinks = ({ project }: { project: Project }) => {
+  const sourceIsPrimary = !project.liveApp;
+
+  return (
+    <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-4">
+      {project.github && (
+        <a
+          href={project.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Source code for ${project.title} on GitHub`}
+          className={sourceIsPrimary ? primaryLink : secondaryLink}
+        >
+          <Github className="h-4 w-4" aria-hidden="true" />
+          Source Code
+          <OpensInNewTab />
+        </a>
+      )}
+      {project.liveApp && (
+        <a
+          href={project.liveApp}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={primaryLink}
+        >
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          {project.liveLabel ?? "Live App"}
+          <OpensInNewTab />
+        </a>
+      )}
+      {project.aboutUrl && (
+        <a
+          href={project.aboutUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={secondaryLink}
+        >
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          About &amp; Architecture
+          <OpensInNewTab />
+        </a>
+      )}
+    </div>
+  );
+};
 
 const Projects = () => {
   const featured = projects.find((p) => p.featured);
@@ -174,7 +186,7 @@ const Projects = () => {
 
           {featured && (
             <Reveal>
-              <article className="group rounded-2xl bg-card p-6 shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:p-8">
+              <article className="rounded-2xl bg-card p-6 shadow-card sm:p-8">
                 <div className="flex items-start gap-4">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-tone-backend-bg text-tone-backend-fg">
                     <FolderGit2 className="h-5 w-5" aria-hidden="true" />
@@ -189,7 +201,7 @@ const Projects = () => {
                     </p>
                   </div>
                 </div>
-                <p className="mt-4 max-w-[70ch] text-sm leading-relaxed text-muted-foreground md:text-base">
+                <p className="mt-4 text-measure text-sm leading-relaxed text-muted-foreground md:text-base">
                   {featured.description}
                 </p>
                 <div className="mt-5 flex flex-wrap gap-2">
@@ -209,23 +221,17 @@ const Projects = () => {
             </span>
           </div>
 
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.1 }}
-            className="grid gap-4 md:grid-cols-2"
-          >
+          {/* The grid arrives whole; the cards never stagger and, not being links, never lift */}
+          <motion.div {...revealSection} className="grid gap-4 md:grid-cols-2">
             {rest.map((project) => (
-              <motion.article
+              <article
                 key={project.title}
-                variants={staggerItem}
-                className="flex min-w-0 flex-col rounded-xl bg-card p-5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:p-6"
+                className="flex min-w-0 flex-col rounded-xl bg-card p-5 shadow-soft sm:p-6"
               >
                 <h3 className="text-lg font-semibold">{project.title}</h3>
                 {/* A grid item is only as narrow as its longest unbreakable word, so the repo name wraps */}
                 {project.github && (
-                  <p className="mt-0.5 break-words font-mono text-xs text-muted-foreground">{repoName(project.github)}</p>
+                  <p className="mt-0.5 break-words font-mono text-xs leading-relaxed text-muted-foreground">{repoName(project.github)}</p>
                 )}
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -239,7 +245,7 @@ const Projects = () => {
                   )}
                 </div>
                 <ProjectLinks project={project} />
-              </motion.article>
+              </article>
             ))}
           </motion.div>
         </div>

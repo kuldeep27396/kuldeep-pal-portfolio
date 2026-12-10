@@ -3,7 +3,7 @@ import { Code2, Database, Brain, Server, Cloud, Workflow, Boxes } from "lucide-r
 import { cn } from "@/lib/utils";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
-import { staggerContainer, staggerItem } from "@/lib/motion";
+import { revealSection } from "@/lib/motion";
 
 /** Skills with an official mark get it; everything else is name-only. */
 const skillLogos: Record<string, string> = {
@@ -108,21 +108,15 @@ const Skills = () => {
             lede="The stack I reach for across backend services, data platforms, and AI agents."
           />
 
-          <motion.div
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, amount: 0.1 }}
-            className="grid gap-4 md:grid-cols-2"
-          >
+          {/* The categories arrive whole; they never stagger */}
+          <motion.div {...revealSection} className="grid gap-4 md:grid-cols-2">
             {skillCategories.map((category, index) => {
               // Backend is the craft, so it leads with the full first row
               const leads = index === 0;
 
               return (
-                <motion.section
+                <section
                   key={category.title}
-                  variants={staggerItem}
                   className={cn("rounded-xl bg-card p-5 shadow-soft sm:p-6", leads && "md:col-span-2")}
                   aria-labelledby={`skills-${categorySlug(category.title)}`}
                 >
@@ -146,7 +140,7 @@ const Skills = () => {
                       <SkillBadge key={skill} skill={skill} />
                     ))}
                   </div>
-                </motion.section>
+                </section>
               );
             })}
           </motion.div>

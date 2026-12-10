@@ -3,7 +3,7 @@ import { MapPin, GraduationCap, FileCheck } from "lucide-react";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { Card, TagPill, Reveal } from "@/components/primitives";
-import { staggerContainer, staggerItem } from "@/lib/motion";
+import { revealSection } from "@/lib/motion";
 
 const experiences = [
   {
@@ -61,15 +61,10 @@ const Experience = () => {
               aria-hidden="true"
             />
 
-            <motion.ol
-              variants={staggerContainer}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.1 }}
-              className="space-y-8"
-            >
+            {/* The timeline arrives whole; the cards inside never stagger */}
+            <motion.ol {...revealSection} className="space-y-8">
               {experiences.map((exp) => (
-                <motion.li key={exp.company} variants={staggerItem} className="relative pl-10">
+                <li key={exp.company} className="relative pl-10">
                   <span
                     className="absolute left-0 top-7 h-[15px] w-[15px] rounded-full border-2 border-primary bg-background"
                     aria-hidden="true"
@@ -122,7 +117,7 @@ const Experience = () => {
                         )}
                       </p>
                     ) : null}
-                    <p className="mt-4 max-w-[68ch] text-sm leading-relaxed text-muted-foreground md:text-base">
+                    <p className="mt-4 text-measure text-sm leading-relaxed text-muted-foreground md:text-base">
                       {exp.summary}
                     </p>
                     <div className="mt-5 flex flex-wrap gap-2">
@@ -131,7 +126,7 @@ const Experience = () => {
                       ))}
                     </div>
                   </Card>
-                </motion.li>
+                </li>
               ))}
             </motion.ol>
           </div>

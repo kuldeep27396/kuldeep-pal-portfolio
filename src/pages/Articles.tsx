@@ -5,13 +5,7 @@ import { BellPlus, BookOpen, ExternalLink, Mail, Newspaper } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { TagPill } from "@/components/primitives";
 import { sourceLinks, articles, type ArticleItem } from "@/data/articles.generated";
-
-// RSS sync can leave numeric HTML entities in titles/excerpts — decode them for display
-const decodeEntities = (text: string) => {
-  const el = document.createElement("textarea");
-  el.innerHTML = text;
-  return el.value;
-};
+import { decodeEntities } from "@/lib/text";
 
 const SUBSCRIBE_URL = "https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=6983848189787271168";
 
@@ -67,7 +61,7 @@ const FeaturedArticle = ({ article }: { article: ArticleItem }) => {
         {title}
         <OpensInNewTab />
       </h2>
-      <p className="mt-4 max-w-[65ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+      <p className="mt-4 text-measure text-sm leading-relaxed text-muted-foreground sm:text-base">
         {excerptOf(article)}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -93,7 +87,7 @@ const ArticleRow = ({ article }: { article: ArticleItem }) => {
         href={article.link}
         target="_blank"
         rel="noopener noreferrer"
-        className="group grid gap-x-6 gap-y-1.5 rounded-xl bg-card p-5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:p-6"
+        className="group grid gap-x-6 gap-y-1.5 rounded-xl bg-card p-5 shadow-soft transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:p-6"
       >
         <p className="tnum text-sm text-muted-foreground sm:pt-1">{article.date}</p>
         <div className="min-w-0">
@@ -124,7 +118,7 @@ const ArticleCard = ({ article }: { article: ArticleItem }) => {
         href={article.link}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift"
+        className="group flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-soft transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift"
       >
         {article.image ? (
           <div className="aspect-video w-full overflow-hidden bg-muted">
@@ -196,7 +190,7 @@ const Articles = () => {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className="-my-1 inline-flex items-center gap-1.5 py-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
                 <Icon className="h-4 w-4" aria-hidden="true" />
                 {label}

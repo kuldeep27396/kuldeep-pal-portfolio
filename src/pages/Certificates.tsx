@@ -3,7 +3,7 @@ import { Brain, Database, ExternalLink, Lightbulb, Medal, Server, Target, Trendi
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { awards, certifications, domainOf, issuerLogo, type Certification, type CredentialDomain } from "@/data/certificates";
-import { fadeInUp, staggerContainer, staggerItem } from "@/lib/motion";
+import { revealSection } from "@/lib/motion";
 
 /** Per-award icon + tone so the cards don't read as five clones. */
 const awardVisuals: Record<string, { icon: LucideIcon; tone: string }> = {
@@ -19,7 +19,7 @@ const AwardCard = ({ award }: { award: Certification }) => {
   const logo = issuerLogo(award);
 
   return (
-    <motion.article variants={staggerItem} className="flex flex-col rounded-xl bg-card p-5 shadow-soft">
+    <article className="flex flex-col rounded-xl bg-card p-5 shadow-soft">
       <div className="flex items-start justify-between gap-3">
         <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${visual.tone}`}>
           <visual.icon className="h-5 w-5" aria-hidden="true" />
@@ -31,7 +31,7 @@ const AwardCard = ({ award }: { award: Certification }) => {
 
       <h3 className="mt-3.5 text-lg font-semibold leading-snug">{award.title}</h3>
       {award.note ? (
-        <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{award.note}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{award.note}</p>
       ) : null}
 
       <div className="mt-auto flex items-center justify-between pt-3.5">
@@ -42,14 +42,14 @@ const AwardCard = ({ award }: { award: Certification }) => {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Verify ${award.title}`}
-            className="inline-flex items-center gap-1 py-1.5 text-xs font-medium text-primary hover:underline"
+            className="-my-1.5 inline-flex items-center gap-1 py-3.5 text-xs font-medium text-primary hover:underline"
           >
             Verify
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
           </a>
         ) : null}
       </div>
-    </motion.article>
+    </article>
   );
 };
 
@@ -94,7 +94,7 @@ const LedgerRow = ({ cert }: { cert: Certification }) => {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Verify ${cert.title}`}
-            className="inline-flex items-center gap-1 py-1.5 text-xs font-medium text-primary hover:underline"
+            className="-my-1.5 inline-flex items-center gap-1 py-3.5 text-xs font-medium text-primary hover:underline"
           >
             Verify
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -140,13 +140,8 @@ const Credentials = () => {
             lede="Walmart awards and achievements, hackathon medals, and professional certifications — grouped by what they prove."
           />
 
-          {/* Awards — hero cards */}
-          <motion.section
-            variants={staggerContainer}
-            initial="hidden"
-            animate="show"
-            aria-label="Awards and achievements"
-          >
+          {/* Awards — hero cards. Each block arrives whole; the cards inside never stagger */}
+          <motion.section {...revealSection} aria-label="Awards and achievements">
             <div className="mb-4 flex items-baseline gap-3">
               <h2 className="text-xl font-semibold sm:text-2xl">Awards &amp; Achievements</h2>
               <span className="tnum text-xs leading-relaxed text-muted-foreground">
@@ -161,7 +156,7 @@ const Credentials = () => {
           </motion.section>
 
           {/* Certifications — compact ledger */}
-          <motion.section {...fadeInUp} aria-label="Certifications">
+          <motion.section {...revealSection} aria-label="Certifications">
             <div className="mb-4 mt-10 flex items-baseline gap-3 sm:mt-14">
               <h2 className="text-xl font-semibold sm:text-2xl">Certifications</h2>
               <span className="tnum text-xs text-muted-foreground">
