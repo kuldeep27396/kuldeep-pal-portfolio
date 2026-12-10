@@ -59,6 +59,7 @@ Each category pairs a tinted surface with same-hue text (never gray):
 | `tone.frontend` | `42 60% 91%` / `32 55% 30%` | Web, UI tooling |
 | `tone.cloud` | `190 40% 92%` / `192 40% 28%` | Infra, cloud, DevOps |
 | `tone.craft` | `350 40% 93%` / `350 35% 32%` | Practices, testing, craft |
+| `tone.platform` | `36 16% 90%` / `30 10% 30%` | Cross-cutting platform work — a warm neutral, so it never reads as one domain |
 
 Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 
@@ -76,25 +77,36 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 | Step | Size | Weight | Family | Notes |
 | --- | --- | --- | --- | --- |
 | Display | `clamp(2.5rem, 6.2vw, 4.25rem)` / 1.04 | 500 | Newsreader | Hero statement; tracking −0.02em |
-| h1 (page title) | `text-3xl sm:text-4xl` | 600 | Newsreader | tracking −0.025em |
-| h2 (section) | `text-2xl sm:text-3xl` | 600 | Newsreader | tracking −0.02em |
-| h3 (card title) | `text-[15px]`–`text-xl` | 600 | Newsreader | |
+| h1 (page title) | `text-4xl sm:text-5xl` (36/48px) | 500 | Newsreader | Every inner page, via `PageHeader`; tracking −0.025em |
+| h2 (section) | `text-xl sm:text-2xl` (20/24px) | 600 | Newsreader | tracking −0.02em. The same step on every page |
+| h3 (card title) | `text-lg` (18px) | 600 | Newsreader | Never smaller than 16px in the serif |
 | Handwritten | `text-2xl`–`text-3xl` | 600 | Caveat | Small x-height: set it about 1.5× the body size it should read as |
-| Body | `16px` / 1.7 | 400 | Inter | measure `65–75ch` (`.text-measure`) |
+| Body | `16px` / 1.5–1.625 | 400 | Inter | `leading-relaxed` on multi-line paragraphs; measure `65–75ch` (`.text-measure`) |
 | Secondary | `14px` | 400 | Inter | `text-muted-foreground` |
-| Small | `13px` | 400 | Inter | metadata |
+| Small | `13px` | 400 | Inter | metadata, skill names |
 | Micro | `12px` | 500 | Inter | absolute floor; uppercase tracking +0.08em only for real labels |
 
 **Rules**
 - Headings are balanced (`text-wrap: balance`) and get **more space above than below**.
 - No kicker/eyebrow labels above headings. The heading carries its own weight.
 - **The handwritten voice speaks in sentences, never in labels.** It is for things a person
-  would say — the hero greeting, the note on the portrait, a trip's one-liner. Never for
-  navigation, tag pills, buttons, numbers, or body copy. At most one handwritten line per
-  section, always in `--primary`.
+  would say — the hero greeting, the note on the portrait, a trip's one-liner, "I'd start with
+  this one." Never for navigation, tag pills, buttons, numbers, or body copy. At most one
+  handwritten line per section, in `--primary` (or `--accent` on the dark closing band).
 - **Handwritten lead-in:** a `font-hand` phrase may sit on the *same baseline* as a serif
   heading (`flex items-baseline`) — "off the clock *Beyond the desk*". That is the one
   sanctioned pairing; it is not licence for an eyebrow above the heading.
+- **Serif stays at 16px or above.** Below that, use Inter: a 15px Newsreader title next to 12px
+  notes reads thin, and table data belongs in the sans anyway.
+- **Content that is the point of the page is set as reading text** — quotes and stories at
+  15–16px in full ink. Muted 14px is for metadata (dates, context, descriptions), never for the
+  thing the visitor came to read.
+- **One date format sitewide:** `Mon YYYY`, with an en dash for ranges (`Jun 2022 – Present`).
+  Long-form dates (`March 20, 2026`) only where a quote is cited.
+- **Typographic punctuation:** curly apostrophes and quotes (`’ “ ”`), em dashes with spaces,
+  en dashes in ranges. Never a straight `'` or a hyphen between dates.
+- **Title case for display titles.** Repository slugs, uppercase course names and pipe-separated
+  headline walls never reach a heading; the raw value may sit underneath as the real name.
 - Only the roman face of Newsreader is loaded. Emphasis inside display type comes from
   weight or size, not italics.
 - Numbers that measure things (stats, dates, counts) use `.tnum` (tabular numerals).
@@ -107,6 +119,8 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
   fixed header (the one true value — not 16, not 20).
 - Tight groups, generous separation: items inside a group sit closer than the gap between groups.
 - Cards: internal padding `p-5 sm:p-6` (small) or `p-6 sm:p-8` (featured). Nothing else.
+- **Every inner page closes the same way:** 64px after the last card, the closing band
+  (`rounded-2xl`), 48–64px, the footer rule, the brand row. A page never just stops.
 
 ## 5. Radius & elevation
 
@@ -150,16 +164,35 @@ keeps one radius story.
 
 ## 7. Component recipes
 
-- **PageHeader:** h1 (Newsreader) + one-sentence lede (`text-measure text-muted-foreground`). No eyebrow.
+- **PageHeader:** h1 (Newsreader 500, 36/48px) + one-sentence lede (`text-measure
+  text-muted-foreground`) + an optional single action. Every page has a lede. No eyebrow.
+- **Closing band** (inner pages, rendered by the footer): `bg-secondary rounded-2xl shadow-card`,
+  handwritten "say hello" in `text-accent`, h2 "Let's talk." in `text-secondary-foreground`, one
+  line at 75% opacity, then a primary Get in Touch (to `/#contact`) over an outline Book a Call.
+  Terracotta stays on that one button — the band itself is the deep slate-teal.
 - **Card:** the one recipe above. Content order: title, description, meta. No icon-tile
   decorations unless the icon carries information.
 - **TagPill:** `rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground`.
-  One size everywhere.
-- **Skill badge:** rounded-full, logo or monogram in a `tone-*` tinted circle, name in `text-sm`.
+  One size everywhere, and never `#`-prefixed.
+- **Skill badge:** rounded-full `bg-muted px-3 py-1.5 text-[13px]`, with the official logo in a
+  chip-sized circle when one exists and the name beside it. No monograms — a mark that repeats
+  its own label ("AWS AWS") is noise.
+- **Article list:** the newest post opens the page as a large title card (handwritten sentence,
+  36px title, excerpt, "Read on …"). Posts without a cover follow as dated rows
+  (`grid-cols-[7.5rem_minmax(0,1fr)]`); posts with a cover become 2-column cards, so no row mixes
+  shapes. Source names are neutral text — terracotta is for the link affordance, not a label
+  stamped on every card.
+- **Quote card:** name (h2), the job part of the headline (the full headline in `title`),
+  date · relationship, then the quote as reading text. A long quote previews to its last sentence
+  end, never a mid-word cut. The first quote leads at full width.
 - **Stat:** value in `.tnum text-xl font-semibold`, label in `text-sm text-muted-foreground`.
-  No gradient values, no hero-metric template — stats live inside bento cards with varied sizes.
+  No gradient values, no hero-metric template — and no number the site cannot stand behind
+  (a vanity count that undersells is worse than none).
 - **Buttons:** primary = `bg-primary text-primary-foreground shadow-glow` (the only glow use);
   secondary = `border bg-card hover:bg-accent/40`. Both `rounded-lg px-5 py-2.5 text-sm font-medium`.
+  On the closing band the secondary is `border-secondary-foreground/40 bg-transparent`.
+- **Links that leave the site:** if the whole card is the link, append `sr-only`
+  "(opens in new tab)". An image that only decorates a title right below it gets `alt=""`.
 
 ## 8. Accessibility checklist
 
@@ -171,6 +204,8 @@ keeps one radius story.
 - [ ] Touch targets ≥ 24×24px on mobile (WCAG 2.2 §2.5.8)
 - [ ] `prefers-reduced-motion` yields a still, fully usable page
 - [ ] Heading order is logical (one h1 per page, no skipped levels)
+- [ ] Every page renders inside `Layout` — header, skip link and footer included
+- [ ] Card-wide external links announce "(opens in new tab)"; decorative images have `alt=""`
 
 ## 9. Browser surfaces (do not ship defaults)
 
