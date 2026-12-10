@@ -1,10 +1,10 @@
 import { motion } from "framer-motion";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
-import { BookOpen, Newspaper, BellPlus } from "lucide-react";
+import { BellPlus, BookOpen, ExternalLink, Mail, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TagPill } from "@/components/primitives";
-import { sourceLinks, articles } from "@/data/articles.generated";
+import { sourceLinks, articles, type ArticleItem } from "@/data/articles.generated";
 
 // RSS sync can leave numeric HTML entities in titles/excerpts — decode them for display
 const decodeEntities = (text: string) => {
@@ -13,92 +13,218 @@ const decodeEntities = (text: string) => {
   return el.value;
 };
 
+const SUBSCRIBE_URL = "https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=6983848189787271168";
+
+/** Where else the writing lives. Quiet links — Subscribe is the page's one primary action. */
+const profiles = [
+  { label: "LinkedIn Newsletter", href: sourceLinks.linkedin, icon: Newspaper },
+  { label: "Medium", href: sourceLinks.medium, icon: BookOpen },
+  { label: "Substack", href: sourceLinks.substack, icon: Mail },
+];
+
+/** Every article and profile opens off-site; say so for screen readers. */
+const OpensInNewTab = () => <span className="sr-only">(opens in new tab)</span>;
+
+const Tags = ({ tags }: { tags: string[] }) => (
+  <div className="flex flex-wrap gap-2">
+    {tags.slice(0, 3).map((tag) => (
+      <TagPill key={tag}>{tag}</TagPill>
+    ))}
+  </div>
+);
+
+/** The newest post leads the page as a large title card. */
+const FeaturedArticle = ({ article }: { article: ArticleItem }) => {
+  const title = decodeEntities(article.title);
+
+  return (
+    <a
+      href={article.link}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group block rounded-2xl bg-card p-6 shadow-card transition-shadow hover:shadow-lift sm:p-10"
+    >
+      <p className="font-hand text-2xl leading-none text-primary sm:text-3xl">I&rsquo;d start with this one.</p>
+      <h2 className="mt-2 max-w-[34ch] text-2xl font-medium leading-tight sm:text-4xl">
+        {title}
+        <OpensInNewTab />
+      </h2>
+      <p className="mt-4 max-w-[65ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+        {decodeEntities(article.description)}
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <span className="tnum text-sm text-muted-foreground">{article.date}</span>
+        <Tags tags={article.tags} />
+      </div>
+      <span className="mt-5 inline-flex items-center gap-1.5 py-1.5 text-sm font-medium text-primary">
+        Read on {article.sourceLabel}
+        <ExternalLink className="h-4 w-4" aria-hidden="true" />
+        <OpensInNewTab />
+      </span>
+    </a>
+  );
+};
+
+/** Newsletter posts carry no cover, so they read as dated rows — a ledger, not ragged cards. */
+const ArticleRow = ({ article }: { article: ArticleItem }) => {
+  const title = decodeEntities(article.title);
+
+  return (
+    <li>
+      <a
+        href={article.link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group grid gap-x-6 gap-y-1.5 rounded-xl bg-card p-5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:p-6"
+      >
+        <p className="tnum text-sm text-muted-foreground sm:pt-1">{article.date}</p>
+        <div className="min-w-0">
+          <h3 className="text-lg font-semibold leading-snug transition-colors group-hover:text-primary">
+            {title}
+            <OpensInNewTab />
+          </h3>
+          <p className="mt-1 text-sm leading-relaxed text-muted-foreground line-clamp-2">
+            {decodeEntities(article.description)}
+          </p>
+          <div className="mt-3">
+            <Tags tags={article.tags} />
+          </div>
+        </div>
+      </a>
+    </li>
+  );
+};
+
+/** Posts with a cover image get the visual card. The title sits right below the
+    cover, so the image is decorative and carries no alt text of its own. */
+const ArticleCard = ({ article }: { article: ArticleItem }) => {
+  const title = decodeEntities(article.title);
+
+  return (
+    <li>
+      <a
+        href={article.link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift"
+      >
+        {article.image ? (
+          <div className="aspect-video w-full overflow-hidden bg-muted">
+            <img
+              src={article.image}
+              alt=""
+              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        ) : null}
+        <div className="flex flex-1 flex-col p-5 sm:p-6">
+          <p className="tnum text-xs font-medium text-muted-foreground">{article.date}</p>
+          <h3 className="mb-3 mt-2 text-lg font-semibold leading-snug line-clamp-2 transition-colors group-hover:text-primary">
+            {title}
+            <OpensInNewTab />
+          </h3>
+          <p className="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-3">
+            {decodeEntities(article.description)}
+          </p>
+          <Tags tags={article.tags} />
+        </div>
+      </a>
+    </li>
+  );
+};
+
+const SectionTitle = ({ title, count }: { title: string; count: number }) => (
+  <div className="mb-4 flex items-baseline gap-3">
+    <h2 className="text-xl font-semibold sm:text-2xl">{title}</h2>
+    <span className="tnum text-xs text-muted-foreground">
+      {count} post{count === 1 ? "" : "s"}
+    </span>
+  </div>
+);
+
 const Articles = () => {
+  const [featured, ...rest] = articles;
+  // Posts from the featured post's source render as rows (newsletter posts have
+  // no cover); every other source renders as cover cards, so no row mixes shapes.
+  const rows = rest.filter((article) => article.source === featured?.source);
+  const cards = rest.filter((article) => article.source !== featured?.source);
 
   return (
     <Layout>
       <PageMeta title="Blogs" path="/articles" />
       <div className="px-4 sm:px-6">
         <div className="mx-auto w-full max-w-6xl">
-          <PageHeader backLink title="Blogs" />
+          <PageHeader
+            backLink
+            title="Blogs"
+            lede="What I write about backend systems, data platforms, and AI agents — from my LinkedIn newsletter, Medium, and Substack."
+            action={
+              <Button className="justify-center gap-2" asChild>
+                <a href={SUBSCRIBE_URL} target="_blank" rel="noopener noreferrer">
+                  <BellPlus className="w-4 h-4" aria-hidden="true" />
+                  Subscribe on LinkedIn
+                  <OpensInNewTab />
+                </a>
+              </Button>
+            }
+          />
 
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.08 }}
-            className="mb-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
-          >
-            <Button variant="outline" className="w-full justify-center gap-2 sm:w-auto" asChild>
-              <a href={sourceLinks.linkedin} target="_blank" rel="noopener noreferrer">
-                <Newspaper className="w-4 h-4" />
-                LinkedIn Newsletter
-              </a>
-            </Button>
-            <Button className="w-full justify-center gap-2 sm:w-auto" asChild>
+          <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-1">
+            {profiles.map(({ label, href, icon: Icon }) => (
               <a
-                href="https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=6983848189787271168"
+                key={href}
+                href={href}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
               >
-                <BellPlus className="w-4 h-4" />
-                Subscribe on LinkedIn
-              </a>
-            </Button>
-            <Button variant="outline" className="w-full justify-center gap-2 sm:w-auto" asChild>
-              <a href={sourceLinks.medium} target="_blank" rel="noopener noreferrer">
-                <BookOpen className="w-4 h-4" />
-                Medium Profile
-              </a>
-            </Button>
-            <Button variant="outline" className="w-full justify-center gap-2 sm:w-auto" asChild>
-              <a href={sourceLinks.substack} target="_blank" rel="noopener noreferrer">
-                <Newspaper className="w-4 h-4" />
-                Substack Newsletter
-              </a>
-            </Button>
-          </motion.div>
-
-          <div className="grid gap-5 md:grid-cols-2">
-            {articles.map((article, index) => (
-              <a
-                key={`${article.title}-${index}`}
-                href={article.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex flex-col overflow-hidden rounded-xl bg-card shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift"
-              >
-                {article.image && (
-                  <div className="aspect-video w-full overflow-hidden bg-muted">
-                    <img
-                      src={article.image}
-                      alt={decodeEntities(article.title)}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-                )}
-                <div className="flex flex-1 flex-col p-5 sm:p-6">
-                  <div className="tnum mb-3 flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                    <span className="text-primary">{article.sourceLabel}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{article.date}</span>
-                  </div>
-                  <h2 className="mb-3 text-lg font-semibold transition-colors line-clamp-2 group-hover:text-primary">
-                    {decodeEntities(article.title)}
-                  </h2>
-                  <p className="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-3">
-                    {decodeEntities(article.description)}
-                  </p>
-                  <div className="mt-auto flex flex-wrap gap-2">
-                    {article.tags.slice(0, 3).map((tag) => (
-                      <TagPill key={tag}>#{tag}</TagPill>
-                    ))}
-                  </div>
-                </div>
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                {label}
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                <OpensInNewTab />
               </a>
             ))}
           </div>
+
+          {featured ? (
+            <>
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.06 }}
+              >
+                <FeaturedArticle article={featured} />
+              </motion.div>
+
+              {rows.length > 0 ? (
+                <section className="mt-14 sm:mt-20" aria-label={`From the ${featured.sourceLabel}`}>
+                  <SectionTitle title={`From the ${featured.sourceLabel}`} count={rows.length} />
+                  <ol className="flex flex-col gap-3">
+                    {rows.map((article, index) => (
+                      <ArticleRow key={`${article.title}-${index}`} article={article} />
+                    ))}
+                  </ol>
+                </section>
+              ) : null}
+
+              {cards.length > 0 ? (
+                <section className="mt-14 sm:mt-20" aria-label={`On ${cards[0].sourceLabel}`}>
+                  <SectionTitle title={`On ${cards[0].sourceLabel}`} count={cards.length} />
+                  <ul className="grid gap-5 md:grid-cols-2">
+                    {cards.map((article, index) => (
+                      <ArticleCard key={`${article.title}-${index}`} article={article} />
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+            </>
+          ) : (
+            <p className="rounded-xl bg-card p-6 text-muted-foreground shadow-soft">
+              No posts have synced yet — the writing lives on the newsletters linked above.
+            </p>
+          )}
         </div>
       </div>
     </Layout>
