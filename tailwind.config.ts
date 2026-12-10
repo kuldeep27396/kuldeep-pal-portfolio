@@ -86,6 +86,7 @@ export default {
           frontend: { bg: "hsl(var(--tone-frontend-bg))", fg: "hsl(var(--tone-frontend-fg))" },
           cloud: { bg: "hsl(var(--tone-cloud-bg))", fg: "hsl(var(--tone-cloud-fg))" },
           craft: { bg: "hsl(var(--tone-craft-bg))", fg: "hsl(var(--tone-craft-fg))" },
+          platform: { bg: "hsl(var(--tone-platform-bg))", fg: "hsl(var(--tone-platform-fg))" },
         },
       },
       borderRadius: {
