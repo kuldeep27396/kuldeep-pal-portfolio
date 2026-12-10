@@ -151,7 +151,7 @@ const certificationGroups: Array<{ year: string; items: Certification[] }> = [
         skills: ["Reliability", "Server Side", "Microservices"],
       },
       {
-        title: "DATA STRUCTURES & ALGORITHMS MINI-COURSE",
+        title: "Data Structures & Algorithms Mini-Course",
         issuer: "Back To Back SWE",
         issued: "Jan 2024",
         skills: ["Algorithms", "Data Structures"],
@@ -309,7 +309,7 @@ const domainByTitle: Record<string, CredentialDomain> = {
   "Software Engineer Certificate (Coding, SQL, REST API)": "Backend",
   "Spring: Spring Security": "Backend",
   "Kubernetes: Microservices (2018)": "Backend",
-  "DATA STRUCTURES & ALGORITHMS MINI-COURSE": "Backend",
+  "Data Structures & Algorithms Mini-Course": "Backend",
   "Problem Solving": "Backend",
   "Python Basic": "Backend",
   "Introduction to Linux (edX)": "Backend",

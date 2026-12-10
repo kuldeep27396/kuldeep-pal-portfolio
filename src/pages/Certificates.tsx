@@ -29,9 +29,9 @@ const AwardCard = ({ award }: { award: Certification }) => {
         ) : null}
       </div>
 
-      <h3 className="mt-3.5 text-[15px] font-semibold leading-snug">{award.title}</h3>
+      <h3 className="mt-3.5 text-lg font-semibold leading-snug">{award.title}</h3>
       {award.note ? (
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{award.note}</p>
+        <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{award.note}</p>
       ) : null}
 
       <div className="mt-auto flex items-center justify-between pt-3.5">
@@ -137,7 +137,7 @@ const Credentials = () => {
           <PageHeader
             backLink
             title="Awards & Credentials"
-            lede="Walmart awards and achievements, hackathon medals, and professional certifications — one page, newest first."
+            lede="Walmart awards and achievements, hackathon medals, and professional certifications — grouped by what they prove."
           />
 
           {/* Awards — hero cards */}
@@ -148,8 +148,10 @@ const Credentials = () => {
             aria-label="Awards and achievements"
           >
             <div className="mb-4 flex items-baseline gap-3">
-              <h2 className="text-lg font-semibold">Awards &amp; Achievements</h2>
-              <span className="tnum text-xs text-muted-foreground">{awards.length} across Walmart Global Tech &amp; HackerRank</span>
+              <h2 className="text-xl font-semibold sm:text-2xl">Awards &amp; Achievements</h2>
+              <span className="tnum text-xs leading-relaxed text-muted-foreground">
+                {awards.length} across Walmart Global Tech &amp; HackerRank
+              </span>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {awards.map((award) => (
@@ -160,8 +162,8 @@ const Credentials = () => {
 
           {/* Certifications — compact ledger */}
           <motion.section {...fadeInUp} aria-label="Certifications">
-            <div className="mb-4 mt-10 flex items-baseline gap-3">
-              <h2 className="text-lg font-semibold">Certifications</h2>
+            <div className="mb-4 mt-10 flex items-baseline gap-3 sm:mt-14">
+              <h2 className="text-xl font-semibold sm:text-2xl">Certifications</h2>
               <span className="tnum text-xs text-muted-foreground">
                 {certifications.length} credentials
               </span>
