@@ -22,7 +22,7 @@ export const SocialRow = ({ className, size = "md", onNavigate }: SocialRowProps
     <div className={cn("flex items-center gap-2", className)}>
       {socialLinks.map((social) => {
         const classes = cn(
-          "rounded-full transition-all duration-200 hover:-translate-y-0.5",
+          "rounded-full transition-[background-color,color,transform] duration-200 hover:-translate-y-0.5",
           social.colors,
           s.button,
         );

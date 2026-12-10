@@ -14,6 +14,8 @@ const navLinks = [
   { label: "Blogs", href: "/articles" },
   { label: "Awards", href: "/certificates" },
   { label: "Recommendations", href: "/recommendations" },
+  // The contact form lives on the home page; this drops the visitor on it from any page
+  { label: "Contact", href: "/#contact" },
 ];
 
 const BrandMark = () => (
@@ -31,6 +33,10 @@ const BrandMark = () => (
 export const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
+  const isActive = (href: string) =>
+    href.includes("#")
+      ? location.pathname === "/" && location.hash === href.slice(1)
+      : location.pathname === href;
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-md">
@@ -38,21 +44,21 @@ export const Header = () => {
         <div className="flex h-16 items-center justify-between gap-4">
           <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Kuldeep Pal — Home">
             <BrandMark />
-            <span className="hidden text-[15px] font-semibold sm:block">Kuldeep Pal</span>
+            <span className="text-[15px] font-semibold">Kuldeep Pal</span>
           </Link>
 
           <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">
             {navLinks.map((link) => (
               <Link
-                key={link.label}
+                key={link.href}
                 to={link.href}
                 className={cn(
-                  "text-sm font-medium transition-colors",
-                  location.pathname === link.href
+                  "py-1 text-sm font-medium transition-colors",
+                  isActive(link.href)
                     ? "text-foreground underline decoration-primary decoration-2 underline-offset-8"
                     : "text-muted-foreground hover:text-foreground",
                 )}
-                aria-current={location.pathname === link.href ? "page" : undefined}
+                aria-current={isActive(link.href) ? "page" : undefined}
               >
                 {link.label}
               </Link>
@@ -79,16 +85,16 @@ export const Header = () => {
                 <nav className="mt-6 flex flex-col gap-1" aria-label="Mobile">
                   {navLinks.map((link) => (
                     <Link
-                      key={link.label}
+                      key={link.href}
                       to={link.href}
                       onClick={() => setIsOpen(false)}
                       className={cn(
                         "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                        location.pathname === link.href
+                        isActive(link.href)
                           ? "bg-accent/50 text-foreground"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground",
                       )}
-                      aria-current={location.pathname === link.href ? "page" : undefined}
+                      aria-current={isActive(link.href) ? "page" : undefined}
                     >
                       {link.label}
                     </Link>
