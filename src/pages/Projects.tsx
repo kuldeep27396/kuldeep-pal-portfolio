@@ -152,7 +152,11 @@ const Projects = () => {
 
   return (
     <Layout>
-      <PageMeta title="GitHub & Personal Projects" path="/projects" />
+      <PageMeta
+        title="GitHub & Personal Projects"
+        description="Kuldeep Pal’s GitHub and personal projects: an agentic PDF RAG pipeline, a PR review agent published as a GitHub App, a Chrome extension, a data and AI newsletter."
+        path="/projects"
+      />
       <div className="px-4 sm:px-6">
         <div className="mx-auto w-full max-w-6xl">
           <PageHeader

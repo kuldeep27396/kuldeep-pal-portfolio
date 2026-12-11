@@ -8,7 +8,10 @@ const DEFAULT_OG_IMAGE = "/og.png";
 
 /**
  * Per-route document head: title, description, canonical URL, and social cards.
- * Token and copy rules live in docs/DESIGN.md; deployment env vars in ENV_SETUP.md.
+ * Every page passes its own description: seven pages sharing one sentence gives a search
+ * result nothing to tell them apart by. Token and copy rules live in docs/DESIGN.md;
+ * deployment env vars in ENV_SETUP.md. The ProfilePage structured data sits in index.html,
+ * where crawlers that never run scripts can read it.
  */
 export const PageMeta = ({
   title,
@@ -23,7 +26,8 @@ export const PageMeta = ({
   path?: string;
   noindex?: boolean;
 }) => {
-  const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
+  // A title that already names the site (the home page) is the whole title
+  const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   const url = `${SITE_URL}${path}`;
 
   return (
@@ -45,50 +49,6 @@ export const PageMeta = ({
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={`${SITE_URL}${image}`} />
-    </Helmet>
-  );
-};
-
-/** Structured data for rich results (Person + ProfilePage). */
-export const PersonJsonLd = () => {
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    mainEntity: {
-      "@type": "Person",
-      name: "Kuldeep Pal",
-      jobTitle: "Senior Software Engineer — Backend, Data & AI",
-      url: SITE_URL,
-      image: `${SITE_URL}/profile.webp`,
-      sameAs: [
-        "https://linkedin.com/in/kuldeep27396",
-        "https://github.com/kuldeep27396",
-        "https://x.com/kuldeep27396",
-        "https://kuldeep27396.medium.com",
-      ],
-      knowsAbout: [
-        "Backend Systems",
-        "Software Engineering",
-        "Flask",
-        "Data Engineering",
-        "AI Agents",
-        "LLM Workflows",
-        "FastAPI",
-        "Spring Boot",
-        "Apache Spark",
-        "Kafka",
-      ],
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Bengaluru",
-        addressCountry: "IN",
-      },
-    },
-  };
-
-  return (
-    <Helmet>
-      <script type="application/ld+json">{JSON.stringify(data)}</script>
     </Helmet>
   );
 };

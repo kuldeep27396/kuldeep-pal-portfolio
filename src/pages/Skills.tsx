@@ -99,7 +99,11 @@ const SkillBadge = ({ skill }: { skill: string }) => {
 const Skills = () => {
   return (
     <Layout>
-      <PageMeta title="Tech Stack & Focus Areas" path="/skills" />
+      <PageMeta
+        title="Tech Stack & Focus Areas"
+        description="Kuldeep Pal’s tech stack and focus areas: backend engineering, programming, data engineering, AI and agents, cloud and infra, databases and platform workflow."
+        path="/skills"
+      />
       <div className="px-4 sm:px-6">
         <div className="mx-auto w-full max-w-6xl">
           <PageHeader

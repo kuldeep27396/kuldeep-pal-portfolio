@@ -131,7 +131,11 @@ const LedgerRow = ({ cert }: { cert: Certification }) => {
 const Credentials = () => {
   return (
     <Layout>
-      <PageMeta title="Awards & Credentials" path="/certificates" />
+      <PageMeta
+        title="Awards & Credentials"
+        description="Walmart awards, hackathon medals and professional certifications earned by Kuldeep Pal, grouped by what they prove."
+        path="/certificates"
+      />
       <div className="px-4 sm:px-6">
         <div className="mx-auto w-full max-w-6xl">
           <PageHeader

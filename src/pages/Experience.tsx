@@ -45,7 +45,11 @@ const experiences = [
 const Experience = () => {
   return (
     <Layout>
-      <PageMeta title="Work Experience" path="/experience" />
+      <PageMeta
+        title="Work Experience"
+        description="Kuldeep Pal’s work experience: Senior Software Engineer at Walmart Global Tech, with earlier roles at ZS Associates and TCS, across backend services, data platforms and AI systems."
+        path="/experience"
+      />
       <div className="px-4 sm:px-6">
         <div className="mx-auto w-full max-w-6xl">
           <PageHeader

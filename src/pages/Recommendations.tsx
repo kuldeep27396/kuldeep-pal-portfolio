@@ -190,6 +190,7 @@ const Recommendations = () => {
     <Layout>
       <PageMeta
         title="LinkedIn Recommendations"
+        description="Recommendations Kuldeep Pal received on LinkedIn from teammates, managers, teachers and collaborators, quoted in full."
         path="/recommendations"
       />
       <div className="px-4 sm:px-6">

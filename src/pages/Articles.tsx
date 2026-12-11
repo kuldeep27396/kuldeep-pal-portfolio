@@ -196,7 +196,11 @@ const Articles = () => {
 
   return (
     <Layout>
-      <PageMeta title="Blogs" path="/articles" />
+      <PageMeta
+        title="Blogs"
+        description="What Kuldeep Pal writes about backend systems, data platforms and AI agents, from the LinkedIn newsletter, Medium and Substack."
+        path="/articles"
+      />
       <div className="px-4 sm:px-6">
         <div className="mx-auto w-full max-w-6xl">
           <PageHeader
