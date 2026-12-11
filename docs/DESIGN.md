@@ -75,7 +75,7 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 | Family | Variable | Role |
 | --- | --- | --- |
 | **Newsreader** (serif, optical-size variable) | `font-display` | h1–h3 display headings. The site's voice. |
-| **Caveat** (handwriting, 600) | `font-hand` | The person behind the work: a greeting, a note, a one-line quip |
+| **Caveat** (handwriting, 600) | `font-hand` | The person behind the work: a greeting, a note, a one-line recommendation |
 | **Inter** (sans) | `font-sans` | Body text, UI labels, h4–h6, buttons |
 | **Space Mono** | `font-mono` | Code, real data, measurements only — never as a "technical" costume |
 
@@ -97,12 +97,9 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 - Headings are balanced (`text-wrap: balance`) and get **more space above than below**.
 - No kicker/eyebrow labels above headings. The heading carries its own weight.
 - **The handwritten voice speaks in sentences, never in labels.** It is for things a person
-  would say — the hero greeting, the note on the portrait, a trip's one-liner, "I'd start with
-  this one." Never for navigation, tag pills, buttons, numbers, or body copy. At most one
-  handwritten line per section, in `--primary` (or `--accent` on the dark closing band).
-- **Handwritten lead-in:** a `font-hand` phrase may sit on the *same baseline* as a serif
-  heading (`flex items-baseline`) — "off the clock *Beyond the desk*". That is the one
-  sanctioned pairing; it is not licence for an eyebrow above the heading.
+  would say — the hero greeting, the note on the portrait, "I'd start with this one." Never
+  for navigation, tag pills, buttons, numbers, or body copy. At most one handwritten line
+  per section, in `--primary` (or `--accent` on the dark closing band).
 - **Serif stays at 16px or above.** Below that, use Inter: a 15px Newsreader title next to 12px
   notes reads thin, and table data belongs in the sans anyway.
 - **Content that is the point of the page is set as reading text** — quotes and stories at
@@ -151,19 +148,14 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 
 ## Photos
 
-Real photography is welcome, but it only appears inside the two frames below, so the page
-keeps one radius story.
+Real photography appears in one place: the hero portrait inside its organic frame. The site
+keeps to the professional story — no travel, hobbies or lifestyle sections.
 
-- **Pinned labels** sit on a photo, not beside it: a white `bg-card` chip (`rounded-md`,
+- **Pinned labels** sit on the photo, not beside it: a white `bg-card` chip (`rounded-md`,
   `shadow-card`, 13px semibold `text-primary`, rotated ≤3°) for a place, and a handwritten
-  note (`font-hand` on `tone-frontend-bg/90`, rotated ≤6°) for a voice. A photo carries at
-  most three labels, and they hang over the frame's edge.
-- **Photo card:** `rounded-xl bg-card shadow-soft`, a 4:3 photo, location chip top-left,
-  serif title, handwritten quip, two-line story. Cards tilt ±1° and straighten on hover.
-  Clicking the photo opens the **photo viewer**: the image over a dimmed page inside a
-  Radix dialog, where any click or Escape closes it.
-- Photos are real, own, landscape, about 1200px wide. A photo that does not exist yet is a
-  labelled placeholder, never stock imagery.
+  note (`font-hand` on `tone-frontend-bg/90`, rotated ≤6°) for a voice. The portrait carries
+  at most three labels, and they hang over the frame's edge.
+- Photos are real and his own. No stock imagery and no placeholder photos.
 
 ## 6. Motion
 
@@ -171,7 +163,7 @@ keeps one radius story.
   `src/lib/motion.ts` — never hand-roll per component.
 - **Lists arrive whole.** A list or tall block uses `revealSection`, which fires as soon as its
   top edge is 80px inside the viewport, whatever its height. No card inside a list animates on
-  its own: `staggerContainer` / `staggerItem` are for the hero sequence and the travel prints only.
+  its own: there is no stagger preset.
 - **Scroll reveal:** `whileInView` with `once: true`. `fadeInUp` (15% visible) for single blocks
   below the fold; `revealSection` for lists.
 - **Hover:** small translate/scale (≤1.02 cards, ≤1.08 icons), 200ms — on interactive elements only.

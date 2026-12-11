@@ -1,4 +1,4 @@
-import type { Transition, Variants } from "framer-motion";
+import type { Transition } from "framer-motion";
 
 /**
  * Shared motion language — see docs/DESIGN.md §6.
@@ -32,17 +32,4 @@ export const enterOnMount = {
   initial: { opacity: 0, y: 12 },
   animate: { opacity: 1, y: 0 },
   transition: { duration: 0.4, ease: EASE_OUT },
-};
-
-/** Only for the hero sequence and the travel prints — never for lists of cards. */
-export const staggerContainer: Variants = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.06 },
-  },
-};
-
-export const staggerItem: Variants = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: EASE_OUT } },
 };
