@@ -49,6 +49,10 @@ const getFirstMatch = (xml, patterns) => {
 const getMatches = (xml, pattern) =>
   [...xml.matchAll(pattern)].map((match) => decodeHtml(match[1]).trim()).filter(Boolean);
 
+/** Medium's feed hands out thumbnails (`…/max/200/…`). The same path serves the full-size
+    cover, and asking for more returns the largest that exists. */
+const fullSizeCover = (url) => url.replace(/\/max\/\d+\//, "/max/1024/");
+
 const parseImage = (itemXml) => {
   const directUrl = getFirstMatch(itemXml, [
     /<media:content[^>]*url="([^"]+)"/i,
@@ -56,14 +60,14 @@ const parseImage = (itemXml) => {
     /<enclosure[^>]*url="([^"]+)"/i,
   ]);
   if (directUrl) {
-    return directUrl;
+    return fullSizeCover(directUrl);
   }
 
   const htmlBlob =
     getFirstMatch(itemXml, [/<content:encoded>([\s\S]*?)<\/content:encoded>/i]) ||
     getFirstMatch(itemXml, [/<description>([\s\S]*?)<\/description>/i]);
   const imgMatch = htmlBlob.match(/<img[^>]+src="([^"]+)"/i);
-  return imgMatch?.[1] ?? "";
+  return imgMatch ? fullSizeCover(imgMatch[1]) : "";
 };
 
 const extractItems = (xml) => {

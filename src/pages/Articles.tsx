@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { BellPlus, BookOpen, ExternalLink, Mail, Newspaper } from "lucide-react";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { TagPill } from "@/components/primitives";
 import { sourceLinks, articles, type ArticleItem } from "@/data/articles.generated";
 import { decodeEntities } from "@/lib/text";
+import { cn } from "@/lib/utils";
 
 const SUBSCRIBE_URL = "https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=6983848189787271168";
 
@@ -107,6 +109,45 @@ const ArticleRow = ({ article }: { article: ArticleItem }) => {
   );
 };
 
+/** How a cover sits in its 16:9 frame. A photo fills it. A banner or a logo is shown whole,
+    because cropping one cuts it mid-wordmark. An image too small to fill the frame is shown
+    at a size it stays sharp at, instead of being stretched. */
+const Cover = ({ src }: { src: string }) => {
+  const [fit, setFit] = useState<"fill" | "whole" | "small">("fill");
+  const ref = useRef<HTMLImageElement>(null);
+
+  const classify = (img: HTMLImageElement) => {
+    if (!img.naturalWidth) return;
+    if (img.naturalWidth < 480) setFit("small");
+    else if (img.naturalWidth / img.naturalHeight > 1.9) setFit("whole");
+  };
+
+  // A cover that was already in the cache has no load event left to report
+  useEffect(() => {
+    const img = ref.current;
+    if (img?.complete) classify(img);
+  }, []);
+
+  return (
+    <div className="flex aspect-video w-full items-center justify-center overflow-hidden bg-muted">
+      <img
+        ref={ref}
+        src={src}
+        alt=""
+        onLoad={(event) => classify(event.currentTarget)}
+        className={cn(
+          "transition-transform duration-300 group-hover:scale-[1.03]",
+          fit === "fill" && "h-full w-full object-cover",
+          fit === "whole" && "h-full w-full object-contain p-4 sm:p-6",
+          fit === "small" && "w-40",
+        )}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  );
+};
+
 /** Posts with a cover image get the visual card. The title sits right below the
     cover, so the image is decorative and carries no alt text of its own. */
 const ArticleCard = ({ article }: { article: ArticleItem }) => {
@@ -120,17 +161,7 @@ const ArticleCard = ({ article }: { article: ArticleItem }) => {
         rel="noopener noreferrer"
         className="group flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-soft transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift"
       >
-        {article.image ? (
-          <div className="aspect-video w-full overflow-hidden bg-muted">
-            <img
-              src={article.image}
-              alt=""
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        ) : null}
+        {article.image ? <Cover src={article.image} /> : null}
         <div className="flex flex-1 flex-col p-5 sm:p-6">
           <p className="tnum text-xs font-medium text-muted-foreground">{article.date}</p>
           <h3 className="mb-3 mt-2 text-lg font-semibold leading-snug line-clamp-2 transition-colors group-hover:text-primary">
