@@ -184,6 +184,11 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   The menu is never the only route to an inner page.
 - **Card:** the one recipe above. Content order: title, description, meta. No icon-tile
   decorations unless the icon carries information.
+- **Project list:** the featured project is a two-column band (what it is on the left, what it
+  does and the links on the right). Every other project is a card, three to a row from 1280px and
+  two from 768px, with the stack as one line of names rather than a second row of pills. Nothing
+  is clipped: a description is never shortened, and a repository name too long for its column is
+  cut with an ellipsis and kept whole in its `title`.
 - **TagPill:** `rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground`.
   One size everywhere, and never `#`-prefixed.
 - **Skill badge:** rounded-full `bg-muted px-3 py-1.5 text-[13px]`, with the official logo in a
@@ -193,11 +198,21 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   36px title, excerpt, "Read on …"). Posts without a cover follow as dated rows
   (`grid-cols-[7.5rem_minmax(0,1fr)]`); posts with a cover become 2-column cards, so no row mixes
   shapes. Source names are neutral text — terracotta is for the link affordance, not a label
-  stamped on every card.
-- **Quote card:** name (h2), the job part of the headline (the full headline in `title`),
-  date · relationship, then the quote as reading text. A long quote previews to its last sentence
-  end, never a mid-word cut. The first quote leads at full width: who said it in a left column,
-  the quote held to a reading measure beside it.
+  stamped on every card. A cover fills its 16:9 frame only when it has the pixels for it: a
+  banner or a logo is shown whole (cropping one cuts it mid-wordmark), and an image under
+  480px wide is shown at 160px instead of being stretched.
+- **Quote card:** name (h2), the job part of the headline (the full headline in `title`, and
+  never cut to one line — the employer is the part that counts), date · relationship, then the
+  quote as reading text inside real quotation marks (each paragraph opens one, the last one
+  closes it). No quote icon. A long quote previews to its last sentence end within a length,
+  never a mid-word cut. The first quote leads at full width: who said it in a left column,
+  the quote held to a reading measure beside it, and it expands in place. The other quotes
+  sit three to a row from 1280px (two from 768px); "Read full recommendation" opens the whole
+  quote in a dialog at a reading measure, because in a third of the page the longest quote
+  would run forty lines. A dialog is Radix's (`ui/dialog`): focus lands on its Close button
+  and stays inside, Escape closes it and returns focus, its content scrolls inside 85vh, and
+  it never shifts the fixed header. Each person may carry a portrait (`photo`, 48px round);
+  without one the card simply has none — no initials and no placeholder.
 - **Stat:** value in `.tnum text-xl font-semibold`, label in `text-sm text-muted-foreground`.
   No gradient values, no hero-metric template — and no number the site cannot stand behind
   (a vanity count that undersells is worse than none).
@@ -212,7 +227,14 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   rim (`after:absolute after:-inset-1`).
 - **Links that leave the site:** if the whole card is the link, append `sr-only`
   "(opens in new tab)". An icon-only link says so in its `aria-label`. An image that only
-  decorates a title right below it gets `alt=""`.
+  decorates a title right below it gets `alt=""`. An `aria-label` replaces everything inside
+  the link for assistive technology, so a labelled link must carry "(opens in new tab)" in the
+  label itself — hidden text inside it is never announced.
+- **Page head:** `index.html` carries the description, the social tags and the ProfilePage
+  structured data, because a crawler that never runs scripts reads only that file.
+  `PageMeta` changes those tags in place and never adds a second copy of one: two
+  description tags leave the first one in front and a search engine free to pick either.
+  Every page passes its own description.
 
 ## 8. Accessibility checklist
 
@@ -233,6 +255,8 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
 - [ ] Content sits inside a landmark; the closing band is part of the footer
 - [ ] A failed form submission explains itself beside the form and stays until the next attempt
 - [ ] Card-wide external links announce "(opens in new tab)"; decorative images have `alt=""`
+- [ ] A link that opens a new tab says so in its accessible name (inside the `aria-label`, when it has one)
+- [ ] One description tag per page, and it describes that page
 
 ## 9. Browser surfaces (do not ship defaults)
 
