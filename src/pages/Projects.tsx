@@ -1,160 +1,319 @@
 import { motion } from "framer-motion";
-import { Github, ExternalLink } from "lucide-react";
+import { ChevronRight, ExternalLink, Github } from "lucide-react";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
-import { TagPill, Reveal } from "@/components/primitives";
 import { Button } from "@/components/ui/button";
 import { revealSection } from "@/lib/motion";
+import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 const GITHUB_USER = "kuldeep27396";
 
 type Project = {
   /** Readable title — never the repository slug */
   title: string;
-  description: string;
+  /** One line in the table */
+  tagline: string;
+  /** How it works, read from the repository's own README. Shown when the row is open. */
+  details: string[];
   tech: string[];
   github?: string;
+  /** Where it can be used or read, when that is not the source */
   liveApp?: string;
-  /** Name of the live link's destination when it is not an app (e.g. "Chrome Web Store") */
   liveLabel?: string;
-  aboutUrl?: string;
-  /** Proof worth a glance — "12k+ views", "Published on Chrome Web Store" */
-  highlight?: string;
-  featured?: boolean;
+  /** Year of the last push on GitHub. The table is newest first, and says so. */
+  year?: string;
 };
 
+/* Newest first. No project leads: the order is the only ranking, and it is the date. */
 const projects: Project[] = [
   {
-    title: "Agentic PDF RAG",
-    description:
-      "Serverless RAG pipeline for document chat with page-level citations. Features hierarchical chunking, multi-model LLM routing, and session-scoped privacy.",
-    tech: ["FastAPI", "Redis", "Next.js 15", "RAG", "Milvus"],
-    github: "https://github.com/kuldeep27396/agentic-rag",
-    liveApp: "https://agentic-pdf-rag.vercel.app",
-    aboutUrl: "https://agentic-pdf-rag.vercel.app/about",
-    featured: true,
+    title: "Real-Time E-Commerce Analytics",
+    tagline: "Clickstream events from Kafka to ClickHouse",
+    details: [
+      "Clickstream events arrive from a generator API (about 10,000 JSON messages a second) into Confluent Cloud Kafka.",
+      "Covers Kafka topics, partitions, consumer groups and SASL_SSL security.",
+      "A Python stream consumer with batching and error handling writes each event into ClickHouse (MergeTree engine).",
+      "The README lists Apache Flink and Grafana dashboards as next steps; today the consumer is plain Python.",
+    ],
+    tech: ["Python", "Kafka", "ClickHouse"],
+    github: "https://github.com/kuldeep27396/RealTime-ECommerce-Analytics-Flink",
+    year: "2026",
+  },
+  {
+    title: "Nucleus",
+    tagline: "Self-hosted enterprise AI search",
+    details: [
+      "A multi-tenant internal search engine that a company runs inside its own VPC, with PostgreSQL row-level security deciding what each person may see.",
+      "Hybrid search: PostgreSQL full-text (tsvector) for exact matches and pgvector HNSW for semantic search, ranked together.",
+      "Brings its own LLM: requests route through an internal LiteLLM proxy, Ollama, Azure or OpenAI, so no third party retains data.",
+      "Answers must cite their documents, and every query is written to an append-only audit log.",
+    ],
+    tech: ["TypeScript", "PostgreSQL", "pgvector"],
+    github: "https://github.com/kuldeep27396/nucleus-search-engine",
+    year: "2026",
+  },
+  {
+    title: "ElderLink",
+    tagline: "Family health-coordination platform",
+    details: [
+      "A platform for coordinating a parent's health when the family lives apart. This repository is a public demo of a private production codebase, with no secrets or personal data.",
+      "One monorepo: a Next.js web app, a FastAPI API (Pydantic v2), shared OpenAPI contracts and the Supabase migrations that own the schema.",
+      "CI runs lint, tests, SQL lint, a documentation gate and a secret scan; SonarCloud holds the quality gate.",
+    ],
+    tech: ["Next.js", "FastAPI", "Supabase"],
+    github: "https://github.com/kuldeep27396/ElderLink-demo",
+    year: "2026",
+  },
+  {
+    title: "StratCraft AI",
+    tagline: "AI marketing strategies, as a SaaS",
+    details: [
+      "Takes a business's data and a client questionnaire and writes a marketing strategy with AI agents.",
+      "FastAPI and PostgreSQL behind LangGraph agents; a Next.js 14, TypeScript and Tailwind front end; one monorepo.",
+      "The README carries a walkthrough of the working MVP.",
+    ],
+    tech: ["FastAPI", "LangGraph", "Next.js"],
+    github: "https://github.com/kuldeep27396/strat-craft-ai-service",
+    year: "2026",
+  },
+  {
+    title: "AI Notification Router",
+    tagline: "WhatsApp notifications triaged by AI",
+    details: [
+      "Reads each incoming WhatsApp text, image poster or voice note (OCR and speech-to-text) and decides, per person, whether to notify now, digest for later or mute.",
+      "A cost-aware cascade: deterministic rules settle the clear cases, and an LLM agent reasons over the ambiguous remainder.",
+      "Built with a defense against prompt injection in untrusted message content.",
+      "Comes with an architecture document (HLD and LLD) and a build-from-scratch learning guide.",
+    ],
+    tech: ["Python", "OCR", "LLM agents"],
+    github: "https://github.com/kuldeep27396/ai-notification-router",
+    year: "2026",
+  },
+  {
+    title: "AIGenius Ticketing",
+    tagline: "Support tickets answered with RAG",
+    details: [
+      "Classifies incoming support tickets and drafts replies grounded in your own documents (RAG).",
+      "Tracks response and resolution SLAs in real time, with automated alerts; the SLA rules live in a YAML file.",
+      "Works with Groq, OpenAI or Z.AI, with automatic fallback between them.",
+      "Deployed on Render. The first visit after a quiet period can take a minute.",
+    ],
+    tech: ["Python", "FastAPI", "RAG"],
+    github: "https://github.com/kuldeep27396/aigenius-ticketing",
+    liveApp: "https://aigenius-ticketing.onrender.com",
+    liveLabel: "Live",
+    year: "2026",
   },
   {
     title: "PR Review Agent",
-    description:
-      "Automated code review agent that analyzes PR sections, generates architectural flowcharts, and suggests actionable fixes under 10 seconds.",
-    tech: ["FastAPI", "LangGraph", "LLMs", "Automation"],
+    tagline: "A GitHub App that reviews pull requests",
+    details: [
+      "A FastAPI service behind a GitHub App webhook: it verifies the signature, fetches the pull request, analyses the diff and posts a review.",
+      "Diff-first review with an LLM provider layer for Groq and OpenAI, and fallback between providers.",
+      "Configured per repository in .pr_review_agent.toml: file filters, skipping trivial changes, inline comments on added lines only, and a cap on comment count.",
+      "Incremental reviews, protection against duplicate delivery, filtering of generated files, and replies to review comments.",
+      "Runs with Docker, Railway, Render and GitHub Actions.",
+    ],
+    tech: ["Python", "FastAPI", "OpenAI"],
     github: "https://github.com/kuldeep27396/pr-review-agent",
     liveApp: "https://github.com/apps/staffreview",
     liveLabel: "GitHub App",
-    highlight: "Published as a GitHub App",
+    year: "2026",
   },
   {
     title: "YouTube to Perplexity AI",
-    description:
-      "Browser extension that summarizes YouTube content with AI-assisted prompts and a lightweight product-style user experience.",
-    tech: ["JavaScript", "Browser Extension", "Perplexity", "Product Build"],
+    tagline: "Perplexity summaries of YouTube videos",
+    details: [
+      "One click sends a YouTube video to Perplexity AI with a structured prompt, and the query submits itself.",
+      "Returns summaries, key insights and actionable takeaways.",
+      "Privacy first: no data collection, no tracking, nothing personal stored.",
+      "Published on the Chrome Web Store.",
+    ],
+    tech: ["Chrome extension", "JavaScript"],
     github: "https://github.com/kuldeep27396/youtube-summary-with-perplexity-extension",
     liveApp: "https://chromewebstore.google.com/detail/youtube-to-perplexity-ai/jgoiaakanloefcjgaecbmmifbnhecppl",
-    liveLabel: "Chrome Web Store",
-    highlight: "Published on the Chrome Web Store",
+    liveLabel: "Web Store",
+    year: "2025",
   },
   {
-    title: "Technical Writing Newsletter",
-    description:
-      "A professional engineering newsletter with 12k+ views, focusing on the intersection of distributed systems, data engineering, and AI architecture.",
-    tech: ["Technical Writing", "System Design", "Newsletter", "Architecture"],
-    liveApp: "https://www.linkedin.com/newsletters/software-data-engineering-6983848189787271168/",
-    liveLabel: "LinkedIn Newsletter",
-    highlight: "12k+ views",
+    title: "Social Media Monitor MCP",
+    tagline: "Social listening as an MCP server",
+    details: [
+      "Keyword monitoring across Twitter/X, Reddit and Meta, exposed to AI assistants through the Model Context Protocol.",
+      "Sentiment analysis, engagement metrics and trending-pattern analysis.",
+      "SQLite for storage, with CSV and JSON export and historical analysis.",
+    ],
+    tech: ["Python", "MCP server"],
+    github: "https://github.com/kuldeep27396/social-media-mcp",
+    year: "2025",
+  },
+  {
+    title: "Airflow DAG Patterns",
+    tagline: "25 Airflow DAGs, deployed on Astronomer",
+    details: [
+      "From TaskFlow basics to sensors, branching, task groups, Jinja templating and scheduling patterns.",
+      "ETL and ML pipelines, database operations, custom operators, retries and error handling.",
+      "All 25 DAGs are deployed and tested on Astronomer Cloud.",
+    ],
+    tech: ["Python", "Apache Airflow"],
+    github: "https://github.com/kuldeep27396/airflow-projects-deployed",
+    year: "2025",
   },
   {
     title: "SplitKro",
-    description:
-      "Personal expense-sharing application built with product thinking, backend flows, and practical full-stack engineering tradeoffs.",
-    tech: ["Full Stack", "Backend", "Product Build", "Application Design"],
+    tagline: "Expense sharing with debt simplification",
+    details: [
+      "Groups and shared expenses, split equally, by exact amount or by percentage.",
+      "Balances are simplified to as few repayments as possible, with a record of settlements.",
+      "Requirements, a low-level design, a high-level design and Swagger API documentation are all written up in the repository.",
+    ],
+    tech: ["Java", "Spring Boot", "PostgreSQL"],
     github: "https://github.com/kuldeep27396/SplitKro",
+    year: "2024",
   },
   {
-    title: "Real-Time E-Commerce Analytics",
-    description:
-      "Streaming analytics project around real-time e-commerce events, focused on event processing and operational insights.",
-    tech: ["Apache Flink", "Streaming", "Analytics", "Kafka"],
-    github: "https://github.com/kuldeep27396/RealTime-ECommerce-Analytics-Flink",
+    title: "Hotstar Popularity Pipeline",
+    tagline: "Trending content with Kafka and Flink",
+    details: [
+      "Tracks which movies, shows and live events are being watched, as it happens.",
+      "A generator simulates 20,000 watch events a minute into Kafka; Apache Flink computes content popularity in real time; Grafana shows the result.",
+      "Follows the design in Hotstar's engineering blog on building a popularity pipeline with Flink.",
+    ],
+    tech: ["Python", "Flink", "Kafka"],
+    github: "https://github.com/kuldeep27396/hotstar-disney-realtime-popularity-pipeline",
+    year: "2024",
   },
   {
-    title: "Airflow Deployment Patterns",
-    description:
-      "Collection of Airflow deployment and DAG patterns shaped around practical orchestration and production-oriented workflow design.",
-    tech: ["Apache Airflow", "Python", "Orchestration", "Deployment"],
-    github: "https://github.com/kuldeep27396/airflow-projects-deployed",
+    title: "Engineering Newsletter",
+    tagline: "12k+ views on data engineering and AI",
+    details: [
+      "A professional engineering newsletter on where distributed systems, data engineering and AI architecture meet.",
+      "Published as a LinkedIn newsletter; the newest posts are listed on the Blogs page.",
+    ],
+    tech: ["Technical writing", "Data", "AI"],
+    liveApp: "https://www.linkedin.com/newsletters/software-data-engineering-6983848189787271168/",
+    liveLabel: "Newsletter",
   },
 ];
-
-/** "owner/repo" from a GitHub URL — shown under the title as the real name. */
-const repoName = (url?: string) => url?.replace("https://github.com/", "") ?? "";
 
 /** Every link leaves the site; say so for screen readers. */
 const OpensInNewTab = () => <span className="sr-only">(opens in new tab)</span>;
 
-/* 44px hit areas without growing the row: the padding is pulled back with negative margins. */
-const primaryLink =
-  "-my-1 inline-flex items-center gap-1.5 py-3 text-sm font-medium text-primary hover:underline";
-const secondaryLink =
-  "-my-1 link-ink inline-flex items-center gap-1.5 py-3 text-sm font-medium text-foreground";
+/* One grid for every row, so the columns line up. Phones and tablets stack a row over three
+   lines; from lg it is one 44px line, with Stack and Links split into their own columns from xl.
+   The first column is 32px wide, and the 44px button in it reaches 12px into the row's padding. */
+const ROW_GRID =
+  "grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2 lg:grid-cols-[2rem_17rem_minmax(0,1fr)_2.75rem_12rem] lg:h-11 lg:gap-x-4 lg:py-0 xl:grid-cols-[2rem_17rem_minmax(0,1fr)_2.75rem_11rem_13rem]";
 
-/** One terracotta link per card — the one that shows the work (the live app, else the
-    source). The rest are ink with an underline, so the accent stays an accent. */
-const ProjectLinks = ({ project }: { project: Project }) => {
-  const sourceIsPrimary = !project.liveApp;
+const ProjectRow = ({
+  project,
+  index,
+  open,
+  onToggle,
+}: {
+  project: Project;
+  index: number;
+  open: boolean;
+  onToggle: () => void;
+}) => {
+  const panelId = `project-details-${index}`;
 
   return (
-    <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-4">
-      {project.github && (
-        <a
-          href={project.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Source code for ${project.title} on GitHub (opens in new tab)`}
-          className={sourceIsPrimary ? primaryLink : secondaryLink}
+    <li className="border-b border-border/50 last:border-b-0">
+      <div className={ROW_GRID}>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={`${open ? "Hide" : "Show"} the details of ${project.title}`}
+          className="-ml-3 flex h-11 w-11 row-span-3 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:row-span-1"
         >
-          <Github className="h-4 w-4" aria-hidden="true" />
-          Source Code
-          <OpensInNewTab />
-        </a>
-      )}
-      {project.liveApp && (
-        <a
-          href={project.liveApp}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={primaryLink}
+          <ChevronRight
+            className={cn("h-4 w-4 transition-transform duration-200", open && "rotate-90")}
+            aria-hidden="true"
+          />
+        </button>
+
+        <h2 className="col-start-2 row-start-1 min-w-0 truncate text-base font-semibold lg:text-lg" title={project.title}>
+          {project.title}
+        </h2>
+        <span className="tnum col-start-3 row-start-1 text-xs text-muted-foreground lg:col-start-4 lg:text-right">
+          <span className="sr-only">{project.year ? "Last updated " : "No date"}</span>
+          {project.year ?? "—"}
+        </span>
+        <p
+          className="col-span-2 col-start-2 row-start-2 min-w-0 text-sm text-muted-foreground lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:truncate"
+          title={project.tagline}
         >
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          {project.liveLabel ?? "Live App"}
-          <OpensInNewTab />
-        </a>
-      )}
-      {project.aboutUrl && (
-        <a
-          href={project.aboutUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={secondaryLink}
+          {project.tagline}
+        </p>
+
+        {/* Its own column from xl, so the Stack header sits over the values it labels */}
+        <span
+          className="hidden min-w-0 truncate text-xs font-medium text-muted-foreground xl:col-start-5 xl:row-start-1 xl:block"
+          title={project.tech.join(" · ")}
         >
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
-          About &amp; Architecture
-          <OpensInNewTab />
-        </a>
-      )}
-    </div>
+          {project.tech.join(" · ")}
+        </span>
+
+        <div className="col-span-2 col-start-2 row-start-3 flex min-w-0 items-center justify-between gap-x-4 lg:col-span-1 lg:col-start-5 lg:row-start-1 lg:justify-end xl:col-start-6">
+          <div className="flex shrink-0 items-center gap-x-4">
+            {project.github && (
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Source code for ${project.title} on GitHub (opens in new tab)`}
+                className="link-ink inline-flex h-11 items-center gap-1.5 text-sm font-medium text-foreground"
+              >
+                <Github className="h-4 w-4" aria-hidden="true" />
+                Source
+              </a>
+            )}
+            {project.liveApp && (
+              <a
+                href={project.liveApp}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title}: ${project.liveLabel ?? "live app"} (opens in new tab)`}
+                className="inline-flex h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+              >
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                {project.liveLabel ?? "Live"}
+                <OpensInNewTab />
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* The stack is repeated here in full: the column is cut on narrow screens and absent on phones */}
+      <div id={panelId} hidden={!open} className="pb-5 pl-14 pr-4 pt-1 lg:pl-16">
+        <p className="text-xs font-medium leading-relaxed text-muted-foreground">{project.tech.join(" · ")}</p>
+        <ul className="mt-2 max-w-[70ch] space-y-1.5">
+          {project.details.map((detail) => (
+            <li key={detail} className="flex gap-2.5 text-sm leading-relaxed text-foreground/85">
+              <span className="mt-[0.65em] h-1 w-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+              {detail}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </li>
   );
 };
 
 const Projects = () => {
-  const featured = projects.find((p) => p.featured);
-  const rest = projects.filter((p) => !p.featured);
+  // One row is open at a time, so the table stays a table
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
     <Layout>
       <PageMeta
         title="GitHub & Personal Projects"
-        description="Kuldeep Pal’s GitHub and personal projects: an agentic PDF RAG pipeline, a PR review agent published as a GitHub App, a Chrome extension, a data and AI newsletter."
+        description="Kuldeep Pal’s public projects, newest first: an enterprise AI search engine, a GitHub App that reviews pull requests, real-time streaming pipelines, a Chrome extension and more."
         path="/projects"
       />
       <div className="px-4 sm:px-6">
@@ -162,7 +321,7 @@ const Projects = () => {
           <PageHeader
             backLink
             title="GitHub & Personal Projects"
-            lede="A selection of personal projects from my public GitHub profile, spanning backend services, AI tooling, real-time data engineering, and browser products."
+            lede="Public projects, newest first. Open a row for the details."
             action={
               <Button variant="outline" className="justify-center gap-2" asChild>
                 <a href={`https://github.com/${GITHUB_USER}`} target="_blank" rel="noopener noreferrer">
@@ -174,73 +333,33 @@ const Projects = () => {
             }
           />
 
-          {/* The featured project is a band, not a tall card: what it is on the left, what it
-              does and where to see it on the right, so the list below starts sooner. */}
-          {featured && (
-            <Reveal>
-              <article className="rounded-2xl bg-card p-5 shadow-card sm:p-6 md:grid md:grid-cols-[18rem_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-[24rem_minmax(0,1fr)] lg:gap-x-12">
-                <div className="min-w-0">
-                  <h2 className="text-xl font-semibold sm:text-2xl">{featured.title}</h2>
-                  <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                    <span className="font-medium text-primary">Featured project</span>
-                    {featured.github && (
-                      <span className="break-words font-mono text-xs text-muted-foreground">{repoName(featured.github)}</span>
-                    )}
-                  </p>
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {featured.tech.map((t) => (
-                      <TagPill key={t}>{t}</TagPill>
-                    ))}
-                  </div>
-                </div>
-                <div className="mt-5 min-w-0 md:mt-0">
-                  <p className="text-measure text-sm leading-relaxed text-muted-foreground md:text-base">
-                    {featured.description}
-                  </p>
-                  <ProjectLinks project={featured} />
-                </div>
-              </article>
-            </Reveal>
-          )}
-
-          <h2 className="mb-3 mt-8 text-xl font-semibold sm:mt-10 sm:text-2xl">More projects</h2>
-
-          {/* Three to a row from xl; at lg a third of the page is narrower than a phone and the text
-              gets cramped. Each card keeps its whole description; the stack is one line of names
-              instead of a second row of pills, which is what made the cards tall.
-              The grid arrives whole; the cards never stagger and, not being links, never lift */}
-          <motion.div {...revealSection} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {rest.map((project) => (
-              <article
-                key={project.title}
-                className="flex min-w-0 flex-col rounded-xl bg-card p-5 shadow-soft"
-              >
-                <h3 className="text-lg font-semibold">{project.title}</h3>
-                {/* The full repository name is in `title`; in a third of the page it would otherwise
-                    break mid-word onto a second line */}
-                {project.github && (
-                  <p
-                    className="mt-0.5 truncate font-mono text-xs text-muted-foreground"
-                    title={repoName(project.github)}
-                  >
-                    {repoName(project.github)}
-                  </p>
-                )}
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
-                <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-                  {project.highlight && (
-                    <span className="inline-flex items-center rounded-full bg-tone-backend-bg px-2.5 py-1 text-xs font-semibold text-tone-backend-fg">
-                      {project.highlight}
-                    </span>
-                  )}
-                  {/* The stack always starts a new line, so a card with a pill and a card without one keep the same rhythm */}
-                  <span className="basis-full text-xs font-medium leading-relaxed text-muted-foreground">
-                    {project.tech.join(" · ")}
-                  </span>
-                </div>
-                <ProjectLinks project={project} />
-              </article>
-            ))}
+          {/* One box, one height per row, no row above the others. The box arrives whole; nothing in it staggers */}
+          <motion.div
+            {...revealSection}
+            className="overflow-hidden rounded-xl border border-border/70 bg-card shadow-soft"
+          >
+            <div
+              aria-hidden="true"
+              className="hidden h-10 grid-cols-[2rem_17rem_minmax(0,1fr)_2.75rem_12rem] items-center gap-x-4 border-b border-border/50 bg-muted/40 px-4 text-xs font-medium uppercase tracking-widest text-muted-foreground lg:grid xl:grid-cols-[2rem_17rem_minmax(0,1fr)_2.75rem_11rem_13rem]"
+            >
+              <span className="col-start-2">Project</span>
+              <span className="col-start-3">What it is</span>
+              {/* "Year" not "Updated": the label must fit the 44px column it heads */}
+              <span className="col-start-4 lg:text-right">Year</span>
+              <span className="hidden xl:col-start-5 xl:block">Stack</span>
+              <span className="lg:col-start-5 lg:text-right xl:col-start-6">Links</span>
+            </div>
+            <ul>
+              {projects.map((project, index) => (
+                <ProjectRow
+                  key={project.title}
+                  project={project}
+                  index={index}
+                  open={openIndex === index}
+                  onToggle={() => setOpenIndex(openIndex === index ? null : index)}
+                />
+              ))}
+            </ul>
           </motion.div>
         </div>
       </div>

@@ -184,11 +184,14 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   The menu is never the only route to an inner page.
 - **Card:** the one recipe above. Content order: title, description, meta. No icon-tile
   decorations unless the icon carries information.
-- **Project list:** the featured project is a two-column band (what it is on the left, what it
-  does and the links on the right). Every other project is a card, three to a row from 1280px and
-  two from 768px, with the stack as one line of names rather than a second row of pills. Nothing
-  is clipped: a description is never shortened, and a repository name too long for its column is
-  cut with an ellipsis and kept whole in its `title`.
+- **Project list:** one table, no project above the others — the order is the date, newest
+  first. All rows live in one bordered rounded box with a column header bar (`Project · What it
+  is · Year · Stack · Links`, the bar hidden below 1024px and the Stack column below 1280px).
+  From 1024px each row is one 44px line on one shared grid; phones stack a row over three lines.
+  The chevron is a 44px target that turns when its row opens; one row is open at a time, and the
+  open panel repeats the full stack (the column truncates) plus the details read from the
+  repository's own README. Nothing is clipped: a tagline or stack too long for its column is cut
+  with an ellipsis and kept whole in its `title`.
 - **TagPill:** `rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground`.
   One size everywhere, and never `#`-prefixed.
 - **Skill badge:** rounded-full `bg-muted px-3 py-1.5 text-[13px]`, with the official logo in a
