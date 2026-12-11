@@ -100,7 +100,8 @@ export const Stats = () => {
                   href={latestArticle.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="link-ink font-medium text-foreground"
+                  // 44px hit area without moving the row: the padding is pulled back with matching negative margins
+                  className="link-ink -my-3.5 inline py-3.5 font-medium text-foreground"
                 >
                   {decodeEntities(latestArticle.title)}
                   <span className="sr-only"> (opens in new tab)</span>

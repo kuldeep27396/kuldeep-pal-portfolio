@@ -85,6 +85,7 @@ const Portrait = () => (
           <p className="text-xs text-muted-foreground">12k+ reads on data &amp; AI</p>
         </div>
       </div>
+      <span className="sr-only">(opens in new tab)</span>
     </motion.a>
   </div>
 );
