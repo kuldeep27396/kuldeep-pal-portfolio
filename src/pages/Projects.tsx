@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Github, ExternalLink, FolderGit2 } from "lucide-react";
+import { Github, ExternalLink } from "lucide-react";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { TagPill, Reveal } from "@/components/primitives";
@@ -174,62 +174,68 @@ const Projects = () => {
             }
           />
 
+          {/* The featured project is a band, not a tall card: what it is on the left, what it
+              does and where to see it on the right, so the list below starts sooner. */}
           {featured && (
             <Reveal>
-              <article className="rounded-2xl bg-card p-6 shadow-card sm:p-8">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-tone-backend-bg text-tone-backend-fg">
-                    <FolderGit2 className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <h2 className="text-xl font-semibold sm:text-2xl">{featured.title}</h2>
-                    <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                      <span className="font-medium text-primary">Featured project</span>
-                      {featured.github && (
-                        <span className="break-words font-mono text-xs text-muted-foreground">{repoName(featured.github)}</span>
-                      )}
-                    </p>
+              <article className="rounded-2xl bg-card p-5 shadow-card sm:p-6 md:grid md:grid-cols-[18rem_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-[24rem_minmax(0,1fr)] lg:gap-x-12">
+                <div className="min-w-0">
+                  <h2 className="text-xl font-semibold sm:text-2xl">{featured.title}</h2>
+                  <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <span className="font-medium text-primary">Featured project</span>
+                    {featured.github && (
+                      <span className="break-words font-mono text-xs text-muted-foreground">{repoName(featured.github)}</span>
+                    )}
+                  </p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {featured.tech.map((t) => (
+                      <TagPill key={t}>{t}</TagPill>
+                    ))}
                   </div>
                 </div>
-                <p className="mt-4 text-measure text-sm leading-relaxed text-muted-foreground md:text-base">
-                  {featured.description}
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {featured.tech.map((t) => (
-                    <TagPill key={t}>{t}</TagPill>
-                  ))}
+                <div className="mt-5 min-w-0 md:mt-0">
+                  <p className="text-measure text-sm leading-relaxed text-muted-foreground md:text-base">
+                    {featured.description}
+                  </p>
+                  <ProjectLinks project={featured} />
                 </div>
-                <ProjectLinks project={featured} />
               </article>
             </Reveal>
           )}
 
-          {/* No count beside the heading: the cards are countable at a glance, and the list mixes
-              repositories with a newsletter, so no one word for "things listed" stays true. */}
-          <h2 className="mb-4 mt-12 text-xl font-semibold sm:mt-16 sm:text-2xl">More projects</h2>
+          <h2 className="mb-3 mt-8 text-xl font-semibold sm:mt-10 sm:text-2xl">More projects</h2>
 
-          {/* The grid arrives whole; the cards never stagger and, not being links, never lift */}
-          <motion.div {...revealSection} className="grid gap-4 md:grid-cols-2">
+          {/* Three to a row from xl; at lg a third of the page is narrower than a phone and the text
+              gets cramped. Each card keeps its whole description; the stack is one line of names
+              instead of a second row of pills, which is what made the cards tall.
+              The grid arrives whole; the cards never stagger and, not being links, never lift */}
+          <motion.div {...revealSection} className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {rest.map((project) => (
               <article
                 key={project.title}
-                className="flex min-w-0 flex-col rounded-xl bg-card p-5 shadow-soft sm:p-6"
+                className="flex min-w-0 flex-col rounded-xl bg-card p-5 shadow-soft"
               >
                 <h3 className="text-lg font-semibold">{project.title}</h3>
-                {/* A grid item is only as narrow as its longest unbreakable word, so the repo name wraps */}
+                {/* The full repository name is in `title`; in a third of the page it would otherwise
+                    break mid-word onto a second line */}
                 {project.github && (
-                  <p className="mt-0.5 break-words font-mono text-xs leading-relaxed text-muted-foreground">{repoName(project.github)}</p>
+                  <p
+                    className="mt-0.5 truncate font-mono text-xs text-muted-foreground"
+                    title={repoName(project.github)}
+                  >
+                    {repoName(project.github)}
+                  </p>
                 )}
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {project.tech.map((t) => (
-                    <TagPill key={t}>{t}</TagPill>
-                  ))}
+                <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1.5">
                   {project.highlight && (
                     <span className="inline-flex items-center rounded-full bg-tone-backend-bg px-2.5 py-1 text-xs font-semibold text-tone-backend-fg">
                       {project.highlight}
                     </span>
                   )}
+                  <span className="text-xs font-medium leading-relaxed text-muted-foreground">
+                    {project.tech.join(" · ")}
+                  </span>
                 </div>
                 <ProjectLinks project={project} />
               </article>
