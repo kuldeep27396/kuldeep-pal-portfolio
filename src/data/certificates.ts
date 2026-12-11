@@ -32,7 +32,6 @@ const issuerLogos: Record<string, { src: string; wordmark?: boolean }> = {
   Udacity: { src: "/company-logos/udacity.svg", wordmark: true },
   "Amazon Web Services (AWS)": { src: "/company-logos/aws.svg" },
   "The Linux Foundation": { src: "/company-logos/linuxfoundation.png" },
-  "UC San Diego": { src: "/company-logos/ucsandiego.svg" },
 };
 
 // Flat credential list — the ledger's source of truth. Add new entries to
@@ -64,7 +63,7 @@ const certificationGroups: Array<{ year: string; items: Certification[] }> = [
     year: "2025",
     items: [
       {
-        title: "Langgraph",
+        title: "LangGraph",
         issuer: "LangChain",
         issued: "Oct 2025",
         expires: "Oct 2034",
@@ -189,7 +188,7 @@ const certificationGroups: Array<{ year: string; items: Certification[] }> = [
         skills: ["Scala", "Apache Spark Streaming"],
       },
       {
-        title: "Elastic search Masterclass",
+        title: "Elasticsearch Masterclass",
         issuer: "Udemy",
         issued: "Sep 2022",
         credentialId: "UC-088e0343-f1ba-4466-ae3d-de2c52ea0dbd",
@@ -262,7 +261,7 @@ const certificationGroups: Array<{ year: string; items: Certification[] }> = [
     year: "2020",
     items: [
       {
-        title: "Python for Data Science and Machine learning Bootcamp",
+        title: "Python for Data Science and Machine Learning Bootcamp",
         issuer: "Udemy",
         issued: "Sep 2020",
         credentialId: "UC-71092ea2-6f90-44e5-b7ee-ebc4a3969d6a",
@@ -320,17 +319,17 @@ const domainByTitle: Record<string, CredentialDomain> = {
   "SQL Certificate": "Data",
   "Academy Accreditation - Databricks Fundamentals": "Data",
   "Scala 3 & Functional Programming Essentials": "Data",
-  "Elastic search Masterclass": "Data",
+  "Elasticsearch Masterclass": "Data",
   "Astronomer Certification for Apache Airflow Fundamentals": "Data",
   "Apache Spark Essential Training": "Data",
   "Data Analytics on AWS": "Data",
   SQL: "Data",
   // AI & ML — machine learning, GenAI, agents
-  Langgraph: "AI & ML",
+  LangGraph: "AI & ML",
   "Academy Accreditation - Generative AI Fundamentals": "AI & ML",
   "ML and Data Foundations on AWS": "AI & ML",
   "CutShort Certified Data Science - Basic": "AI & ML",
-  "Python for Data Science and Machine learning Bootcamp": "AI & ML",
+  "Python for Data Science and Machine Learning Bootcamp": "AI & ML",
   // Professional — craft, communication, product
   "The Practices of High-Performing Employees": "Professional",
   "Interpersonal Communication": "Professional",

@@ -143,7 +143,7 @@ const Experience = () => {
                   <GraduationCap className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold sm:text-2xl">Shri Vaishnav Institute of Tech. and Science</h2>
+                  <h2 className="text-xl font-semibold sm:text-2xl">Shri Vaishnav Institute of Technology and Science</h2>
                   <p className="mt-1 font-medium">B.E. (Honours) in Computer Science Engineering</p>
                   <p className="tnum mt-1 text-sm text-muted-foreground">
                     Jul 2014 – Jul 2018 · Indore, MP, India

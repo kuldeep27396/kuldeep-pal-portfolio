@@ -41,7 +41,7 @@ const AwardCard = ({ award }: { award: Certification }) => {
             href={award.credentialUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Verify ${award.title}`}
+            aria-label={`Verify ${award.title} (opens in new tab)`}
             className="-my-1.5 inline-flex items-center gap-1 py-3.5 text-xs font-medium text-primary hover:underline"
           >
             Verify
@@ -93,7 +93,7 @@ const LedgerRow = ({ cert }: { cert: Certification }) => {
             href={cert.credentialUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Verify ${cert.title}`}
+            aria-label={`Verify ${cert.title} (opens in new tab)`}
             className="-my-1.5 inline-flex items-center gap-1 py-3.5 text-xs font-medium text-primary hover:underline"
           >
             Verify
