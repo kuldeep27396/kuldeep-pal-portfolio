@@ -1,12 +1,26 @@
 import { motion } from "framer-motion";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
-import { ExternalLink, ChevronDown, ChevronUp, Quote } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Reveal } from "@/components/primitives";
+import { revealSection } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
-const recommendations = [
+type Recommendation = {
+  name: string;
+  headline: string;
+  date: string;
+  context: string;
+  content: string;
+  /** A portrait from public/recommenders/. Without one the card is unchanged: no initials,
+      no placeholder. */
+  photo?: string;
+};
+
+const recommendations: Recommendation[] = [
   {
     name: "Nimin Prabha Sasidharan",
     headline:
@@ -68,124 +82,155 @@ const recommendations = [
   },
 ];
 
-const PREVIEW_LENGTH = 360;
+const LINKEDIN_URL = "https://www.linkedin.com/in/kuldeep27396/details/recommendations/";
 
-/** Cut a long quote at its last sentence end, so a preview never stops mid-word.
-    The end may be followed by a space or a paragraph break. */
-const previewOf = (text: string) => {
-  if (text.length <= PREVIEW_LENGTH) return { text, clipped: false };
-  const head = text.slice(0, PREVIEW_LENGTH);
+/** The lead quote previews to two paragraphs in a wide column; a card previews to about four lines. */
+const LEAD_PREVIEW_LENGTH = 360;
+const CARD_PREVIEW_LENGTH = 220;
+
+/** The longest run of whole sentences within `limit` characters, so a preview never stops
+    mid-sentence or mid-word. A first sentence longer than the limit is cut at a word. */
+const previewOf = (text: string, limit: number) => {
+  if (text.length <= limit) return { text, clipped: false };
+  const head = text.slice(0, limit);
   const sentenceEnds = Array.from(head.matchAll(/[.!?](?=\s)/g));
-  const sentenceEnd = sentenceEnds.length ? sentenceEnds[sentenceEnds.length - 1].index : -1;
-  const cut = sentenceEnd > PREVIEW_LENGTH * 0.6 ? sentenceEnd + 1 : head.lastIndexOf(" ");
+  const cut = sentenceEnds.length ? sentenceEnds[sentenceEnds.length - 1].index + 1 : head.lastIndexOf(" ");
   return { text: head.slice(0, cut).trimEnd(), clipped: true };
 };
 
 /** A LinkedIn headline is a pipe-separated keyword wall; the first segment is the job. */
 const jobTitleOf = (headline: string) => headline.split(" | ")[0];
 
-const RecommendationCard = ({
-  recommendation,
-  index,
-  lead = false,
-}: {
-  recommendation: (typeof recommendations)[0];
-  index: number;
-  /** The newest, most relevant quote opens the page at full width */
-  lead?: boolean;
-}) => {
-  const [expanded, setExpanded] = useState(false);
-  const preview = previewOf(recommendation.content);
-  const displayContent = preview.clipped && !expanded ? preview.text : recommendation.content;
-
-  const glyph = <Quote className="mb-4 h-6 w-6 text-primary/30" aria-hidden="true" />;
-
-  const attribution = (
-    <>
-      <div className="mb-4">
-        <h2 className={cn("font-semibold", lead ? "text-xl sm:text-2xl" : "text-lg")}>{recommendation.name}</h2>
-        <p className="mt-0.5 text-sm text-muted-foreground" title={recommendation.headline}>
-          {jobTitleOf(recommendation.headline)}
-        </p>
-      </div>
-
-      <div className="tnum mb-4 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-relaxed text-muted-foreground">
+/** Who said it: the portrait when there is one, the name, the job, then date and relationship. */
+const Attribution = ({ recommendation, lead = false }: { recommendation: Recommendation; lead?: boolean }) => (
+  <header className="flex items-start gap-3">
+    {recommendation.photo && (
+      <img
+        src={recommendation.photo}
+        alt=""
+        width={48}
+        height={48}
+        loading="lazy"
+        className="h-12 w-12 shrink-0 rounded-full object-cover"
+      />
+    )}
+    <div className="min-w-0">
+      <h2 className={cn("font-semibold", lead ? "text-xl sm:text-2xl" : "text-lg")}>{recommendation.name}</h2>
+      {/* Left to wrap: cutting a long job line would hide its employer, which is the part that counts */}
+      <p className="mt-0.5 text-sm leading-snug text-muted-foreground" title={recommendation.headline}>
+        {jobTitleOf(recommendation.headline)}
+      </p>
+      <p className="tnum mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs leading-relaxed text-muted-foreground">
         <span>{recommendation.date}</span>
         {/* The separator travels with the context, so it never dangles at a line end */}
         <span className="inline-flex gap-3">
           <span aria-hidden="true">·</span>
           <span>{recommendation.context}</span>
         </span>
-      </div>
-    </>
-  );
+      </p>
+    </div>
+  </header>
+);
 
-  /* The quotes are the page's content, not metadata — full ink at reading size.
-     A full-width card would run ~100 characters per line; `ch` is a zero's width,
-     which is wider than an average letter, so 60ch reads as about 75 characters. */
-  const quote = (
+/* The quotes are the page's content, not metadata — full ink at reading size. They carry
+   real quotation marks: each paragraph opens one, the last one closes it. */
+const QuoteText = ({ text, lead = false }: { text: string; lead?: boolean }) => {
+  const paragraphs = text.split("\n\n");
+  return (
     <div className={cn("space-y-4", lead && "max-w-[60ch]")}>
-      {displayContent.split("\n\n").map((paragraph, paragraphIndex) => (
-        <p
-          key={`${recommendation.name}-${paragraphIndex}`}
-          className="text-[15px] leading-relaxed text-foreground/85 sm:text-base"
-        >
-          {paragraph}
+      {paragraphs.map((paragraph, index) => (
+        <p key={index} className="text-[15px] leading-relaxed text-foreground/85 sm:text-base">
+          &ldquo;{paragraph}
+          {index === paragraphs.length - 1 ? <>&rdquo;</> : null}
         </p>
       ))}
     </div>
   );
+};
 
-  const toggle = preview.clipped ? (
-    <button
-      onClick={() => setExpanded((value) => !value)}
-      aria-expanded={expanded}
-      className="-my-1 mt-4 inline-flex items-center gap-1 py-3 text-sm font-medium text-primary hover:underline"
-    >
-      {expanded ? (
-        <>
-          Show less
-          <ChevronUp className="w-4 h-4" />
-        </>
-      ) : (
-        <>
-          Read full recommendation
-          <ChevronDown className="w-4 h-4" />
-        </>
-      )}
-    </button>
-  ) : null;
+/** The newest, most relevant quote opens the page at full width: who said it in a left column,
+    the quote held to a reading measure beside it. A long quote expands in place. */
+const LeadRecommendation = ({ recommendation }: { recommendation: Recommendation }) => {
+  const [expanded, setExpanded] = useState(false);
+  const preview = previewOf(recommendation.content, LEAD_PREVIEW_LENGTH);
+  const text = preview.clipped && !expanded ? preview.text : recommendation.content;
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: index * 0.06 }}
-      className={cn("rounded-xl bg-card p-5 shadow-soft sm:p-6", lead && "md:col-span-2 md:p-8")}
-    >
-      {glyph}
+    <article className="rounded-2xl bg-card p-6 shadow-card sm:p-8 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-x-16">
+      <Attribution recommendation={recommendation} lead />
+      <div className="mt-5 lg:mt-0">
+        <QuoteText text={text} lead />
+        {preview.clipped ? (
+          <button
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            className="-my-1 mt-4 inline-flex items-center gap-1 py-3 text-sm font-medium text-primary hover:underline"
+          >
+            {expanded ? "Show less" : "Read full recommendation"}
+            {expanded ? (
+              <ChevronUp className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        ) : null}
+      </div>
+    </article>
+  );
+};
 
-      {lead ? (
-        // Who said it beside the quote, so the full width is used without long lines
-        <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16">
-          <header>{attribution}</header>
-          <div>
-            {quote}
-            {toggle}
-          </div>
+/** Every other quote is a card three to a row. In a third of the page a full quote would run
+    forty lines, so the rest opens in a dialog at a reading measure. */
+const RecommendationCard = ({ recommendation }: { recommendation: Recommendation }) => {
+  const preview = previewOf(recommendation.content, CARD_PREVIEW_LENGTH);
+
+  return (
+    <article className="flex min-w-0 flex-col rounded-xl bg-card p-5 shadow-soft">
+      <Attribution recommendation={recommendation} />
+      <div className="mt-4">
+        <QuoteText text={preview.text} />
+      </div>
+      {preview.clipped ? (
+        <div className="mt-auto flex pt-1">
+          <Dialog>
+            <DialogTrigger asChild>
+              <button className="-my-1 inline-flex items-center gap-1 py-3 text-sm font-medium text-primary hover:underline">
+                Read full recommendation
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl border-border/70 bg-card p-6 shadow-card sm:rounded-2xl sm:p-8">
+              <DialogTitle className="pr-10 text-xl font-semibold leading-snug sm:text-2xl">
+                {recommendation.name}
+              </DialogTitle>
+              <DialogDescription className="leading-relaxed">
+                {jobTitleOf(recommendation.headline)} &middot; {recommendation.date} &middot;{" "}
+                {recommendation.context}
+              </DialogDescription>
+              <QuoteText text={recommendation.content} />
+              <div>
+                <a
+                  href={LINKEDIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="-my-1 inline-flex items-center gap-1.5 py-3 text-sm font-medium text-primary hover:underline"
+                >
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  View on LinkedIn
+                  <span className="sr-only">(opens in new tab)</span>
+                </a>
+              </div>
+            </DialogContent>
+          </Dialog>
         </div>
-      ) : (
-        <>
-          <header>{attribution}</header>
-          {quote}
-          {toggle}
-        </>
-      )}
-    </motion.article>
+      ) : null}
+    </article>
   );
 };
 
 const Recommendations = () => {
+  const [lead, ...rest] = recommendations;
+
   return (
     <Layout>
       <PageMeta
@@ -198,37 +243,33 @@ const Recommendations = () => {
           <PageHeader
             backLink
             title="LinkedIn Recommendations"
-            lede="Public recommendations received on LinkedIn from teammates, managers, teachers, and collaborators."
+            lede={`${recommendations.length} recommendations received on LinkedIn from teammates, managers, teachers, and collaborators.`}
+            action={
+              <Button variant="outline" className="justify-center gap-2" asChild>
+                <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  View on LinkedIn
+                  <span className="sr-only">(opens in new tab)</span>
+                </a>
+              </Button>
+            }
           />
 
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.12 }}
-            className="mb-8 flex flex-wrap items-center justify-between gap-5 rounded-xl bg-card p-5 shadow-soft sm:p-6"
-          >
-            <h2 className="text-xl font-semibold sm:text-2xl">
-              <span className="tnum">{recommendations.length}</span> received recommendations
-            </h2>
-            <Button variant="outline" className="w-full justify-center gap-2 sm:w-auto" asChild>
-              <a href="https://www.linkedin.com/in/kuldeep27396/details/recommendations/" target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="w-4 h-4" />
-                Open LinkedIn Recommendations
-                <span className="sr-only">(opens in new tab)</span>
-              </a>
-            </Button>
-          </motion.div>
+          {/* The lead arrives on its own; the grid behind it arrives whole and never staggers */}
+          {lead ? (
+            <Reveal>
+              <LeadRecommendation recommendation={lead} />
+            </Reveal>
+          ) : null}
 
-          <div className="grid gap-4 md:grid-cols-2">
-            {recommendations.map((recommendation, index) => (
+          <motion.div {...revealSection} className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {rest.map((recommendation) => (
               <RecommendationCard
                 key={`${recommendation.name}-${recommendation.date}`}
                 recommendation={recommendation}
-                index={index}
-                lead={index === 0}
               />
             ))}
-          </div>
+          </motion.div>
         </div>
       </div>
     </Layout>
