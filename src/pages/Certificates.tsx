@@ -4,6 +4,7 @@ import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { awards, certifications, domainOf, issuerLogo, type Certification, type CredentialDomain } from "@/data/certificates";
 import { revealSection } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 /** Per-award icon + tone so the cards don't read as five clones. */
 const awardVisuals: Record<string, { icon: LucideIcon; tone: string }> = {
@@ -14,12 +15,20 @@ const awardVisuals: Record<string, { icon: LucideIcon; tone: string }> = {
   "Walmart Impact Award": { icon: Target, tone: "bg-tone-craft-bg text-tone-craft-fg" },
 };
 
-const AwardCard = ({ award }: { award: Certification }) => {
+const AWARDS_PER_ROW = 3;
+/** Where the last row of award cards starts. */
+const lastAwardRowStart = awards.length - ((awards.length - 1) % AWARDS_PER_ROW + 1);
+const lastRowCount = awards.length - lastAwardRowStart;
+/** Six grid tracks make three cards a row. The cards of the last row are widened to share it, so
+    five awards read as three and two, not three, two and an empty cell. */
+const LAST_ROW_SPAN: Record<number, string> = { 1: "xl:col-span-6", 2: "xl:col-span-3", 3: "xl:col-span-2" };
+
+const AwardCard = ({ award, className }: { award: Certification; className?: string }) => {
   const visual = awardVisuals[award.title] ?? { icon: Lightbulb, tone: "bg-tone-ai-bg text-tone-ai-fg" };
   const logo = issuerLogo(award);
 
   return (
-    <article className="flex flex-col rounded-xl bg-card p-5 shadow-soft">
+    <article className={cn("flex flex-col rounded-xl bg-card p-5 shadow-soft", className)}>
       <div className="flex items-start justify-between gap-3">
         <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${visual.tone}`}>
           <visual.icon className="h-5 w-5" aria-hidden="true" />
@@ -152,9 +161,13 @@ const Credentials = () => {
                 {awards.length} across Walmart Global Tech &amp; HackerRank
               </span>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {awards.map((award) => (
-                <AwardCard key={award.title} award={award} />
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+              {awards.map((award, index) => (
+                <AwardCard
+                  key={award.title}
+                  award={award}
+                  className={index >= lastAwardRowStart ? LAST_ROW_SPAN[lastRowCount] : "xl:col-span-2"}
+                />
               ))}
             </div>
           </motion.section>

@@ -42,7 +42,9 @@ export const Stats = () => {
     <section className="px-4 py-16 sm:px-6 sm:py-24">
       <div className="mx-auto w-full max-w-6xl">
         <motion.div {...fadeInUp} className="rounded-2xl bg-card p-6 shadow-card sm:p-10">
-          <div className="md:grid md:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] md:items-center md:gap-10">
+          {/* Two columns only from lg. At tablet width the split left the statement a 60% column,
+              which broke its heading five lines deep with one word alone on the fourth. */}
+          <div className="lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
             <div>
               <h2 className="max-w-[24ch] font-display text-3xl font-semibold leading-[1.08] sm:text-4xl md:text-5xl">
                 8+ years building production software across backend, data &amp; AI.
@@ -53,8 +55,9 @@ export const Stats = () => {
               </p>
             </div>
 
-            {/* Builder block — backend depth plus full-product shipping */}
-            <div className="mt-6 rounded-xl border border-border/60 bg-tone-frontend-bg/50 p-5 md:mt-0">
+            {/* Builder block — backend depth plus full-product shipping. Below the statement it
+                keeps a reading measure; beside it, it takes its column. */}
+            <div className="mt-6 rounded-xl border border-border/60 bg-tone-frontend-bg/50 p-5 md:max-w-md lg:mt-0 lg:max-w-none">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-card text-tone-frontend-fg shadow-soft">
                 <Hammer className="h-[18px] w-[18px]" aria-hidden="true" />
               </span>
