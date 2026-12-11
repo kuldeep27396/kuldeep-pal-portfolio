@@ -56,8 +56,8 @@ export const Stats = () => {
             </div>
 
             {/* Builder block — backend depth plus full-product shipping. Below the statement it
-                keeps a reading measure; beside it, it takes its column. */}
-            <div className="mt-6 rounded-xl border border-border/60 bg-tone-frontend-bg/50 p-5 md:max-w-md lg:mt-0 lg:max-w-none">
+                takes the full width of the card, as a band; beside it, it takes its column. */}
+            <div className="mt-6 rounded-xl border border-border/60 bg-tone-frontend-bg/50 p-5 lg:mt-0">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-card text-tone-frontend-fg shadow-soft">
                 <Hammer className="h-[18px] w-[18px]" aria-hidden="true" />
               </span>
@@ -71,8 +71,9 @@ export const Stats = () => {
 
           {/* The strip appears with the card; each fact is a link to the page that proves it.
               The padding with matching negative margins keeps the row where it was and gives
-              the link a taller hit area. */}
-          <div className="mt-8 grid gap-5 border-t border-border/60 pt-6 sm:grid-cols-3">
+              the link a taller hit area. Three across only from lg: in a third of a tablet the
+              text wrapped four lines deep. */}
+          <div className="mt-8 grid gap-5 border-t border-border/60 pt-6 lg:grid-cols-3">
             {facts.map((fact) => (
               <Link key={fact.title} to={fact.to} className="group -my-2 flex items-center gap-3.5 rounded-xl py-2">
                 <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${fact.tone}`}>
@@ -80,10 +81,11 @@ export const Stats = () => {
                 </span>
                 <span className="min-w-0">
                   <span className="sr-only">Open the {fact.page} page: </span>
-                  <span className="flex items-center gap-1 text-sm font-semibold underline-offset-4 group-hover:underline">
+                  {/* The arrow rides with the words, so it follows the last one instead of drifting to the column's edge */}
+                  <span className="block text-sm font-semibold underline-offset-4 group-hover:underline">
                     {fact.title}
                     <ArrowUpRight
-                      className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      className="ml-0.5 inline-block h-3.5 w-3.5 align-[-3px] text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                       aria-hidden="true"
                     />
                   </span>

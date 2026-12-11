@@ -233,7 +233,8 @@ const Projects = () => {
                       {project.highlight}
                     </span>
                   )}
-                  <span className="text-xs font-medium leading-relaxed text-muted-foreground">
+                  {/* The stack always starts a new line, so a card with a pill and a card without one keep the same rhythm */}
+                  <span className="basis-full text-xs font-medium leading-relaxed text-muted-foreground">
                     {project.tech.join(" · ")}
                   </span>
                 </div>

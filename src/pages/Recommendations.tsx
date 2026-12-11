@@ -199,26 +199,32 @@ const RecommendationCard = ({ recommendation }: { recommendation: Recommendation
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
               </button>
             </DialogTrigger>
-            <DialogContent className="max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-xl border-border/70 bg-card p-6 shadow-card sm:rounded-2xl sm:p-8">
-              <DialogTitle className="pr-10 text-xl font-semibold leading-snug sm:text-2xl">
-                {recommendation.name}
-              </DialogTitle>
-              <DialogDescription className="leading-relaxed">
-                {jobTitleOf(recommendation.headline)} &middot; {recommendation.date} &middot;{" "}
-                {recommendation.context}
-              </DialogDescription>
-              <QuoteText text={recommendation.content} />
-              <div>
-                <a
-                  href={LINKEDIN_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="-my-1 inline-flex items-center gap-1.5 py-3 text-sm font-medium text-primary hover:underline"
-                >
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  View on LinkedIn
-                  <span className="sr-only">(opens in new tab)</span>
-                </a>
+            {/* The heading and the close button stay put; only the quote scrolls. On a phone there
+                is no Escape key, so a close button that scrolls away would leave no way out. */}
+            <DialogContent className="flex max-h-[85vh] w-[calc(100%-2rem)] max-w-2xl flex-col gap-0 overflow-hidden rounded-xl border-border/70 bg-card p-0 shadow-card sm:rounded-2xl">
+              <div className="border-b border-border/60 px-6 pb-4 pt-6 sm:px-8 sm:pb-5 sm:pt-8">
+                <DialogTitle className="pr-10 text-xl font-semibold leading-snug sm:text-2xl">
+                  {recommendation.name}
+                </DialogTitle>
+                <DialogDescription className="mt-1 leading-relaxed">
+                  {jobTitleOf(recommendation.headline)} &middot; {recommendation.date} &middot;{" "}
+                  {recommendation.context}
+                </DialogDescription>
+              </div>
+              <div className="overflow-y-auto px-6 pb-6 pt-5 sm:px-8 sm:pb-8">
+                <QuoteText text={recommendation.content} />
+                <div className="mt-2">
+                  <a
+                    href={LINKEDIN_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="-my-1 inline-flex items-center gap-1.5 py-3 text-sm font-medium text-primary hover:underline"
+                  >
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    View on LinkedIn
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                </div>
               </div>
             </DialogContent>
           </Dialog>

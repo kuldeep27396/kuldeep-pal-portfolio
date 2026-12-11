@@ -200,7 +200,9 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   shapes. Source names are neutral text — terracotta is for the link affordance, not a label
   stamped on every card. A cover fills its 16:9 frame only when it has the pixels for it: a
   banner or a logo is shown whole (cropping one cuts it mid-wordmark), and an image under
-  480px wide is shown at 160px instead of being stretched.
+  480px wide is shown at 160px, rounded, instead of being stretched. Whatever does not fill
+  its frame sits on a blurred copy of itself, so every cover reads as a cover and none as an
+  empty band.
 - **Quote card:** name (h2), the job part of the headline (the full headline in `title`, and
   never cut to one line — the employer is the part that counts), date · relationship, then the
   quote as reading text inside real quotation marks (each paragraph opens one, the last one
@@ -210,8 +212,9 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   sit three to a row from 1280px (two from 768px); "Read full recommendation" opens the whole
   quote in a dialog at a reading measure, because in a third of the page the longest quote
   would run forty lines. A dialog is Radix's (`ui/dialog`): focus lands on its Close button
-  and stays inside, Escape closes it and returns focus, its content scrolls inside 85vh, and
-  it never shifts the fixed header. Each person may carry a portrait (`photo`, 48px round);
+  and stays inside, Escape closes it and returns focus, and it never shifts the fixed header.
+  Its heading stays put while only the quote scrolls inside 85vh, with the Close button beside
+  the heading: a phone has no Escape key, so a close button that scrolls away strands the reader. Each person may carry a portrait (`photo`, 48px round);
   without one the card simply has none — no initials and no placeholder.
 - **Stat:** value in `.tnum text-xl font-semibold`, label in `text-sm text-muted-foreground`.
   No gradient values, no hero-metric template — and no number the site cannot stand behind

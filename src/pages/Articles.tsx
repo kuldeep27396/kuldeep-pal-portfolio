@@ -111,7 +111,8 @@ const ArticleRow = ({ article }: { article: ArticleItem }) => {
 
 /** How a cover sits in its 16:9 frame. A photo fills it. A banner or a logo is shown whole,
     because cropping one cuts it mid-wordmark. An image too small to fill the frame is shown
-    at a size it stays sharp at, instead of being stretched. */
+    at a size it stays sharp at, instead of being stretched. Whatever does not fill the frame
+    sits on a blurred copy of itself, so it reads as a cover and not as an empty band. */
 const Cover = ({ src }: { src: string }) => {
   const [fit, setFit] = useState<"fill" | "whole" | "small">("fill");
   const ref = useRef<HTMLImageElement>(null);
@@ -129,17 +130,27 @@ const Cover = ({ src }: { src: string }) => {
   }, []);
 
   return (
-    <div className="flex aspect-video w-full items-center justify-center overflow-hidden bg-muted">
+    <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-muted">
+      {fit !== "fill" ? (
+        <img
+          src={src}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
+          loading="lazy"
+          decoding="async"
+        />
+      ) : null}
       <img
         ref={ref}
         src={src}
         alt=""
         onLoad={(event) => classify(event.currentTarget)}
         className={cn(
-          "transition-transform duration-300 group-hover:scale-[1.03]",
+          "relative transition-transform duration-300 group-hover:scale-[1.03]",
           fit === "fill" && "h-full w-full object-cover",
           fit === "whole" && "h-full w-full object-contain p-4 sm:p-6",
-          fit === "small" && "w-40",
+          fit === "small" && "w-40 rounded-xl shadow-soft",
         )}
         loading="lazy"
         decoding="async"
