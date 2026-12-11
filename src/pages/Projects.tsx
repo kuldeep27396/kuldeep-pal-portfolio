@@ -14,7 +14,8 @@ type Project = {
   title: string;
   /** One line in the table */
   tagline: string;
-  /** How it works, read from the repository's own README. Shown when the row is open. */
+  /** How it works, in the builder's voice. Every fact comes from the project's own
+      repository — nothing here is invented. Shown when the row is open. */
   details: string[];
   tech: string[];
   github?: string;
@@ -31,10 +32,10 @@ const projects: Project[] = [
     title: "Real-Time E-Commerce Analytics",
     tagline: "Clickstream events from Kafka to ClickHouse",
     details: [
-      "Clickstream events arrive from a generator API (about 10,000 JSON messages a second) into Confluent Cloud Kafka.",
-      "Covers Kafka topics, partitions, consumer groups and SASL_SSL security.",
-      "A Python stream consumer with batching and error handling writes each event into ClickHouse (MergeTree engine).",
-      "The README lists Apache Flink and Grafana dashboards as next steps; today the consumer is plain Python.",
+      "Clickstream events stream from a generator API at about 10,000 JSON messages a second into Confluent Cloud Kafka.",
+      "Hands-on with Kafka topics, partitions, consumer groups and SASL_SSL security.",
+      "A Python stream consumer with batching and error handling writes every event into ClickHouse (MergeTree engine).",
+      "Stream processing is plain Python today — Apache Flink and Grafana dashboards are the next steps.",
     ],
     tech: ["Python", "Kafka", "ClickHouse"],
     github: "https://github.com/kuldeep27396/RealTime-ECommerce-Analytics-Flink",
@@ -57,7 +58,7 @@ const projects: Project[] = [
     title: "ElderLink",
     tagline: "Family health-coordination platform",
     details: [
-      "A platform for coordinating a parent's health when the family lives apart. This repository is a public demo of a private production codebase, with no secrets or personal data.",
+      "A platform for coordinating a parent's health when the family lives apart, built as a public demo of a private production codebase — no secrets, no personal data.",
       "One monorepo: a Next.js web app, a FastAPI API (Pydantic v2), shared OpenAPI contracts and the Supabase migrations that own the schema.",
       "CI runs lint, tests, SQL lint, a documentation gate and a secret scan; SonarCloud holds the quality gate.",
     ],
@@ -71,7 +72,7 @@ const projects: Project[] = [
     details: [
       "Takes a business's data and a client questionnaire and writes a marketing strategy with AI agents.",
       "FastAPI and PostgreSQL behind LangGraph agents; a Next.js 14, TypeScript and Tailwind front end; one monorepo.",
-      "The README carries a walkthrough of the working MVP.",
+      "A working MVP end to end — the questionnaire goes in, a full marketing strategy comes out.",
     ],
     tech: ["FastAPI", "LangGraph", "Next.js"],
     github: "https://github.com/kuldeep27396/strat-craft-ai-service",
@@ -84,7 +85,7 @@ const projects: Project[] = [
       "Reads each incoming WhatsApp text, image poster or voice note (OCR and speech-to-text) and decides, per person, whether to notify now, digest for later or mute.",
       "A cost-aware cascade: deterministic rules settle the clear cases, and an LLM agent reasons over the ambiguous remainder.",
       "Built with a defense against prompt injection in untrusted message content.",
-      "Comes with an architecture document (HLD and LLD) and a build-from-scratch learning guide.",
+      "Designed top down, with HLD and LLD architecture documents and a build-from-scratch guide.",
     ],
     tech: ["Python", "OCR", "LLM agents"],
     github: "https://github.com/kuldeep27396/ai-notification-router",
@@ -166,7 +167,7 @@ const projects: Project[] = [
     details: [
       "Groups and shared expenses, split equally, by exact amount or by percentage.",
       "Balances are simplified to as few repayments as possible, with a record of settlements.",
-      "Requirements, a low-level design, a high-level design and Swagger API documentation are all written up in the repository.",
+      "Designed before it was built: requirements, low-level and high-level design, and Swagger API documentation.",
     ],
     tech: ["Java", "Spring Boot", "PostgreSQL"],
     github: "https://github.com/kuldeep27396/SplitKro",
@@ -178,7 +179,7 @@ const projects: Project[] = [
     details: [
       "Tracks which movies, shows and live events are being watched, as it happens.",
       "A generator simulates 20,000 watch events a minute into Kafka; Apache Flink computes content popularity in real time; Grafana shows the result.",
-      "Follows the design in Hotstar's engineering blog on building a popularity pipeline with Flink.",
+      "Built to the design shared in Hotstar's engineering blog on real-time popularity pipelines.",
     ],
     tech: ["Python", "Flink", "Kafka"],
     github: "https://github.com/kuldeep27396/hotstar-disney-realtime-popularity-pipeline",
@@ -289,8 +290,9 @@ const ProjectRow = ({
         </div>
       </div>
 
-      {/* The stack is repeated here in full: the column is cut on narrow screens and absent on phones */}
-      <div id={panelId} hidden={!open} className="pb-5 pl-14 pr-4 pt-1 lg:pl-16">
+      {/* The stack is repeated here in full: the column is cut on narrow screens and absent on phones.
+          3.75rem puts the panel's text under the row's text, not 4px to its left. */}
+      <div id={panelId} hidden={!open} className="pb-5 pl-[3.75rem] pr-4 pt-1 lg:pl-16">
         <p className="text-xs font-medium leading-relaxed text-muted-foreground">{project.tech.join(" · ")}</p>
         <ul className="mt-2 max-w-[70ch] space-y-1.5">
           {project.details.map((detail) => (
