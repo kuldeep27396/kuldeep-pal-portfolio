@@ -57,7 +57,7 @@ const projects: Project[] = [
   {
     title: "Technical Writing Newsletter",
     description:
-      "A professional engineering newsletter with over 12k+ views, focusing on the intersection of distributed systems, data engineering, and AI architecture.",
+      "A professional engineering newsletter with 12k+ views, focusing on the intersection of distributed systems, data engineering, and AI architecture.",
     tech: ["Technical Writing", "System Design", "Newsletter", "Architecture"],
     liveApp: "https://www.linkedin.com/newsletters/software-data-engineering-6983848189787271168/",
     liveLabel: "LinkedIn Newsletter",
@@ -78,25 +78,11 @@ const projects: Project[] = [
     github: "https://github.com/kuldeep27396/RealTime-ECommerce-Analytics-Flink",
   },
   {
-    title: "Apache Pinot Real-Time OLAP",
-    description:
-      "Architectural exploration and deployment of Apache Pinot for real-time analytical queries on massive streaming datasets.",
-    tech: ["Apache Pinot", "Real-time OLAP", "Streaming", "Presto/Trino"],
-    github: "https://github.com/kuldeep27396/Apache-Pinot-with-Kafka-Realtime-OLAP",
-  },
-  {
     title: "Airflow Deployment Patterns",
     description:
       "Collection of Airflow deployment and DAG patterns shaped around practical orchestration and production-oriented workflow design.",
     tech: ["Apache Airflow", "Python", "Orchestration", "Deployment"],
     github: "https://github.com/kuldeep27396/airflow-projects-deployed",
-  },
-  {
-    title: "Data Engineering Notebooks",
-    description:
-      "Personal notebooks and mini-projects covering Spark, streaming, warehousing, and hands-on data engineering practice.",
-    tech: ["Spark", "Kafka", "SQL", "Data Engineering"],
-    github: "https://github.com/kuldeep27396/All-Data-engineering-Notebooks-Projects",
   },
 ];
 
@@ -214,12 +200,9 @@ const Projects = () => {
             </Reveal>
           )}
 
-          <div className="mb-4 mt-12 flex items-baseline gap-3 sm:mt-16">
-            <h2 className="text-xl font-semibold sm:text-2xl">More projects</h2>
-            <span className="tnum text-xs text-muted-foreground">
-              {rest.length} repositor{rest.length === 1 ? "y" : "ies"}
-            </span>
-          </div>
+          {/* No count beside the heading: the cards are countable at a glance, and the list mixes
+              repositories with a newsletter, so no one word for "things listed" stays true. */}
+          <h2 className="mb-4 mt-12 text-xl font-semibold sm:mt-16 sm:text-2xl">More projects</h2>
 
           {/* The grid arrives whole; the cards never stagger and, not being links, never lift */}
           <motion.div {...revealSection} className="grid gap-4 md:grid-cols-2">
