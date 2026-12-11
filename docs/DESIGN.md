@@ -198,15 +198,23 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
 - **Skill badge:** rounded-full `bg-muted px-3 py-1.5 text-[13px]`, with the official logo in a
   chip-sized circle when one exists and the name beside it. No monograms — a mark that repeats
   its own label ("AWS AWS") is noise.
-- **Article list:** no post leads the page — they are one list, newest first, and a "featured"
-  card is the thing this page removed. Posts without a cover follow as dated rows
-  (`grid-cols-[7.5rem_minmax(0,1fr)]`); posts with a cover become 2-column cards, so no row mixes
-  shapes. Source names are neutral text — terracotta is for the link affordance, not a label
-  stamped on every card. A cover fills its 16:9 frame only when it has the pixels for it: a
-  banner or a logo is shown whole (cropping one cuts it mid-wordmark), and an image under
-  480px wide is shown at 160px, rounded, instead of being stretched. Whatever does not fill
-  its frame sits on a blurred copy of itself, so every cover reads as a cover and none as an
-  empty band.
+- **Article list:** the same table recipe as the projects — one box, one 44px line per row from
+  1024px (phones stack over three lines), newest first, no post above the others, one row open
+  at a time. Each row opens with a mark: the post's own cover as a 40px rounded thumbnail where
+  it has one, else the source's brand mark on a muted chip (`public/source-logos/`, brand
+  colour). Columns: Date · Post · Source (from 1280px, logo + label) · Read. The last column is
+  a fixed 4rem, never auto — an auto column sizes to its content, which differs between the
+  header bar (a label) and a row (a link), and every column left of it drifts out from under
+  its header. The open row shows the cover at reading size beside the summary and the tags,
+  and repeats date · source — the column is hidden below 1280px. Source names are neutral
+  text — terracotta is for the Read link. A cover fills its 16:9 frame only when it has the
+  pixels for it: a banner or a logo is shown whole (cropping one cuts it mid-wordmark), and an
+  image under 480px wide is shown at 160px, rounded, instead of being stretched. Whatever does
+  not fill its frame sits on a blurred copy of itself, so every cover reads as a cover and
+  none as an empty band. Covers are served from `public/covers/`, never hotlinked — Medium's
+  CDN intermittently refuses cross-origin loads, and a dead hotlink renders as a broken-image
+  glyph. The page maps the URLs the article sync writes to those local files; a post whose
+  cover still points at the CDN falls back to its source's mark if the load ever fails.
 - **Quote card:** name (h2), the job part of the headline (the full headline in `title`, and
   never cut to one line — the employer is the part that counts), date · relationship, then the
   quote as reading text inside real quotation marks (each paragraph opens one, the last one

@@ -1,14 +1,45 @@
+import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
-import { BellPlus, BookOpen, ExternalLink, Mail, Newspaper } from "lucide-react";
+import { BellPlus, BookOpen, ChevronRight, ExternalLink, Mail, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TagPill } from "@/components/primitives";
+import { revealSection } from "@/lib/motion";
 import { sourceLinks, articles, type ArticleItem } from "@/data/articles.generated";
 import { decodeEntities } from "@/lib/text";
 import { cn } from "@/lib/utils";
 
 const SUBSCRIBE_URL = "https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=6983848189787271168";
+
+/** Medium's CDN intermittently refuses cross-origin loads (its responses can carry a
+    Cross-Origin-Resource-Policy header, and Chrome then drops the image), so every cover it
+    serves is also kept locally. The keys are the exact URLs the article sync writes; a post
+    that syncs later falls back to its source mark if the CDN ever fails it. */
+const LOCAL_COVERS: Record<string, string> = {
+  "https://cdn-images-1.medium.com/max/200/1*SsE9xOMiHVVtPM7Z5KyNPg.png": "/covers/1-SsE9xOMiHVVtPM7Z5KyNPg.png",
+  "https://cdn-images-1.medium.com/max/1024/1*BDzCPHR8cW_pYN7-P7YlaA.jpeg": "/covers/1-BDzCPHR8cW_pYN7-P7YlaA.jpeg",
+  "https://cdn-images-1.medium.com/max/1500/1*WI9HsgUnvj4I6k5ETs2g1g.jpeg": "/covers/1-WI9HsgUnvj4I6k5ETs2g1g.jpeg",
+  "https://cdn-images-1.medium.com/max/864/1*wa4TCa0sFQc67Xigmtlx7A.png": "/covers/1-wa4TCa0sFQc67Xigmtlx7A.png",
+  "https://cdn-images-1.medium.com/max/1024/1*W_RSt7-S61XF5uX4esfrCg.jpeg": "/covers/1-W_RSt7-S61XF5uX4esfrCg.jpeg",
+  "https://cdn-images-1.medium.com/max/1024/1*ylIFbpPzVf72PDYP2Wjp2w.png": "/covers/1-ylIFbpPzVf72PDYP2Wjp2w.png",
+  "https://cdn-images-1.medium.com/max/1024/0*L3qHrPisPLYGegWb": "/covers/0-L3qHrPisPLYGegWb.jpeg",
+  "https://cdn-images-1.medium.com/max/1024/0*RNu_quptS9DSJeTU.png": "/covers/0-RNu_quptS9DSJeTU.png",
+  "https://cdn-images-1.medium.com/max/1024/0*xe8LRNjF6nhzzAQY.jpg": "/covers/0-xe8LRNjF6nhzzAQY.jpg",
+  "https://cdn-images-1.medium.com/max/1024/0*0Ed5pcZSNhJorH7y.jpg": "/covers/0-0Ed5pcZSNhJorH7y.jpg",
+};
+
+const coverSrc = (article: ArticleItem) => (article.image ? LOCAL_COVERS[article.image] ?? article.image : undefined);
+
+/** One list, newest first — like the projects table, the date is the only ranking. */
+const posts = [...articles].sort((a, b) => b.isoDate.localeCompare(a.isoDate));
+
+/** The brand mark of each source, in its own colour — the rule the skill badges follow. */
+const SOURCE_META: Record<ArticleItem["source"], { logo: string }> = {
+  linkedin: { logo: "/source-logos/linkedin.svg" },
+  medium: { logo: "/source-logos/medium.svg" },
+  substack: { logo: "/source-logos/substack.svg" },
+};
 
 /** Medium excerpts often open by repeating the title; start where the title ends. */
 const excerptOf = (article: ArticleItem) => {
@@ -46,42 +77,14 @@ const Tags = ({ tags }: { tags: string[] }) => (
   </div>
 );
 
-/** Newsletter posts carry no cover, so they read as dated rows — a ledger, not ragged cards. */
-const ArticleRow = ({ article }: { article: ArticleItem }) => {
-  const title = decodeEntities(article.title);
-
-  return (
-    <li>
-      <a
-        href={article.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group grid gap-x-6 gap-y-1.5 rounded-xl bg-card p-5 shadow-soft transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:p-6"
-      >
-        <p className="tnum text-sm text-muted-foreground sm:pt-1">{article.date}</p>
-        <div className="min-w-0">
-          <h3 className="text-lg font-semibold leading-snug transition-colors group-hover:text-primary">
-            {title}
-            <OpensInNewTab />
-          </h3>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground line-clamp-2">
-            {excerptOf(article)}
-          </p>
-          <div className="mt-3">
-            <Tags tags={article.tags} />
-          </div>
-        </div>
-      </a>
-    </li>
-  );
-};
-
 /** How a cover sits in its 16:9 frame. A photo fills it. A banner or a logo is shown whole,
     because cropping one cuts it mid-wordmark. An image too small to fill the frame is shown
     at a size it stays sharp at, instead of being stretched. Whatever does not fill the frame
-    sits on a blurred copy of itself, so it reads as a cover and not as an empty band. */
-const Cover = ({ src }: { src: string }) => {
+    sits on a blurred copy of itself, so it reads as a cover and not as an empty band.
+    If the image fails to load, the source's brand mark takes its place. */
+const Cover = ({ src, fallback }: { src: string; fallback?: string }) => {
   const [fit, setFit] = useState<"fill" | "whole" | "small">("fill");
+  const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLImageElement>(null);
 
   const classify = (img: HTMLImageElement) => {
@@ -96,6 +99,14 @@ const Cover = ({ src }: { src: string }) => {
     if (img?.complete) classify(img);
   }, []);
 
+  if (failed && fallback) {
+    return (
+      <div className="flex aspect-video w-full items-center justify-center overflow-hidden bg-muted">
+        <img src={fallback} alt="" aria-hidden="true" className="h-12 w-12" />
+      </div>
+    );
+  }
+
   return (
     <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-muted">
       {fit !== "fill" ? (
@@ -103,6 +114,7 @@ const Cover = ({ src }: { src: string }) => {
           src={src}
           alt=""
           aria-hidden="true"
+          onError={() => setFailed(true)}
           className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
           loading="lazy"
           decoding="async"
@@ -113,8 +125,9 @@ const Cover = ({ src }: { src: string }) => {
         src={src}
         alt=""
         onLoad={(event) => classify(event.currentTarget)}
+        onError={() => setFailed(true)}
         className={cn(
-          "relative transition-transform duration-300 group-hover:scale-[1.03]",
+          "relative",
           fit === "fill" && "h-full w-full object-cover",
           fit === "whole" && "h-full w-full object-contain p-4 sm:p-6",
           fit === "small" && "w-40 rounded-xl shadow-soft",
@@ -126,52 +139,139 @@ const Cover = ({ src }: { src: string }) => {
   );
 };
 
-/** Posts with a cover image get the visual card. The title sits right below the
-    cover, so the image is decorative and carries no alt text of its own. */
-const ArticleCard = ({ article }: { article: ArticleItem }) => {
-  const title = decodeEntities(article.title);
+/* One grid for every row, so the columns line up. Phones stack a row over three lines:
+   title, date · source, then the Read link; the cover mark spans all three, like the chevron.
+   From lg it is one 44px line, with the source in its own column from xl. The last column is a
+   fixed 4rem, not auto: an auto column sizes to its content, which differs between the header
+   bar (a label) and a row (a link), and every column left of it would drift out from under its
+   header. */
+const ROW_GRID =
+  "grid grid-cols-[2rem_2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 px-4 py-2 lg:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_auto] lg:h-11 lg:gap-x-4 lg:py-0 xl:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_11rem_4rem]";
+
+/** The row's mark: the post's own cover where it has one, else the source's brand mark.
+    It spans the whole stacked row, like the chevron, so the two centre together.
+    A cover that fails to load falls back to the brand mark rather than a broken glyph. */
+const RowMark = ({ src, logo }: { src?: string; logo: string }) => {
+  const [failed, setFailed] = useState(false);
 
   return (
-    <li>
-      <a
-        href={article.link}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group flex h-full flex-col overflow-hidden rounded-xl bg-card shadow-soft transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-lift"
-      >
-        {article.image ? <Cover src={article.image} /> : null}
-        <div className="flex flex-1 flex-col p-5 sm:p-6">
-          <p className="tnum text-xs font-medium text-muted-foreground">{article.date}</p>
-          <h3 className="mb-3 mt-2 text-lg font-semibold leading-snug line-clamp-2 transition-colors group-hover:text-primary">
-            {title}
+    <span className="col-start-2 row-span-3 flex h-10 w-10 self-center items-center justify-center overflow-hidden rounded-lg bg-muted lg:row-span-1">
+      {src && !failed ? (
+        <img
+          src={src}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="h-10 w-10 object-cover"
+        />
+      ) : (
+        <img src={logo} alt="" aria-hidden="true" className="h-5 w-5" />
+      )}
+    </span>
+  );
+};
+
+const BlogRow = ({
+  article,
+  index,
+  open,
+  onToggle,
+}: {
+  article: ArticleItem;
+  index: number;
+  open: boolean;
+  onToggle: () => void;
+}) => {
+  const title = decodeEntities(article.title);
+  const panelId = `post-summary-${index}`;
+  const meta = SOURCE_META[article.source];
+  const src = coverSrc(article);
+
+  return (
+    <li className="border-b border-border/50 last:border-b-0">
+      <div className={ROW_GRID}>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={`${open ? "Hide" : "Show"} the summary of ${title}`}
+          className="-ml-3 flex h-11 w-11 row-span-3 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground lg:row-span-1"
+        >
+          <ChevronRight
+            className={cn("h-4 w-4 transition-transform duration-200", open && "rotate-90")}
+            aria-hidden="true"
+          />
+        </button>
+
+        <RowMark src={src} logo={meta.logo} />
+
+        <h2 className="col-start-3 row-start-1 min-w-0 truncate text-base font-semibold lg:col-start-4 lg:text-lg" title={title}>
+          {title}
+        </h2>
+
+        {/* Phones: the date and the source share the row's second line */}
+        <p className="col-start-3 row-start-2 min-w-0 truncate text-xs text-muted-foreground lg:hidden">
+          <span className="tnum">{article.date}</span> · {article.sourceLabel}
+        </p>
+
+        <span className="tnum hidden min-w-0 truncate text-xs text-muted-foreground lg:col-start-3 lg:row-start-1 lg:block">
+          {article.date}
+        </span>
+
+        {/* The source column shows from xl; below that, the mark and the open row carry it */}
+        <span className="hidden min-w-0 items-center gap-1.5 xl:col-start-5 xl:row-start-1 xl:flex">
+          <img src={meta.logo} alt="" aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate text-xs font-medium text-muted-foreground" title={article.sourceLabel}>
+            {article.sourceLabel}
+          </span>
+        </span>
+
+        <div className="col-start-3 row-start-3 flex min-w-0 items-center justify-between gap-x-4 lg:col-start-5 lg:row-start-1 lg:justify-end xl:col-start-6">
+          <a
+            href={article.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Read ${title} on ${article.sourceLabel} (opens in new tab)`}
+            className="inline-flex h-11 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          >
+            Read
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
             <OpensInNewTab />
-          </h3>
-          <p className="mb-4 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-3">
-            {excerptOf(article)}
-          </p>
-          <Tags tags={article.tags} />
+          </a>
         </div>
-      </a>
+      </div>
+
+      {/* The open row: the cover at a size it can be seen (where there is one), the summary, the tags */}
+      <div id={panelId} hidden={!open} className="pb-5 pl-[3.75rem] pr-4 pt-1 lg:pl-16">
+        <p className="tnum text-xs font-medium text-muted-foreground">
+          {article.date} · {article.sourceLabel}
+        </p>
+        <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start">
+          {src ? (
+            <div className="w-full shrink-0 sm:w-56">
+              <Cover src={src} fallback={meta.logo} />
+            </div>
+          ) : null}
+          <div className="min-w-0 flex-1">
+            <p className="max-w-[70ch] text-sm leading-relaxed text-foreground/85">{excerptOf(article)}</p>
+            {article.tags.length > 0 ? (
+              <div className="mt-3">
+                <Tags tags={article.tags} />
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
     </li>
   );
 };
 
-const SectionTitle = ({ title, count }: { title: string; count: number }) => (
-  <div className="mb-4 flex items-baseline gap-3">
-    <h2 className="text-xl font-semibold sm:text-2xl">{title}</h2>
-    <span className="tnum text-xs text-muted-foreground">
-      {count} post{count === 1 ? "" : "s"}
-    </span>
-  </div>
-);
-
 const Articles = () => {
-  // No post leads the page: they are one list, newest first. The newest post's source decides
-  // the shapes. Its posts render as rows (newsletter posts have no cover); every other source
-  // renders as cover cards, so no row mixes shapes.
-  const newestSource = articles[0]?.source;
-  const rows = articles.filter((article) => article.source === newestSource);
-  const cards = articles.filter((article) => article.source !== newestSource);
+  // One row is open at a time, so the table stays a table
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
     <Layout>
@@ -185,7 +285,7 @@ const Articles = () => {
           <PageHeader
             backLink
             title="Blogs"
-            lede="What I write about backend systems, data platforms, and AI agents — from my LinkedIn newsletter, Medium, and Substack."
+            lede={`What I write about backend systems, data platforms, and AI agents — ${posts.length} posts, newest first. Open a row for the summary.`}
             action={
               <Button className="justify-center gap-2" asChild>
                 <a href={SUBSCRIBE_URL} target="_blank" rel="noopener noreferrer">
@@ -214,30 +314,33 @@ const Articles = () => {
             ))}
           </div>
 
-          {articles.length > 0 ? (
-            <>
-              {rows.length > 0 ? (
-                <section aria-label={`From the ${rows[0].sourceLabel}`}>
-                  <SectionTitle title={`From the ${rows[0].sourceLabel}`} count={rows.length} />
-                  <ol className="flex flex-col gap-3">
-                    {rows.map((article, index) => (
-                      <ArticleRow key={`${article.title}-${index}`} article={article} />
-                    ))}
-                  </ol>
-                </section>
-              ) : null}
-
-              {cards.length > 0 ? (
-                <section className="mt-14 sm:mt-20" aria-label={`On ${cards[0].sourceLabel}`}>
-                  <SectionTitle title={`On ${cards[0].sourceLabel}`} count={cards.length} />
-                  <ul className="grid gap-5 md:grid-cols-2">
-                    {cards.map((article, index) => (
-                      <ArticleCard key={`${article.title}-${index}`} article={article} />
-                    ))}
-                  </ul>
-                </section>
-              ) : null}
-            </>
+          {posts.length > 0 ? (
+            // One box, one height per row. The box arrives whole; nothing in it staggers
+            <motion.div
+              {...revealSection}
+              className="overflow-hidden rounded-xl border border-border/70 bg-card shadow-soft"
+            >
+              <div
+                aria-hidden="true"
+                className="hidden h-10 grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border/50 bg-muted/40 px-4 text-xs font-medium uppercase tracking-widest text-muted-foreground lg:grid xl:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_11rem_4rem]"
+              >
+                <span className="col-start-3">Date</span>
+                <span className="col-start-4">Post</span>
+                <span className="hidden xl:col-start-5 xl:block">Source</span>
+                <span className="lg:col-start-5 lg:text-right xl:col-start-6">Read</span>
+              </div>
+              <ul>
+                {posts.map((article, index) => (
+                  <BlogRow
+                    key={article.link}
+                    article={article}
+                    index={index}
+                    open={openIndex === index}
+                    onToggle={() => setOpenIndex(openIndex === index ? null : index)}
+                  />
+                ))}
+              </ul>
+            </motion.div>
           ) : (
             <p className="rounded-xl bg-card p-6 text-muted-foreground shadow-soft">
               No posts have synced yet — the writing lives on the newsletters linked above.
