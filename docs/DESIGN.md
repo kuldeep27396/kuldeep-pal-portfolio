@@ -126,14 +126,15 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 - Section rhythm: `py-16 sm:py-24` between major sections; page top padding `pt-24` under the
   fixed header (the one true value — not 16, not 20).
 - Tight groups, generous separation: items inside a group sit closer than the gap between groups.
-- Cards: internal padding `p-5 sm:p-6` (small) or `p-6 sm:p-8` (featured). Nothing else.
+- Cards: internal padding `p-5 sm:p-6` (small) or `p-6 sm:p-8` (a large surface: the lead quote,
+  the resume band, the closing band). Nothing else — no card outranks another as "featured".
 - **Every inner page closes the same way:** 64px after the last card, the closing band
   (`rounded-2xl`), 48–64px, the footer rule, the brand row. A page never just stops.
 
 ## 5. Radius & elevation
 
 - Radius scale derives from `--radius: 0.75rem`: `rounded-lg` (0.75) inputs/pills ·
-  `rounded-xl` (1.0) standard cards · `rounded-2xl` (1.25) featured/large surfaces ·
+  `rounded-xl` (1.0) standard cards · `rounded-2xl` (1.25) large surfaces ·
   `rounded-full` pills/avatars. **No arbitrary values like `rounded-[1.75rem]`.**
 - One card recipe: `bg-card rounded-xl` + either `shadow-card` (at rest) or `shadow-soft`
   (nested/quiet). A card that is not a link never moves on hover — a lift promises a click that
@@ -197,8 +198,8 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
 - **Skill badge:** rounded-full `bg-muted px-3 py-1.5 text-[13px]`, with the official logo in a
   chip-sized circle when one exists and the name beside it. No monograms — a mark that repeats
   its own label ("AWS AWS") is noise.
-- **Article list:** the newest post opens the page as a large title card (handwritten sentence,
-  36px title, excerpt, "Read on …"). Posts without a cover follow as dated rows
+- **Article list:** no post leads the page — they are one list, newest first, and a "featured"
+  card is the thing this page removed. Posts without a cover follow as dated rows
   (`grid-cols-[7.5rem_minmax(0,1fr)]`); posts with a cover become 2-column cards, so no row mixes
   shapes. Source names are neutral text — terracotta is for the link affordance, not a label
   stamped on every card. A cover fills its 16:9 frame only when it has the pixels for it: a

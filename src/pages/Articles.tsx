@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
@@ -46,38 +45,6 @@ const Tags = ({ tags }: { tags: string[] }) => (
     ))}
   </div>
 );
-
-/** The newest post leads the page as a large title card. */
-const FeaturedArticle = ({ article }: { article: ArticleItem }) => {
-  const title = decodeEntities(article.title);
-
-  return (
-    <a
-      href={article.link}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group block rounded-2xl bg-card p-6 shadow-card transition-shadow hover:shadow-lift sm:p-10"
-    >
-      <p className="font-hand text-2xl leading-none text-primary sm:text-3xl">I&rsquo;d start with this one.</p>
-      <h2 className="mt-2 max-w-[34ch] text-2xl font-medium leading-tight sm:text-4xl">
-        {title}
-        <OpensInNewTab />
-      </h2>
-      <p className="mt-4 text-measure text-sm leading-relaxed text-muted-foreground sm:text-base">
-        {excerptOf(article)}
-      </p>
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <span className="tnum text-sm text-muted-foreground">{article.date}</span>
-        <Tags tags={article.tags} />
-      </div>
-      <span className="mt-5 inline-flex items-center gap-1.5 py-1.5 text-sm font-medium text-primary">
-        Read on {article.sourceLabel}
-        <ExternalLink className="h-4 w-4" aria-hidden="true" />
-        <OpensInNewTab />
-      </span>
-    </a>
-  );
-};
 
 /** Newsletter posts carry no cover, so they read as dated rows — a ledger, not ragged cards. */
 const ArticleRow = ({ article }: { article: ArticleItem }) => {
@@ -199,11 +166,12 @@ const SectionTitle = ({ title, count }: { title: string; count: number }) => (
 );
 
 const Articles = () => {
-  const [featured, ...rest] = articles;
-  // Posts from the featured post's source render as rows (newsletter posts have
-  // no cover); every other source renders as cover cards, so no row mixes shapes.
-  const rows = rest.filter((article) => article.source === featured?.source);
-  const cards = rest.filter((article) => article.source !== featured?.source);
+  // No post leads the page: they are one list, newest first. The newest post's source decides
+  // the shapes. Its posts render as rows (newsletter posts have no cover); every other source
+  // renders as cover cards, so no row mixes shapes.
+  const newestSource = articles[0]?.source;
+  const rows = articles.filter((article) => article.source === newestSource);
+  const cards = articles.filter((article) => article.source !== newestSource);
 
   return (
     <Layout>
@@ -246,19 +214,11 @@ const Articles = () => {
             ))}
           </div>
 
-          {featured ? (
+          {articles.length > 0 ? (
             <>
-              <motion.div
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.06 }}
-              >
-                <FeaturedArticle article={featured} />
-              </motion.div>
-
               {rows.length > 0 ? (
-                <section className="mt-14 sm:mt-20" aria-label={`From the ${featured.sourceLabel}`}>
-                  <SectionTitle title={`From the ${featured.sourceLabel}`} count={rows.length} />
+                <section aria-label={`From the ${rows[0].sourceLabel}`}>
+                  <SectionTitle title={`From the ${rows[0].sourceLabel}`} count={rows.length} />
                   <ol className="flex flex-col gap-3">
                     {rows.map((article, index) => (
                       <ArticleRow key={`${article.title}-${index}`} article={article} />
