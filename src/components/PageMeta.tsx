@@ -20,7 +20,7 @@ const setMeta = (key: string, content: string) => {
     if (existing.content !== content) existing.content = content;
     return;
   }
-  const meta = document.head.createElement("meta");
+  const meta = document.createElement("meta");
   meta.setAttribute(attribute, key);
   meta.content = content;
   document.head.appendChild(meta);

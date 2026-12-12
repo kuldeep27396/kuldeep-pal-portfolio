@@ -12,15 +12,16 @@ import { cn } from "@/lib/utils";
 
 const SUBSCRIBE_URL = "https://www.linkedin.com/build-relation/newsletter-follow?entityUrn=6983848189787271168";
 
-/** Medium's CDN intermittently refuses cross-origin loads (its responses can carry a
-    Cross-Origin-Resource-Policy header, and Chrome then drops the image), so every cover it
-    serves is also kept locally. The keys are the exact URLs the article sync writes; a post
-    that syncs later falls back to its source mark if the CDN ever fails it. */
+/** Every cover the article sync references is also kept locally, so this page's rows are
+    drawn by this site alone and no visitor's browser has to call Medium's CDN. The sync
+    rewrites cover URLs to /max/1024/, so the keys are in that form; coverSrc applies the
+    same rewrite before the lookup, and a URL the map does not know falls back to its
+    source's mark if the load ever fails. */
 const LOCAL_COVERS: Record<string, string> = {
-  "https://cdn-images-1.medium.com/max/200/1*SsE9xOMiHVVtPM7Z5KyNPg.png": "/covers/1-SsE9xOMiHVVtPM7Z5KyNPg.png",
+  "https://cdn-images-1.medium.com/max/1024/1*SsE9xOMiHVVtPM7Z5KyNPg.png": "/covers/1-SsE9xOMiHVVtPM7Z5KyNPg.png",
   "https://cdn-images-1.medium.com/max/1024/1*BDzCPHR8cW_pYN7-P7YlaA.jpeg": "/covers/1-BDzCPHR8cW_pYN7-P7YlaA.jpeg",
-  "https://cdn-images-1.medium.com/max/1500/1*WI9HsgUnvj4I6k5ETs2g1g.jpeg": "/covers/1-WI9HsgUnvj4I6k5ETs2g1g.jpeg",
-  "https://cdn-images-1.medium.com/max/864/1*wa4TCa0sFQc67Xigmtlx7A.png": "/covers/1-wa4TCa0sFQc67Xigmtlx7A.png",
+  "https://cdn-images-1.medium.com/max/1024/1*WI9HsgUnvj4I6k5ETs2g1g.jpeg": "/covers/1-WI9HsgUnvj4I6k5ETs2g1g.jpeg",
+  "https://cdn-images-1.medium.com/max/1024/1*wa4TCa0sFQc67Xigmtlx7A.png": "/covers/1-wa4TCa0sFQc67Xigmtlx7A.png",
   "https://cdn-images-1.medium.com/max/1024/1*W_RSt7-S61XF5uX4esfrCg.jpeg": "/covers/1-W_RSt7-S61XF5uX4esfrCg.jpeg",
   "https://cdn-images-1.medium.com/max/1024/1*ylIFbpPzVf72PDYP2Wjp2w.png": "/covers/1-ylIFbpPzVf72PDYP2Wjp2w.png",
   "https://cdn-images-1.medium.com/max/1024/0*L3qHrPisPLYGegWb": "/covers/0-L3qHrPisPLYGegWb.jpeg",
@@ -29,7 +30,12 @@ const LOCAL_COVERS: Record<string, string> = {
   "https://cdn-images-1.medium.com/max/1024/0*0Ed5pcZSNhJorH7y.jpg": "/covers/0-0Ed5pcZSNhJorH7y.jpg",
 };
 
-const coverSrc = (article: ArticleItem) => (article.image ? LOCAL_COVERS[article.image] ?? article.image : undefined);
+// The sync rewrites /max/<n>/ to /max/1024/ (scripts/sync-articles.mjs, fullSizeCover);
+// the same rule here means the map matches whichever form the data file carries.
+const coverSrc = (article: ArticleItem) => {
+  if (!article.image) return undefined;
+  return LOCAL_COVERS[article.image.replace(/\/max\/\d+\//, "/max/1024/")] ?? article.image;
+};
 
 /* The tags a recruiter scans for. The raw sync tags are noisy — Medium writes kebab-case
    vendor names ("spark-sql", "deeplearing", "cricket"), and those are what a table would show.
@@ -171,14 +177,14 @@ const Cover = ({ src, fallback }: { src: string; fallback?: string }) => {
   );
 };
 
-/* One grid for every row, so the columns line up. Phones stack a row over three lines:
-   title, date · source, then the Read link; the cover mark spans all three, like the chevron.
-   From lg it is one 44px line, with the topics in their own column from xl. The last column is
-   a fixed 4rem, not auto: an auto column sizes to its content, which differs between the
+/* One grid for every row, so the columns line up. Phones and tablets stack a row over three
+   lines: title, date · topics, then the Read link; the cover mark spans all three, like the
+   chevron. From 1024px it is one 44px line, topics in their own column. The last column is a
+   fixed 4rem, not auto: an auto column sizes to its content, which differs between the
    header bar (a label) and a row (a link), and every column left of it would drift out from
    under its header. */
 const ROW_GRID =
-  "grid grid-cols-[2rem_2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 px-4 py-2 lg:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_auto] lg:h-11 lg:gap-x-4 lg:py-0 xl:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_12rem_4rem]";
+  "grid grid-cols-[2rem_2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 px-4 py-2 lg:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_12rem_4rem] lg:h-11 lg:gap-x-4 lg:py-0";
 
 /** The row's mark: the post's own cover where it has one, else the source's brand mark.
     It spans the whole stacked row, like the chevron, so the two centre together.
@@ -245,25 +251,30 @@ const BlogRow = ({
           {title}
         </h2>
 
-        {/* Phones: the date and the source share the row's second line */}
-        <p className="col-start-3 row-start-2 min-w-0 truncate text-xs text-muted-foreground lg:hidden">
-          <span className="tnum">{article.date}</span> · {article.sourceLabel}
+        {/* Phones and tablets: the date and the topics share the row's second line — the
+            source is said by the mark, the Read link's label, and the open row */}
+        <p
+          className="col-start-3 row-start-2 min-w-0 truncate text-xs text-muted-foreground lg:hidden"
+          title={topics.length > 0 ? topics.join(" · ") : article.date}
+        >
+          <span className="tnum">{article.date}</span>
+          {topics.length > 0 ? ` · ${topics.slice(0, 2).join(" · ")}` : null}
         </p>
 
         <span className="tnum hidden min-w-0 truncate text-xs text-muted-foreground lg:col-start-3 lg:row-start-1 lg:block">
           {article.date}
         </span>
 
-        {/* The topics a recruiter scans for, from xl; below that, the open row carries them
-            as pills. The source still shows — in the row's mark, the Read link's label, and
-            the open row. */}
-        <span className="hidden min-w-0 xl:col-start-5 xl:row-start-1 xl:block">
+        {/* The topics a recruiter scans for, from 1024px; below that the stacked line and
+            the open row carry them. The source still shows — in the row's mark, the Read
+            link's label, and the open row. */}
+        <span className="hidden min-w-0 lg:col-start-5 lg:row-start-1 lg:block">
           <span className="block truncate text-xs font-medium text-muted-foreground" title={topics.join(" · ")}>
             {topics.slice(0, 2).join(" · ")}
           </span>
         </span>
 
-        <div className="col-start-3 row-start-3 flex min-w-0 items-center justify-between gap-x-4 lg:col-start-5 lg:row-start-1 lg:justify-end xl:col-start-6">
+        <div className="col-start-3 row-start-3 flex min-w-0 items-center justify-between gap-x-4 lg:col-start-6 lg:row-start-1 lg:justify-end">
           <a
             href={article.link}
             target="_blank"
@@ -356,12 +367,12 @@ const Articles = () => {
             >
               <div
                 aria-hidden="true"
-                className="hidden h-10 grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border/50 bg-muted/40 px-4 text-xs font-medium uppercase tracking-widest text-muted-foreground lg:grid xl:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_12rem_4rem]"
+                className="hidden h-10 grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_12rem_4rem] items-center gap-x-4 border-b border-border/50 bg-muted/40 px-4 text-xs font-medium uppercase tracking-widest text-muted-foreground lg:grid"
             >
               <span className="col-start-3">Date</span>
               <span className="col-start-4">Post</span>
-              <span className="hidden xl:col-start-5 xl:block">Tags</span>
-              <span className="lg:col-start-5 lg:text-right xl:col-start-6">Read</span>
+              <span className="col-start-5">Tags</span>
+              <span className="col-start-6 text-right">Read</span>
             </div>
               <ul>
                 {posts.map((article, index) => (

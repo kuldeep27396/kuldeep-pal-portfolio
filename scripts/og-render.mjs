@@ -6,21 +6,11 @@ import { fileURLToPath } from "node:url";
 const port = process.argv[2] ?? "8080";
 const out = fileURLToPath(new URL("../public/og.png", import.meta.url));
 
-// playwright-core is not a project dependency; use the one already on this machine if present
-const candidates = [
-  "playwright-core",
-  "/tmp/critique-30/b/pw/node_modules/playwright-core/index.mjs",
-];
+// playwright-core is not a project dependency; one must be installed when this script runs
 let chromium;
-for (const candidate of candidates) {
-  try {
-    ({ chromium } = await import(candidate.startsWith("/") ? candidate : createRequire(import.meta.url).resolve(candidate)));
-    break;
-  } catch {
-    // try the next one
-  }
-}
-if (!chromium) {
+try {
+  ({ chromium } = await import(createRequire(import.meta.url).resolve("playwright-core")));
+} catch {
   console.error("playwright-core not found: npm i --no-save playwright-core, then run again");
   process.exit(1);
 }
