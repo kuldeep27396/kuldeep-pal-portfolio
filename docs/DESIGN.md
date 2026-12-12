@@ -202,12 +202,16 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   1024px (phones stack over three lines), newest first, no post above the others, one row open
   at a time. Each row opens with a mark: the post's own cover as a 40px rounded thumbnail where
   it has one, else the source's brand mark on a muted chip (`public/source-logos/`, brand
-  colour). Columns: Date · Post · Source (from 1280px, logo + label) · Read. The last column is
-  a fixed 4rem, never auto — an auto column sizes to its content, which differs between the
-  header bar (a label) and a row (a link), and every column left of it drifts out from under
-  its header. The open row shows the cover at reading size beside the summary and the tags,
-  and repeats date · source — the column is hidden below 1280px. Source names are neutral
-  text — terracotta is for the Read link. A cover fills its 16:9 frame only when it has the
+  colour). Columns: Date · Post · Tags (from 1280px, the two topics a recruiter scans for) ·
+  Read. The last column is a fixed 4rem, never auto — an auto column sizes to its content,
+  which differs between the header bar (a label) and a row (a link), and every column left of
+  it drifts out from under its header. Tags are curated per post, never the raw sync tags
+  (Medium writes kebab-case vendor names and typos); the curation lives in the page, keyed by
+  the article's link so article syncs cannot overwrite it, and a post not yet curated falls
+  back to its raw tags, title-cased. The source is still said — in the row's mark, the Read
+  link's label, and the open row. The open row shows the cover at reading size beside the
+  summary and the curated tags as pills, and repeats date · source — the column is hidden
+  below 1280px. Terracotta is for the Read link. A cover fills its 16:9 frame only when it has the
   pixels for it: a banner or a logo is shown whole (cropping one cuts it mid-wordmark), and an
   image under 480px wide is shown at 160px, rounded, instead of being stretched. Whatever does
   not fill its frame sits on a blurred copy of itself, so every cover reads as a cover and

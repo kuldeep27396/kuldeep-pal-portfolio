@@ -31,6 +31,38 @@ const LOCAL_COVERS: Record<string, string> = {
 
 const coverSrc = (article: ArticleItem) => (article.image ? LOCAL_COVERS[article.image] ?? article.image : undefined);
 
+/* The tags a recruiter scans for. The raw sync tags are noisy — Medium writes kebab-case
+   vendor names ("spark-sql", "deeplearing", "cricket"), and those are what a table would show.
+   So each post carries its curated topics here, keyed by the article's link (the generated
+   data file is rewritten by every sync; this map is the durable copy). A post that syncs
+   later falls back to its raw tags, title-cased. */
+const TOPIC_TAGS: Record<string, string[]> = {
+  "https://www.linkedin.com/pulse/stop-treating-ai-agents-like-magic-start-them-distributed-kuldeep-pal-olpfc": ["AI Agents", "System Design", "Distributed Systems"],
+  "https://www.linkedin.com/pulse/why-standard-rag-fails-structured-documents-how-pageindex-kuldeep-pal-0ogoc": ["RAG", "LLMs", "AI"],
+  "https://www.linkedin.com/pulse/write-ahead-logging-vs-replication-logs-commit-analysis-kuldeep-pal-njb3c": ["Databases", "Distributed Systems", "Backend"],
+  "https://www.linkedin.com/pulse/how-i-built-mcp-server-my-data-talking-apache-iceberg-kuldeep-pal-pq5jc": ["MCP", "Apache Iceberg", "Data Engineering"],
+  "https://www.linkedin.com/pulse/hyperloglog-counting-unique-items-efficiently-kuldeep-pal-wcubc": ["Data Engineering", "Algorithms", "Big Data"],
+  "https://www.linkedin.com/pulse/inside-python-virtual-machine-kuldeep-pal-wkx4c": ["Python", "Backend"],
+  "https://www.linkedin.com/pulse/building-modern-data-lakehouse-dermioiceberg-minio-hackathon-pal-o3auc": ["Data Lakehouse", "Apache Iceberg", "MinIO"],
+  "https://kuldeep27396.medium.com/automating-my-learning-process-with-python-to-maintain-consistency-c81216596f53": ["Python", "Automation"],
+  "https://kuldeep27396.medium.com/unveiling-insights-from-ipl-ticket-booking-data-with-apache-spark-8fcdfd912b70": ["Spark", "Data Analytics", "SQL"],
+  "https://medium.com/walmartglobaltech/battling-scams-in-real-time-with-max-mind-database-d2b98781e43a": ["Fraud Detection", "Security", "Data Engineering"],
+  "https://medium.com/walmartglobaltech/a-beginners-guide-to-using-apache-hudi-for-data-lake-management-6af50ade43ad": ["Apache Hudi", "Data Lakes", "Big Data"],
+  "https://kuldeep27396.medium.com/coronavirus-changing-my-perspective-17c056e21534": ["Writing"],
+  "https://kuldeep27396.medium.com/mlops-deploying-django-website-b740a17cbe29": ["MLOps", "Deployment", "Python"],
+  "https://kuldeep27396.medium.com/business-statistics-hypothesis-testing-ce559ce82819": ["Statistics", "Data Science", "Data Visualization"],
+  "https://kuldeep27396.medium.com/computer-vision-detection-and-ocr-f4ae1d49689b": ["Computer Vision", "OCR", "Deep Learning"],
+  "https://kuldeep27396.medium.com/uber-forecasting-case-study-f400c369eb13": ["Machine Learning", "Forecasting", "Analytics"],
+  "https://kuldeep27396.medium.com/machine-learning-spotify-case-study-dcfca9d7407d": ["Machine Learning", "NLP", "Case Study"],
+};
+
+const TAG_ACRONYMS: Record<string, string> = { ai: "AI", ml: "ML", nlp: "NLP", sql: "SQL", llm: "LLM", ocr: "OCR", api: "API" };
+
+const cleanTag = (tag: string) =>
+  tag.split("-").map((word) => TAG_ACRONYMS[word] ?? word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+
+const topicsOf = (article: ArticleItem) => TOPIC_TAGS[article.link.split("?")[0]] ?? article.tags.map(cleanTag);
+
 /** One list, newest first — like the projects table, the date is the only ranking. */
 const posts = [...articles].sort((a, b) => b.isoDate.localeCompare(a.isoDate));
 
@@ -141,12 +173,12 @@ const Cover = ({ src, fallback }: { src: string; fallback?: string }) => {
 
 /* One grid for every row, so the columns line up. Phones stack a row over three lines:
    title, date · source, then the Read link; the cover mark spans all three, like the chevron.
-   From lg it is one 44px line, with the source in its own column from xl. The last column is a
-   fixed 4rem, not auto: an auto column sizes to its content, which differs between the header
-   bar (a label) and a row (a link), and every column left of it would drift out from under its
-   header. */
+   From lg it is one 44px line, with the topics in their own column from xl. The last column is
+   a fixed 4rem, not auto: an auto column sizes to its content, which differs between the
+   header bar (a label) and a row (a link), and every column left of it would drift out from
+   under its header. */
 const ROW_GRID =
-  "grid grid-cols-[2rem_2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 px-4 py-2 lg:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_auto] lg:h-11 lg:gap-x-4 lg:py-0 xl:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_11rem_4rem]";
+  "grid grid-cols-[2rem_2.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 px-4 py-2 lg:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_auto] lg:h-11 lg:gap-x-4 lg:py-0 xl:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_12rem_4rem]";
 
 /** The row's mark: the post's own cover where it has one, else the source's brand mark.
     It spans the whole stacked row, like the chevron, so the two centre together.
@@ -188,6 +220,7 @@ const BlogRow = ({
   const panelId = `post-summary-${index}`;
   const meta = SOURCE_META[article.source];
   const src = coverSrc(article);
+  const topics = topicsOf(article);
 
   return (
     <li className="border-b border-border/50 last:border-b-0">
@@ -221,11 +254,12 @@ const BlogRow = ({
           {article.date}
         </span>
 
-        {/* The source column shows from xl; below that, the mark and the open row carry it */}
-        <span className="hidden min-w-0 items-center gap-1.5 xl:col-start-5 xl:row-start-1 xl:flex">
-          <img src={meta.logo} alt="" aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate text-xs font-medium text-muted-foreground" title={article.sourceLabel}>
-            {article.sourceLabel}
+        {/* The topics a recruiter scans for, from xl; below that, the open row carries them
+            as pills. The source still shows — in the row's mark, the Read link's label, and
+            the open row. */}
+        <span className="hidden min-w-0 xl:col-start-5 xl:row-start-1 xl:block">
+          <span className="block truncate text-xs font-medium text-muted-foreground" title={topics.join(" · ")}>
+            {topics.slice(0, 2).join(" · ")}
           </span>
         </span>
 
@@ -257,9 +291,9 @@ const BlogRow = ({
           ) : null}
           <div className="min-w-0 flex-1">
             <p className="max-w-[70ch] text-sm leading-relaxed text-foreground/85">{excerptOf(article)}</p>
-            {article.tags.length > 0 ? (
+            {topics.length > 0 ? (
               <div className="mt-3">
-                <Tags tags={article.tags} />
+                <Tags tags={topics} />
               </div>
             ) : null}
           </div>
@@ -322,13 +356,13 @@ const Articles = () => {
             >
               <div
                 aria-hidden="true"
-                className="hidden h-10 grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border/50 bg-muted/40 px-4 text-xs font-medium uppercase tracking-widest text-muted-foreground lg:grid xl:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_11rem_4rem]"
-              >
-                <span className="col-start-3">Date</span>
-                <span className="col-start-4">Post</span>
-                <span className="hidden xl:col-start-5 xl:block">Source</span>
-                <span className="lg:col-start-5 lg:text-right xl:col-start-6">Read</span>
-              </div>
+                className="hidden h-10 grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border/50 bg-muted/40 px-4 text-xs font-medium uppercase tracking-widest text-muted-foreground lg:grid xl:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_12rem_4rem]"
+            >
+              <span className="col-start-3">Date</span>
+              <span className="col-start-4">Post</span>
+              <span className="hidden xl:col-start-5 xl:block">Tags</span>
+              <span className="lg:col-start-5 lg:text-right xl:col-start-6">Read</span>
+            </div>
               <ul>
                 {posts.map((article, index) => (
                   <BlogRow
