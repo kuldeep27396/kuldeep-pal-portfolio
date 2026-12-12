@@ -8,6 +8,7 @@ import { MotionConfig } from "framer-motion";
 import { HelmetProvider } from "react-helmet-async";
 import Index from "./pages/Index";
 import { ChatAgent } from "./components/ChatAgent";
+import { ScrollManager } from "./components/layout/ScrollManager";
 
 // Route-level code splitting — each page is its own chunk (see docs/DESIGN.md §6 notes)
 const Experience = lazy(() => import("./pages/Experience"));
@@ -33,6 +34,8 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
+          {/* Above the routes: scroll handling must outlive the page it was rendered on */}
+          <ScrollManager />
           <Suspense fallback={<PageFallback />}>
             <Routes>
               <Route path="/" element={<Index />} />

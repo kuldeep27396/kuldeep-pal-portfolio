@@ -1,18 +1,25 @@
 import { FormEvent, useState } from "react";
 import { motion } from "framer-motion";
-import { MapPin, Send, CalendarDays } from "lucide-react";
+import { AlertTriangle, MapPin, Send, CalendarDays } from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { fadeInUp } from "@/lib/motion";
 
+/** Same address as every "Book a Call" button on the site. */
+const BOOK_CALL_URL = "https://cal.com/kuldeep.pal/meet-kuldeep";
+
 export const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // A failed send stays beside the form until the next attempt — a corner toast
+  // disappears, and this is the one message the visitor must not think went through
+  const [failure, setFailure] = useState("");
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setIsSubmitting(true);
+    setFailure("");
 
     const form = event.currentTarget;
     const formData = new FormData(form);
@@ -24,16 +31,16 @@ export const Contact = () => {
         body: formData,
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
-      if (data.success) {
-        toast.success("Message sent — I'll get back to you soon.");
+      if (data?.success) {
+        toast.success("Message sent — I’ll get back to you soon.");
         form.reset();
       } else {
-        toast.error("Something went wrong. Please try again in a moment.");
+        setFailure("Your message didn’t send. Please try again in a moment.");
       }
     } catch {
-      toast.error("Network issue — please check your connection and try again.");
+      setFailure("Your message didn’t send — the connection failed. Check your connection and try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -63,14 +70,15 @@ export const Contact = () => {
                 Best for senior software engineering roles across backend systems, data platforms,
                 and AI agents.
               </p>
-              <p className="text-xs leading-relaxed text-muted-foreground">
+              <p className="text-sm leading-relaxed text-muted-foreground">
                 Messages are submitted directly through the form. Your message, name, and email are sent
                 securely without showing a personal email address on the page.
               </p>
               <Button variant="outline" className="mt-2 w-full justify-center gap-2 sm:w-auto" asChild>
-                <a href="https://cal.com/kuldeep.pal/meet-kuldeep" target="_blank" rel="noopener noreferrer">
+                <a href={BOOK_CALL_URL} target="_blank" rel="noopener noreferrer">
                   <CalendarDays className="h-4 w-4" aria-hidden="true" />
-                  Schedule via Cal.com
+                  Book a Call
+                  <span className="sr-only">(opens in new tab)</span>
                 </a>
               </Button>
             </div>
@@ -92,13 +100,20 @@ export const Contact = () => {
                 <label htmlFor="contact-name" className="text-sm font-medium">
                   Name
                 </label>
-                <Input id="contact-name" name="name" placeholder="Your name" required />
+                <Input id="contact-name" name="name" placeholder="Your name" autoComplete="name" required />
               </div>
               <div className="space-y-2">
                 <label htmlFor="contact-email" className="text-sm font-medium">
                   Work Email
                 </label>
-                <Input id="contact-email" name="email" type="email" placeholder="you@company.com" required />
+                <Input
+                  id="contact-email"
+                  name="email"
+                  type="email"
+                  placeholder="you@company.com"
+                  autoComplete="email"
+                  required
+                />
               </div>
             </div>
 
@@ -106,7 +121,7 @@ export const Contact = () => {
               <label htmlFor="contact-company" className="text-sm font-medium">
                 Company <span className="font-normal text-muted-foreground">(optional)</span>
               </label>
-              <Input id="contact-company" name="company" placeholder="Company or team" />
+              <Input id="contact-company" name="company" placeholder="Company or team" autoComplete="organization" />
             </div>
 
             <div className="space-y-2">
@@ -121,6 +136,27 @@ export const Contact = () => {
                 required
               />
             </div>
+
+            {failure ? (
+              <div
+                role="alert"
+                className="flex flex-col gap-2 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              >
+                <p className="flex items-start gap-2 leading-relaxed">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+                  {failure}
+                </p>
+                <a
+                  href={BOOK_CALL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="shrink-0 py-1 font-medium text-primary underline underline-offset-4"
+                >
+                  Book a call instead
+                  <span className="sr-only"> (opens in new tab)</span>
+                </a>
+              </div>
+            ) : null}
 
             <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-xs text-muted-foreground" role="status" aria-live="polite">

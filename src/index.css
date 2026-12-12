@@ -33,19 +33,18 @@
     --destructive-foreground: 0 85% 97%;
 
     --border: 32 24% 82%;
-    --input: 32 24% 82%;
+    /* Form outlines are darker than hairlines: the border is a field's only edge
+       (fill and page differ by 1.06:1), so it needs 3:1 against both (WCAG 1.4.11) */
+    --input: 28 12% 50%;
     --ring: 18 72% 30%;
 
     --radius: 0.75rem;
-
-    /* Single brand gradient (hero accent word only) */
-    --gradient-hero: linear-gradient(135deg, hsl(18 72% 30%), hsl(194 60% 30%));
 
     /* Shadows — always offset + soft blur; no zero-offset halos */
     --shadow-soft: 0 1px 2px hsl(212 30% 16% / 0.06), 0 8px 24px -12px hsl(212 30% 16% / 0.12);
     --shadow-card: 0 2px 4px hsl(212 30% 16% / 0.05), 0 16px 40px -20px hsl(212 30% 16% / 0.18);
     --shadow-lift: 0 2px 4px hsl(212 30% 16% / 0.06), 0 20px 48px -20px hsl(212 30% 16% / 0.24);
-    --shadow-glow: 0 8px 20px -8px hsl(18 72% 30% / 0.45);
+    --shadow-portrait: 0 24px 50px -24px hsl(214 30% 16% / 0.42);
 
     /* Semantic skill-category tones — tinted fg from the same hue, never gray */
     --tone-data-bg: 204 45% 93%;
@@ -60,12 +59,18 @@
     --tone-cloud-fg: 192 40% 28%;
     --tone-craft-bg: 350 40% 93%;
     --tone-craft-fg: 350 35% 32%;
+    --tone-platform-bg: 36 16% 90%;
+    --tone-platform-fg: 30 10% 30%;
 
     --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --font-display: "Lora", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    --font-display: "Newsreader Variable", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+    --font-hand: "Caveat", "Segoe Script", "Bradley Hand", cursive;
     --font-mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     --tracking-normal: 0em;
     --spacing: 0.25rem;
+
+    /* Organic portrait frame — a photo shape, not a radius-scale value */
+    --shape-blob: 52% 48% 55% 45% / 55% 48% 52% 45%;
   }
 }
 
@@ -87,11 +92,14 @@
     overflow-x: hidden;
   }
 
-  /* Editorial display voice: Lora carries h1–h3; UI-level h4–h6 stay Inter */
+  /* Editorial display voice: Newsreader carries h1–h3; UI-level h4–h6 stay Inter.
+     Optical sizing gives display cuts the fine hairlines and small headings the
+     sturdier text cut, from one variable file. */
   h1,
   h2,
   h3 {
     @apply font-display;
+    font-optical-sizing: auto;
     text-wrap: balance;
   }
 
@@ -145,31 +153,47 @@
 }
 
 @layer utilities {
-  /* Display step of the type scale (see docs/DESIGN.md §3) */
+  /* Display step of the type scale (see docs/DESIGN.md §3).
+     500, not 600: at display sizes Newsreader's hairlines carry the weight.
+     2.5rem floor keeps the hero statement to four lines on a 390px screen. */
   .text-display {
-    font-size: clamp(2.75rem, 6vw, 4rem);
-    line-height: 1.05;
-    letter-spacing: -0.025em;
-    font-weight: 600;
-  }
-
-  .gradient-text {
-    @apply bg-clip-text text-transparent;
-    background-image: var(--gradient-hero);
+    font-size: clamp(2.5rem, 6.2vw, 4.25rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    font-weight: 500;
   }
 
   .text-balance {
     text-wrap: balance;
   }
 
-  /* Comfortable body measure: 65–75ch */
+  /* Reading measure for body copy: about 70 characters. `ch` counts zeros, which are
+     wider than an average letter, so 58ch holds roughly 70–75 characters of prose. */
   .text-measure {
-    max-width: 68ch;
+    max-width: 58ch;
+  }
+
+  /* Quiet link: ink text with a hairline underline. For a second action beside an
+     accent one — the underline, not a colour, says it is a link. */
+  .link-ink {
+    text-decoration-line: underline;
+    text-decoration-color: hsl(var(--foreground) / 0.35);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms;
+  }
+
+  .link-ink:hover {
+    text-decoration-color: hsl(var(--foreground));
   }
 
   /* Tabular numerals for stats, dates, and other measured data */
   .tnum {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Organic portrait frame (hero) — the one non-scaled shape on the site */
+  .shape-blob {
+    border-radius: var(--shape-blob);
   }
 
   .rss-embed-shell {

@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { useEffect } from "react";
 
 const SITE_NAME = "Kuldeep Pal";
 const SITE_URL = "https://kuldeep-pal.in";
@@ -7,8 +8,30 @@ const DEFAULT_DESCRIPTION =
 const DEFAULT_OG_IMAGE = "/og.png";
 
 /**
+ * index.html already carries the description and the social tags, for crawlers that never run
+ * scripts. Change those in place. Rendering a second copy instead would leave the page's own
+ * description first in the document, and a search engine free to pick either.
+ */
+const setMeta = (key: string, content: string) => {
+  const attribute = key.startsWith("og:") ? "property" : "name";
+  const selector = `meta[${attribute}="${key}"]`;
+  const existing = document.head.querySelector<HTMLMetaElement>(selector);
+  if (existing) {
+    if (existing.content !== content) existing.content = content;
+    return;
+  }
+  const meta = document.createElement("meta");
+  meta.setAttribute(attribute, key);
+  meta.content = content;
+  document.head.appendChild(meta);
+};
+
+/**
  * Per-route document head: title, description, canonical URL, and social cards.
- * Token and copy rules live in docs/DESIGN.md; deployment env vars in ENV_SETUP.md.
+ * Every page passes its own description: seven pages sharing one sentence gives a search
+ * result nothing to tell them apart by. Token and copy rules live in docs/DESIGN.md;
+ * deployment env vars in ENV_SETUP.md. The ProfilePage structured data sits in index.html,
+ * where crawlers that never run scripts can read it.
  */
 export const PageMeta = ({
   title,
@@ -23,72 +46,27 @@ export const PageMeta = ({
   path?: string;
   noindex?: boolean;
 }) => {
-  const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
+  // A title that already names the site (the home page) is the whole title
+  const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   const url = `${SITE_URL}${path}`;
+  const imageUrl = `${SITE_URL}${image}`;
+
+  useEffect(() => {
+    setMeta("description", description);
+    setMeta("og:title", fullTitle);
+    setMeta("og:description", description);
+    setMeta("og:url", url);
+    setMeta("og:image", imageUrl);
+    setMeta("twitter:title", fullTitle);
+    setMeta("twitter:description", description);
+    setMeta("twitter:image", imageUrl);
+  }, [description, fullTitle, url, imageUrl]);
 
   return (
     <Helmet>
       <title>{fullTitle}</title>
-      <meta name="description" content={description} />
       {noindex && <meta name="robots" content="noindex, nofollow" />}
       <link rel="canonical" href={url} />
-
-      <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={description} />
-      <meta property="og:type" content="website" />
-      <meta property="og:url" content={url} />
-      <meta property="og:image" content={`${SITE_URL}${image}`} />
-      <meta property="og:site_name" content={SITE_NAME} />
-
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:site" content="@kuldeep27396" />
-      <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={description} />
-      <meta name="twitter:image" content={`${SITE_URL}${image}`} />
-    </Helmet>
-  );
-};
-
-/** Structured data for rich results (Person + ProfilePage). */
-export const PersonJsonLd = () => {
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "ProfilePage",
-    mainEntity: {
-      "@type": "Person",
-      name: "Kuldeep Pal",
-      jobTitle: "Senior Software Engineer — Backend, Data & AI",
-      url: SITE_URL,
-      image: `${SITE_URL}/profile.webp`,
-      sameAs: [
-        "https://linkedin.com/in/kuldeep27396",
-        "https://github.com/kuldeep27396",
-        "https://x.com/kuldeep27396",
-        "https://kuldeep27396.medium.com",
-      ],
-      knowsAbout: [
-        "Backend Systems",
-        "Software Engineering",
-        "Flask",
-        "Data Engineering",
-        "AI Agents",
-        "LLM Workflows",
-        "FastAPI",
-        "Spring Boot",
-        "Apache Spark",
-        "Kafka",
-      ],
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Bengaluru",
-        addressCountry: "IN",
-      },
-    },
-  };
-
-  return (
-    <Helmet>
-      <script type="application/ld+json">{JSON.stringify(data)}</script>
     </Helmet>
   );
 };

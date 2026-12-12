@@ -3,7 +3,8 @@ import { Brain, Database, ExternalLink, Lightbulb, Medal, Server, Target, Trendi
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { awards, certifications, domainOf, issuerLogo, type Certification, type CredentialDomain } from "@/data/certificates";
-import { fadeInUp, staggerContainer, staggerItem } from "@/lib/motion";
+import { revealSection } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 /** Per-award icon + tone so the cards don't read as five clones. */
 const awardVisuals: Record<string, { icon: LucideIcon; tone: string }> = {
@@ -14,12 +15,20 @@ const awardVisuals: Record<string, { icon: LucideIcon; tone: string }> = {
   "Walmart Impact Award": { icon: Target, tone: "bg-tone-craft-bg text-tone-craft-fg" },
 };
 
-const AwardCard = ({ award }: { award: Certification }) => {
+const AWARDS_PER_ROW = 3;
+/** Where the last row of award cards starts. */
+const lastAwardRowStart = awards.length - ((awards.length - 1) % AWARDS_PER_ROW + 1);
+const lastRowCount = awards.length - lastAwardRowStart;
+/** Six grid tracks make three cards a row. The cards of the last row are widened to share it, so
+    five awards read as three and two, not three, two and an empty cell. */
+const LAST_ROW_SPAN: Record<number, string> = { 1: "xl:col-span-6", 2: "xl:col-span-3", 3: "xl:col-span-2" };
+
+const AwardCard = ({ award, className }: { award: Certification; className?: string }) => {
   const visual = awardVisuals[award.title] ?? { icon: Lightbulb, tone: "bg-tone-ai-bg text-tone-ai-fg" };
   const logo = issuerLogo(award);
 
   return (
-    <motion.article variants={staggerItem} className="flex flex-col rounded-xl bg-card p-5 shadow-soft">
+    <article className={cn("flex flex-col rounded-xl bg-card p-5 shadow-soft", className)}>
       <div className="flex items-start justify-between gap-3">
         <span className={`flex h-10 w-10 items-center justify-center rounded-lg ${visual.tone}`}>
           <visual.icon className="h-5 w-5" aria-hidden="true" />
@@ -29,9 +38,9 @@ const AwardCard = ({ award }: { award: Certification }) => {
         ) : null}
       </div>
 
-      <h3 className="mt-3.5 text-[15px] font-semibold leading-snug">{award.title}</h3>
+      <h3 className="mt-3.5 text-lg font-semibold leading-snug">{award.title}</h3>
       {award.note ? (
-        <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{award.note}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{award.note}</p>
       ) : null}
 
       <div className="mt-auto flex items-center justify-between pt-3.5">
@@ -41,15 +50,15 @@ const AwardCard = ({ award }: { award: Certification }) => {
             href={award.credentialUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Verify ${award.title}`}
-            className="inline-flex items-center gap-1 py-1.5 text-xs font-medium text-primary hover:underline"
+            aria-label={`Verify ${award.title} (opens in new tab)`}
+            className="-my-1.5 inline-flex items-center gap-1 py-3.5 text-xs font-medium text-primary hover:underline"
           >
             Verify
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
           </a>
         ) : null}
       </div>
-    </motion.article>
+    </article>
   );
 };
 
@@ -93,8 +102,8 @@ const LedgerRow = ({ cert }: { cert: Certification }) => {
             href={cert.credentialUrl}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Verify ${cert.title}`}
-            className="inline-flex items-center gap-1 py-1.5 text-xs font-medium text-primary hover:underline"
+            aria-label={`Verify ${cert.title} (opens in new tab)`}
+            className="-my-1.5 inline-flex items-center gap-1 py-3.5 text-xs font-medium text-primary hover:underline"
           >
             Verify
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -131,37 +140,42 @@ const LedgerRow = ({ cert }: { cert: Certification }) => {
 const Credentials = () => {
   return (
     <Layout>
-      <PageMeta title="Awards & Credentials" path="/certificates" />
+      <PageMeta
+        title="Awards & Credentials"
+        description="Walmart awards, hackathon medals and professional certifications earned by Kuldeep Pal, grouped by what they prove."
+        path="/certificates"
+      />
       <div className="px-4 sm:px-6">
         <div className="mx-auto w-full max-w-6xl">
           <PageHeader
             backLink
             title="Awards & Credentials"
-            lede="Walmart awards and achievements, hackathon medals, and professional certifications — one page, newest first."
+            lede="Walmart awards and achievements, hackathon medals, and professional certifications — grouped by what they prove."
           />
 
-          {/* Awards — hero cards */}
-          <motion.section
-            variants={staggerContainer}
-            initial="hidden"
-            animate="show"
-            aria-label="Awards and achievements"
-          >
+          {/* Awards — hero cards. Each block arrives whole; the cards inside never stagger */}
+          <motion.section {...revealSection} aria-label="Awards and achievements">
             <div className="mb-4 flex items-baseline gap-3">
-              <h2 className="text-lg font-semibold">Awards &amp; Achievements</h2>
-              <span className="tnum text-xs text-muted-foreground">{awards.length} across Walmart Global Tech &amp; HackerRank</span>
+              <h2 className="text-xl font-semibold sm:text-2xl">Awards &amp; Achievements</h2>
+              <span className="tnum text-xs leading-relaxed text-muted-foreground">
+                {awards.length} across Walmart Global Tech &amp; HackerRank
+              </span>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {awards.map((award) => (
-                <AwardCard key={award.title} award={award} />
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+              {awards.map((award, index) => (
+                <AwardCard
+                  key={award.title}
+                  award={award}
+                  className={index >= lastAwardRowStart ? LAST_ROW_SPAN[lastRowCount] : "xl:col-span-2"}
+                />
               ))}
             </div>
           </motion.section>
 
           {/* Certifications — compact ledger */}
-          <motion.section {...fadeInUp} aria-label="Certifications">
-            <div className="mb-4 mt-10 flex items-baseline gap-3">
-              <h2 className="text-lg font-semibold">Certifications</h2>
+          <motion.section {...revealSection} aria-label="Certifications">
+            <div className="mb-4 mt-10 flex items-baseline gap-3 sm:mt-14">
+              <h2 className="text-xl font-semibold sm:text-2xl">Certifications</h2>
               <span className="tnum text-xs text-muted-foreground">
                 {certifications.length} credentials
               </span>

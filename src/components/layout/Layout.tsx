@@ -9,8 +9,18 @@ import { Footer } from "@/components/Footer";
  * Every route renders inside this — pages never re-declare header/footer.
  * `flushTop` removes the top padding for pages whose first section is a
  * full-viewport hero that sits under the translucent header.
+ * `closingCta` adds the "Let's talk." band above the footer (inner pages only;
+ * the home page has its own contact section, and the 404 should just send you back).
  */
-export const Layout = ({ children, flushTop = false }: { children: ReactNode; flushTop?: boolean }) => (
+export const Layout = ({
+  children,
+  flushTop = false,
+  closingCta = true,
+}: {
+  children: ReactNode;
+  flushTop?: boolean;
+  closingCta?: boolean;
+}) => (
   <>
     <a
       href="#main-content"
@@ -19,10 +29,12 @@ export const Layout = ({ children, flushTop = false }: { children: ReactNode; fl
       Skip to content
     </a>
     <Header />
-    <main id="main-content" className={flushTop ? "pb-16" : "pt-24 pb-16"}>
+    {/* `tabIndex={-1}`: the skip link can then move focus here, in Safari and for screen
+        readers too — in Chrome the next Tab already lands inside. No outline on a landmark. */}
+    <main id="main-content" tabIndex={-1} className={`focus:outline-none ${flushTop ? "pb-16" : "pt-24 pb-16"}`}>
       {children}
     </main>
-    <Footer />
+    <Footer closingCta={closingCta} />
   </>
 );
 
@@ -57,7 +69,7 @@ export const PageHeader = ({
       >
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 py-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-1.5 py-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M10.5 3.5 6 8l4.5 4.5" />
@@ -66,10 +78,10 @@ export const PageHeader = ({
         </Link>
       </motion.div>
     )}
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-8">
       <div>
-        <h1 className="text-3xl sm:text-4xl font-semibold">{title}</h1>
-        {lede && <p className="mt-3 text-muted-foreground text-measure">{lede}</p>}
+        <h1 className="text-4xl font-medium sm:text-5xl">{title}</h1>
+        {lede && <p className="mt-4 text-muted-foreground text-measure">{lede}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>

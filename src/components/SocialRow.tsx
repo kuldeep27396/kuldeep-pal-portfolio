@@ -10,9 +10,12 @@ interface SocialRowProps {
   onNavigate?: () => void;
 }
 
+/* Each icon keeps its size and gets an invisible rim, so the hit area reaches 44px:
+   32px + 6px a side in the header, 40px + 4px a side elsewhere. Rows stay 8px apart,
+   so the rims of neighbours touch and never overlap. */
 const sizes = {
-  sm: { button: "p-2", icon: "w-4 h-4" },
-  md: { button: "p-2.5", icon: "w-5 h-5" },
+  sm: { button: "p-2", icon: "w-4 h-4", rim: "after:-inset-1.5" },
+  md: { button: "p-2.5", icon: "w-5 h-5", rim: "after:-inset-1" },
 } as const;
 
 export const SocialRow = ({ className, size = "md", onNavigate }: SocialRowProps) => {
@@ -22,7 +25,8 @@ export const SocialRow = ({ className, size = "md", onNavigate }: SocialRowProps
     <div className={cn("flex items-center gap-2", className)}>
       {socialLinks.map((social) => {
         const classes = cn(
-          "rounded-full transition-all duration-200 hover:-translate-y-0.5",
+          "relative rounded-full transition-[background-color,color,transform] duration-200 hover:-translate-y-0.5 after:absolute after:content-['']",
+          s.rim,
           social.colors,
           s.button,
         );
@@ -36,7 +40,14 @@ export const SocialRow = ({ className, size = "md", onNavigate }: SocialRowProps
         }
 
         return (
-          <a key={social.label} href={social.href} target="_blank" rel="noopener noreferrer" className={classes} aria-label={social.label}>
+          <a
+            key={social.label}
+            href={social.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={classes}
+            aria-label={`${social.label} (opens in new tab)`}
+          >
             <social.icon className={s.icon} />
           </a>
         );

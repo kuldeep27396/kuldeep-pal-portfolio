@@ -3,7 +3,7 @@ import { MapPin, GraduationCap, FileCheck } from "lucide-react";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { Card, TagPill, Reveal } from "@/components/primitives";
-import { staggerContainer, staggerItem } from "@/lib/motion";
+import { revealSection } from "@/lib/motion";
 
 const experiences = [
   {
@@ -11,7 +11,7 @@ const experiences = [
     logo: "/company-logos/walmart.svg",
     location: "Bengaluru, India",
     role: "Senior Software Engineer — Backend, Data & AI",
-    period: "June 2022 - Present",
+    period: "Jun 2022 – Present",
     summary:
       "Working across backend systems and AI — FastAPI services, Spring Boot integrations, streaming pipelines, platform ETL, AI agents, and secure large-file workflows built for production scale.",
     tech: ["Spark", "Kafka", "PySpark", "BigQuery", "LangGraph", "LLMs", "FastAPI", "Spring Boot", "GCS"],
@@ -21,7 +21,7 @@ const experiences = [
     logo: "/company-logos/zs.svg",
     location: "Pune, India",
     role: "Software Engineer 2 — Data Eng & AI",
-    period: "Sept 2021 - June 2022",
+    period: "Sep 2021 – Jun 2022",
     summary:
       "Built backend services in Flask alongside analytics and warehouse pipelines for product use cases, with focus on Airflow orchestration, Spark optimization, data modeling, and AWS-based data engineering.",
     tech: ["Flask", "Airflow", "Spark", "AWS", "Data Modeling", "Warehousing", "SQL"],
@@ -31,7 +31,7 @@ const experiences = [
     logo: "/company-logos/tcs.svg",
     location: "Pune, India",
     role: "Software Engineer (Data Eng & Cloud)",
-    period: "Sept 2018 - Sept 2021",
+    period: "Sep 2018 – Sep 2021",
     clients: [
       { name: "Morgan Stanley", logo: "/company-logos/morganstanley.svg", wordmark: true },
       { name: "Nassau Re", logo: "/company-logos/nassau.png" },
@@ -45,7 +45,11 @@ const experiences = [
 const Experience = () => {
   return (
     <Layout>
-      <PageMeta title="Work Experience" path="/experience" />
+      <PageMeta
+        title="Work Experience"
+        description="Kuldeep Pal’s work experience: Senior Software Engineer at Walmart Global Tech, with earlier roles at ZS Associates and TCS, across backend services, data platforms and AI systems."
+        path="/experience"
+      />
       <div className="px-4 sm:px-6">
         <div className="mx-auto w-full max-w-6xl">
           <PageHeader
@@ -61,15 +65,10 @@ const Experience = () => {
               aria-hidden="true"
             />
 
-            <motion.ol
-              variants={staggerContainer}
-              initial="hidden"
-              whileInView="show"
-              viewport={{ once: true, amount: 0.1 }}
-              className="space-y-8"
-            >
+            {/* The timeline arrives whole; the cards inside never stagger */}
+            <motion.ol {...revealSection} className="space-y-8">
               {experiences.map((exp) => (
-                <motion.li key={exp.company} variants={staggerItem} className="relative pl-10">
+                <li key={exp.company} className="relative pl-10">
                   <span
                     className="absolute left-0 top-7 h-[15px] w-[15px] rounded-full border-2 border-primary bg-background"
                     aria-hidden="true"
@@ -80,7 +79,7 @@ const Experience = () => {
                         <img
                           src={exp.logo}
                           alt={`${exp.company} logo`}
-                          className="h-6 w-auto max-w-[110px] object-contain"
+                          className="h-7 w-auto max-w-[120px] object-contain"
                           loading="lazy"
                         />
                         <h2 className="text-xl sm:text-2xl font-semibold">{exp.company}</h2>
@@ -106,7 +105,7 @@ const Experience = () => {
                               <img
                                 src={client.logo}
                                 alt={client.name}
-                                className="h-3.5 w-auto object-contain"
+                                className="h-4 w-auto object-contain"
                                 loading="lazy"
                               />
                             </span>
@@ -122,7 +121,7 @@ const Experience = () => {
                         )}
                       </p>
                     ) : null}
-                    <p className="mt-4 max-w-[68ch] text-sm leading-relaxed text-muted-foreground md:text-base">
+                    <p className="mt-4 text-measure text-sm leading-relaxed text-muted-foreground md:text-base">
                       {exp.summary}
                     </p>
                     <div className="mt-5 flex flex-wrap gap-2">
@@ -131,22 +130,23 @@ const Experience = () => {
                       ))}
                     </div>
                   </Card>
-                </motion.li>
+                </li>
               ))}
             </motion.ol>
           </div>
 
-          <Reveal delay={0.1} className="mt-12">
+          {/* Same left edge as the role cards above (they sit inside the timeline's pl-10) */}
+          <Reveal delay={0.1} className="mt-12 pl-10">
             <Card className="p-5 sm:p-7">
               <div className="flex flex-wrap items-start gap-5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tone-frontend-bg text-tone-frontend-fg">
                   <GraduationCap className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold">Shri Vaishnav Institute of Tech. and Science</h2>
+                  <h2 className="text-xl font-semibold sm:text-2xl">Shri Vaishnav Institute of Technology and Science</h2>
                   <p className="mt-1 font-medium">B.E. (Honours) in Computer Science Engineering</p>
                   <p className="tnum mt-1 text-sm text-muted-foreground">
-                    July 2014 - July 2018 · Indore, MP, India
+                    Jul 2014 – Jul 2018 · Indore, MP, India
                   </p>
                   <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
                     <FileCheck className="h-3.5 w-3.5" aria-hidden="true" />

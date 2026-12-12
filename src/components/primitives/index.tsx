@@ -5,29 +5,21 @@ import { cn } from "@/lib/utils";
 
 /**
  * Content card — the ONE card recipe (docs/DESIGN.md §5):
- * bg-card, rounded-xl, soft border, offset shadow. Hover lift opt-in.
+ * bg-card, rounded-xl, soft border, offset shadow. A card that is not a link
+ * does not move on hover: a lift promises a click that never comes.
  */
 export const Card = ({
   children,
   className,
-  hover = false,
   as: Tag = "div",
 }: {
   children: ReactNode;
   className?: string;
-  /** Adds the standard hover lift (translate + shadow). */
-  hover?: boolean;
   as?: "div" | "article" | "section" | "li";
 }) => {
   const Comp = Tag as "div";
   return (
-    <Comp
-      className={cn(
-        "rounded-xl border border-border/70 bg-card",
-        hover && "transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift",
-        className,
-      )}
-    >
+    <Comp className={cn("rounded-xl border border-border/70 bg-card", className)}>
       {children}
     </Comp>
   );

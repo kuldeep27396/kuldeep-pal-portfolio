@@ -28,7 +28,9 @@ export default {
           "sans-serif",
         ],
         // Editorial display voice — h1–h3 only (see docs/DESIGN.md)
-        display: ["Lora", "ui-serif", "Georgia", "Cambria", "Times New Roman", "serif"],
+        display: ["Newsreader Variable", "ui-serif", "Georgia", "Cambria", "Times New Roman", "serif"],
+        // Handwritten accents — conversational lines only, never labels or body copy
+        hand: ["Caveat", "Segoe Script", "Bradley Hand", "cursive"],
         mono: [
           "Space Mono",
           "ui-monospace",
@@ -40,7 +42,7 @@ export default {
           "Courier New",
           "monospace",
         ],
-        serif: ["Lora", "ui-serif", "Georgia", "Cambria", "Times New Roman", "Times", "serif"],
+        serif: ["Newsreader Variable", "ui-serif", "Georgia", "Cambria", "Times New Roman", "Times", "serif"],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -84,6 +86,7 @@ export default {
           frontend: { bg: "hsl(var(--tone-frontend-bg))", fg: "hsl(var(--tone-frontend-fg))" },
           cloud: { bg: "hsl(var(--tone-cloud-bg))", fg: "hsl(var(--tone-cloud-fg))" },
           craft: { bg: "hsl(var(--tone-craft-bg))", fg: "hsl(var(--tone-craft-fg))" },
+          platform: { bg: "hsl(var(--tone-platform-bg))", fg: "hsl(var(--tone-platform-fg))" },
         },
       },
       borderRadius: {
@@ -97,7 +100,7 @@ export default {
         soft: "var(--shadow-soft)",
         card: "var(--shadow-card)",
         lift: "var(--shadow-lift)",
-        glow: "var(--shadow-glow)",
+        portrait: "var(--shadow-portrait)",
       },
       keyframes: {
         "typing-dot": {

@@ -1,0 +1,88 @@
+<!doctype html>
+<!--
+  The source of public/og.png, the 1200 x 630 share card.
+
+  To re-render after a change to the portrait, the mark or the headline:
+    1. npm run dev                                  (the page loads fonts and the portrait from it)
+    2. node scripts/og-render.mjs                   (writes public/og.png)
+    3. python3 -I scripts/og-shrink.py public/og.png   (256 colours: about 410 KB down to 110 KB)
+
+  The fonts are the same files src/main.tsx loads, served by the dev server under /node_modules.
+  Change the text here and in the hero together: the card shows the home page's own headline.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>og</title>
+    <style>
+      @font-face { font-family: "Newsreader"; src: url("/node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2") format("woff2"); font-weight: 200 800; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: block; }
+      @font-face { font-family: "Inter"; src: url("/node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; }
+      @font-face { font-family: "Caveat"; src: url("/node_modules/@fontsource/caveat/files/caveat-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; }
+
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1200px; height: 630px; overflow: hidden; }
+      body {
+        position: relative;
+        font-family: "Inter", system-ui, sans-serif;
+        color: #1D2735;
+        background:
+          radial-gradient(34% 52% at 82% 42%, #F8E4D2 0%, rgba(248, 228, 210, 0) 72%),
+          linear-gradient(135deg, #E3ECEA 0%, #F9F6F1 40%, #F9F6F1 72%, #F3EFE8 100%);
+      }
+
+      .brand { position: absolute; left: 72px; top: 58px; display: flex; align-items: center; gap: 18px; }
+      /* The header's own mark (src/components/Header.tsx), at 60px instead of 36px */
+      .mark {
+        display: flex; width: 60px; height: 60px; align-items: center; justify-content: center;
+        border-radius: 13px; border: 1.67px solid rgba(132, 54, 21, 0.2);
+        background: linear-gradient(145deg, rgba(132, 54, 21, 0.16), rgba(209, 227, 229, 0.28));
+        box-shadow: 0 2px 3px rgba(29, 39, 53, 0.06), 0 13px 40px -20px rgba(29, 39, 53, 0.12);
+      }
+      .brand span { font-size: 25px; font-weight: 600; letter-spacing: -0.01em; }
+
+      .greeting { position: absolute; left: 74px; top: 176px; font-family: "Caveat", cursive; font-size: 37px; font-weight: 600; line-height: 1.1; color: #843615; }
+      h1 { position: absolute; left: 72px; top: 222px; width: 640px; font-family: "Newsreader", serif; font-size: 63px; font-weight: 500; line-height: 1.05; letter-spacing: -0.02em; color: #1D2735; }
+      .role { position: absolute; left: 74px; top: 463px; font-size: 22px; font-weight: 500; }
+      .chips { position: absolute; left: 72px; top: 541px; display: flex; gap: 12px; }
+      .chips span { display: inline-flex; align-items: center; height: 42px; padding: 0 19px; border-radius: 999px; background: #fff; border: 1px solid rgba(29, 39, 53, 0.08); box-shadow: 0 1px 2px rgba(29, 39, 53, 0.06), 0 8px 24px -12px rgba(29, 39, 53, 0.12); font-size: 16px; font-weight: 600; }
+      .domain { position: absolute; left: 372px; top: 555px; font-size: 14px; font-weight: 500; color: #475666; }
+
+      /* The hero's portrait frame (src/components/Hero.tsx), one to one at its large size */
+      .portrait { position: absolute; left: 756px; top: 80px; width: 372px; height: 465px; border-radius: 52% 48% 55% 45% / 55% 48% 52% 45%; overflow: hidden; box-shadow: 0 24px 50px -24px rgba(29, 39, 53, 0.42); }
+      .portrait .wash { position: absolute; inset: 0; background: radial-gradient(80% 55% at 50% 30%, rgba(255, 255, 255, 0.75), transparent 70%), linear-gradient(170deg, #D1E3E5, #DCD2C6 55%, #F6EEDC); }
+      .portrait img { position: absolute; left: 50%; top: -6%; width: 112%; transform: translateX(-50%); }
+
+      .note { position: absolute; left: 686px; top: 82px; padding: 7px 19px; background: rgba(246, 238, 220, 0.92); transform: rotate(-6deg); font-family: "Caveat", cursive; font-size: 28px; font-weight: 600; line-height: 1.1; color: #774F22; box-shadow: 0 1px 2px rgba(29, 39, 53, 0.06), 0 8px 24px -12px rgba(29, 39, 53, 0.12); }
+      .place { position: absolute; left: 948px; top: 548px; display: flex; align-items: center; gap: 8px; padding: 10px 17px; border-radius: 8px; background: #fff; transform: rotate(3deg); box-shadow: 0 2px 4px rgba(29, 39, 53, 0.05), 0 16px 40px -20px rgba(29, 39, 53, 0.18); font-size: 17px; font-weight: 600; color: #843615; }
+    </style>
+  </head>
+  <body>
+    <div class="brand">
+      <div class="mark">
+        <svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="#1D2735" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10" cy="10" r="2.5" fill="#843615" stroke="none" />
+          <circle cx="10" cy="30" r="2.5" fill="#843615" stroke="none" />
+          <circle cx="30" cy="20" r="2.5" fill="#2F414B" stroke="none" />
+          <path d="M12.8 10H22L14 20l8 10H12.8" />
+          <path d="M12.5 30 27.5 20" opacity="0.6" />
+        </svg>
+      </div>
+      <span>Kuldeep Pal</span>
+    </div>
+
+    <p class="greeting">hey, I&rsquo;m Kuldeep &mdash;</p>
+    <h1>Building production systems across backend, data &amp; AI.</h1>
+    <p class="role">Senior Software Engineer &mdash; Backend &middot; Data &middot; AI</p>
+
+    <div class="chips"><span>Backend</span><span>Data</span><span>AI</span></div>
+    <p class="domain">kuldeep-pal.in</p>
+
+    <div class="portrait"><div class="wash"></div><img src="/profile.webp" alt="" /></div>
+    <p class="note">backend is my craft</p>
+    <p class="place">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#843615" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      Bengaluru, India
+    </p>
+  </body>
+</html>

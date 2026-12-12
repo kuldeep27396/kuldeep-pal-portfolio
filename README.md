@@ -43,6 +43,16 @@ npm run sync:articles
 
 `npm run build` already runs this via the `prebuild` hook — no manual step needed for deployments.
 
+## Share Card
+
+`public/og.png` (the 1200×630 preview shown when the site is shared) is rendered from `scripts/og-preview.html`, which uses the site's own fonts and portrait. After changing the portrait, the mark or the headline:
+
+```sh
+npm run dev                                  # the source page loads its assets from the dev server
+node scripts/og-render.mjs                   # writes public/og.png
+python3 -I scripts/og-shrink.py public/og.png   # optional, needs Pillow: about 410 KB down to 110 KB
+```
+
 ## Deployment
 
 Vercel (see `vercel.json`). The SPA rewrite rules also work out of the box on Netlify and Cloudflare Pages if you prefer those hosts.
