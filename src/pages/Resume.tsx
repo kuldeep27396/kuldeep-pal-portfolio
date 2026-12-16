@@ -4,7 +4,7 @@ import { PageMeta } from "@/components/PageMeta";
 import { Button } from "@/components/ui/button";
 
 const resumeUrl =
-  "https://2aadxqrvwumqaun6.public.blob.vercel-storage.com/Kuldeep_Pal_8_Years__Resume_May_2026.pdf";
+  "https://2aadxqrvwumqaun6.public.blob.vercel-storage.com/Kuldeep_Pal_Resume_8_Years.pdf";
 
 const Resume = () => {
   return (
