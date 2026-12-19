@@ -115,6 +115,22 @@
     letter-spacing: -0.01em;
   }
 
+  /* Headings balance their lines; paragraphs wrap pretty. The engine then rebreaks a paragraph's
+     last lines instead of leaving a word or two alone on the final one. It only widens a short
+     last line — it never adds a line — and does nothing where the last line is one long word. */
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Every button and anchor answers a press: a small dip, and instant. `scale` sits in no
+     element's transition list, so it snaps with the press instead of easing in behind it.
+     A disabled button is exempt, and so is an anchor laid out as plain inline text — `scale`
+     has no effect on an inline box. */
+  button:active:not(:disabled),
+  a:active {
+    scale: 0.97;
+  }
+
   /* Theme the browser surfaces most sites forget (the cheapest craft signal) */
   ::selection {
     background: hsl(var(--primary) / 0.18);

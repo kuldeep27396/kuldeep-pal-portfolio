@@ -133,13 +133,16 @@ const Attribution = ({ recommendation, lead = false }: { recommendation: Recomme
 );
 
 /* The quotes are the page's content, not metadata — full ink at reading size. They carry
-   real quotation marks: each paragraph opens one, the last one closes it. */
+   real quotation marks: each paragraph opens one, the last one closes it. Every opening mark
+   hangs outside the measure — a first-line indent of the mark's own width, 0.44em in Inter —
+   so each paragraph's first word lines up with the lines below it instead of sitting a mark
+   behind them. */
 const QuoteText = ({ text, lead = false }: { text: string; lead?: boolean }) => {
   const paragraphs = text.split("\n\n");
   return (
     <div className={cn("space-y-4", lead && "max-w-[60ch]")}>
       {paragraphs.map((paragraph, index) => (
-        <p key={index} className="text-[15px] leading-relaxed text-foreground/85 sm:text-base">
+        <p key={index} className="-indent-[0.44em] text-[15px] leading-relaxed text-foreground/85 sm:text-base">
           &ldquo;{paragraph}
           {index === paragraphs.length - 1 ? <>&rdquo;</> : null}
         </p>

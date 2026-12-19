@@ -94,7 +94,19 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 | Micro | `12px` | 500 | Inter | absolute floor, labels and captions only — never a sentence; uppercase tracking +0.08em only for real labels |
 
 **Rules**
-- Headings are balanced (`text-wrap: balance`) and get **more space above than below**.
+- Headings are balanced (`text-wrap: balance`) and get **more space above than below**. A title
+  set as a `p` (a role or certificate title) carries `text-balance` for the same reason, and a
+  unit the balance must not split — a level (`Engineer 2`), a two-word subject — is joined
+  with a no-break space.
+- Paragraphs wrap pretty (`text-wrap: pretty` on all `p`, set once in `index.css`): the engine
+  rebreaks a paragraph's last lines instead of leaving a word or two alone on the final one. It
+  only widens a short last line — line counts and page heights do not move — and does nothing
+  where the last line is one long word.
+- **Three neutral text tones, no more:** full ink (`text-foreground`) for names, titles and the
+  statement; reading ink (`text-foreground/85`) for the thing the visitor came to read
+  (quotes, open-row details, summaries); muted (`text-muted-foreground`) for metadata.
+  A fourth grey is drift — reuse one of these. (On the dark footer the muted step is
+  `text-secondary-foreground/75`; placeholders are muted at 70%.)
 - No kicker/eyebrow labels above headings. The heading carries its own weight.
 - **The handwritten voice speaks in sentences, never in labels.** It is for things a person
   would say — the hero greeting, the note on the portrait, "I'd start with this one." Never
@@ -109,7 +121,10 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
   (`Jun 2022 – Present`). Posts read `Mon D, YYYY` (`Apr 13, 2026`) because a post's date is its
   currency. Long-form dates (`March 20, 2026`) only where a quote is cited.
 - **Typographic punctuation:** curly apostrophes and quotes (`’ “ ”`), em dashes with spaces,
-  en dashes in ranges. Never a straight `'` or a hyphen between dates.
+  en dashes in ranges. Never a straight `'` or a hyphen between dates. An opening quote hangs
+  outside the measure: a paragraph that opens with `“` carries a first-line indent of minus the
+  mark's own width (`-indent-[0.44em]` in Inter), so the first word lines up with the lines
+  below it. Not on a centred line — there the hang only pushes the line off centre.
 - **Title case for display titles.** Repository slugs, uppercase course names and pipe-separated
   headline walls never reach a heading; the raw value may sit underneath as the real name.
 - Only the roman face of Newsreader is loaded. Emphasis inside display type comes from
@@ -168,6 +183,11 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
 - **Scroll reveal:** `whileInView` with `once: true`. `fadeInUp` (15% visible) for single blocks
   below the fold; `revealSection` for lists.
 - **Hover:** small translate/scale (≤1.02 cards, ≤1.08 icons), 200ms — on interactive elements only.
+- **Press:** every button and anchor dips to `scale: 0.97` while pressed — one rule in
+  `index.css` (`button:active:not(:disabled), a:active`), using the `scale` property, not
+  `transform`, so it is outside every transition list and answers the press instantly. Disabled
+  buttons are exempt, and so is an anchor laid out as plain inline text, on which `scale` has
+  no effect.
 - One authored moment per page (the hero's page-load sequence). Everything else stays quiet.
 - All motion is wrapped in `<MotionConfig reducedMotion="user">` and the CSS reduced-motion
   kill-switch in `index.css`.

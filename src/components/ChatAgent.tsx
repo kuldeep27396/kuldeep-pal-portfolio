@@ -90,13 +90,11 @@ export const ChatAgent = () => {
                 <button
                   type="button"
                   aria-label="Open the AI assistant chat"
-                  className="relative flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-card via-card to-accent/50 shadow-lift transition-transform hover:scale-[1.03]"
+                  className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/15 bg-gradient-to-br from-card via-card to-accent/50 shadow-lift transition-transform hover:scale-[1.03]"
                 >
                   <Bot className="h-7 w-7 text-primary" aria-hidden="true" />
-                  <span
-                    className="absolute right-2 top-2 h-2 w-2 rounded-full bg-tone-backend-fg"
-                    aria-hidden="true"
-                  />
+                  {/* No status dot: nothing on the page can know whether the assistant is
+                      reachable, and a green dot would claim it anyway (see the label note below) */}
                 </button>
               </DialogPrimitive.Trigger>
 

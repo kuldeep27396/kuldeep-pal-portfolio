@@ -96,7 +96,7 @@ const LedgerRow = ({ cert }: { cert: Certification }) => {
 
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <p className="text-[15px] font-medium leading-snug">{cert.title}</p>
+        <p className="text-[15px] font-medium leading-snug text-balance">{cert.title}</p>
         {cert.credentialUrl ? (
           <a
             href={cert.credentialUrl}

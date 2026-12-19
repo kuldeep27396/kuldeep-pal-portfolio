@@ -5,6 +5,10 @@ import { PageMeta } from "@/components/PageMeta";
 import { Card, TagPill, Reveal } from "@/components/primitives";
 import { revealSection } from "@/lib/motion";
 
+// Role titles are balanced like headings. In "Software Engineer 2 — …" the level and the dash
+// are joined with no-break spaces (U+00A0), so the balance cannot split "Engineer 2" or leave
+// "AI" alone on the last line. The longer Walmart title keeps its dash free: glued, it would
+// take three lines on a 320px screen.
 const experiences = [
   {
     company: "Walmart Global Tech",
@@ -20,7 +24,7 @@ const experiences = [
     company: "ZS Associates",
     logo: "/company-logos/zs.svg",
     location: "Pune, India",
-    role: "Software Engineer 2 — Data Eng & AI",
+    role: "Software Engineer\u00A02\u00A0— Data Eng & AI",
     period: "Sep 2021 – Jun 2022",
     summary:
       "Built backend services in Flask alongside analytics and warehouse pipelines for product use cases, with focus on Airflow orchestration, Spark optimization, data modeling, and AWS-based data engineering.",
@@ -86,7 +90,8 @@ const Experience = () => {
                       </div>
                       <p className="tnum text-sm text-muted-foreground">{exp.period}</p>
                     </div>
-                    <p className="mt-1 font-medium">{exp.role}</p>
+                    {/* A role title is a heading in everything but tag: balanced like the headings */}
+                    <p className="mt-1 font-medium text-balance">{exp.role}</p>
                     <p className="mt-0.5 inline-flex items-center gap-1.5 text-sm text-muted-foreground">
                       <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                       {exp.location}
@@ -144,7 +149,7 @@ const Experience = () => {
                 </div>
                 <div>
                   <h2 className="text-xl font-semibold sm:text-2xl">Shri Vaishnav Institute of Technology and Science</h2>
-                  <p className="mt-1 font-medium">B.E. (Honours) in Computer Science Engineering</p>
+                  <p className="mt-1 font-medium text-balance">B.E. (Honours) in Computer&nbsp;Science Engineering</p>
                   <p className="tnum mt-1 text-sm text-muted-foreground">
                     Jul 2014 – Jul 2018 · Indore, MP, India
                   </p>
