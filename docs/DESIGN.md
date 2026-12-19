@@ -104,9 +104,10 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
   where the last line is one long word.
 - **Three neutral text tones, no more:** full ink (`text-foreground`) for names, titles and the
   statement; reading ink (`text-foreground/85`) for the thing the visitor came to read
-  (quotes, open-row details, summaries); muted (`text-muted-foreground`) for metadata.
-  A fourth grey is drift — reuse one of these. (On the dark footer the muted step is
-  `text-secondary-foreground/75`; placeholders are muted at 70%.)
+  (quotes, open-row project details and blog summaries); muted (`text-muted-foreground`) for
+  metadata. A fourth grey is drift — reuse one of these. (On the dark footer the muted step is
+  `text-secondary-foreground/75`; placeholders are muted at 70%; a disabled control's opacity
+  is a state, not a tone.)
 - No kicker/eyebrow labels above headings. The heading carries its own weight.
 - **The handwritten voice speaks in sentences, never in labels.** It is for things a person
   would say — the hero greeting, the note on the portrait, "I'd start with this one." Never
@@ -185,9 +186,11 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
 - **Hover:** small translate/scale (≤1.02 cards, ≤1.08 icons), 200ms — on interactive elements only.
 - **Press:** every button and anchor dips to `scale: 0.97` while pressed — one rule in
   `index.css` (`button:active:not(:disabled), a:active`), using the `scale` property, not
-  `transform`, so it is outside every transition list and answers the press instantly. Disabled
-  buttons are exempt, and so is an anchor laid out as plain inline text, on which `scale` has
-  no effect.
+  `transform`, so no transition eases it and it answers the press instantly. Disabled buttons
+  are exempt, and so is an anchor laid out as plain inline text, on which `scale` has no
+  effect. The dip pivots on the pressed point (`PressOrigin` sets the transform origin on
+  pointer-down): scaled about its centre, a control drops a press that begins within 1.5% of
+  its edge.
 - One authored moment per page (the hero's page-load sequence). Everything else stays quiet.
 - All motion is wrapped in `<MotionConfig reducedMotion="user">` and the CSS reduced-motion
   kill-switch in `index.css`.

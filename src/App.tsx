@@ -8,6 +8,7 @@ import { HelmetProvider } from "react-helmet-async";
 import Index from "./pages/Index";
 import { ChatAgent } from "./components/ChatAgent";
 import { ScrollManager } from "./components/layout/ScrollManager";
+import { PressOrigin } from "./components/PressOrigin";
 
 // Route-level code splitting — each page is its own chunk (see docs/DESIGN.md §6 notes)
 const Experience = lazy(() => import("./pages/Experience"));
@@ -31,6 +32,8 @@ const App = () => (
       {/* Respect the user's OS-level reduced-motion preference for JS-driven animations */}
       <MotionConfig reducedMotion="user">
         <Toaster />
+        {/* One listener for every page: a pressed control dips toward the pointer */}
+        <PressOrigin />
         <BrowserRouter>
           {/* Above the routes: scroll handling must outlive the page it was rendered on */}
           <ScrollManager />

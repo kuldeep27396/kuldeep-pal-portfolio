@@ -122,10 +122,12 @@
     text-wrap: pretty;
   }
 
-  /* Every button and anchor answers a press: a small dip, and instant. `scale` sits in no
-     element's transition list, so it snaps with the press instead of easing in behind it.
-     A disabled button is exempt, and so is an anchor laid out as plain inline text — `scale`
-     has no effect on an inline box. */
+  /* Every button and anchor answers a press: a small dip, and instant. No control transitions
+     `scale` — the ones without a transition utility compute `all` at 0s — so it snaps with the
+     press instead of easing in behind it. A disabled button is exempt, and so is an anchor laid
+     out as plain inline text: `scale` has no effect on an inline box. The dip pivots on the
+     point that was pressed (PressOrigin), so the pressed point stays inside the shrunken box
+     and the release lands on the control. */
   button:active:not(:disabled),
   a:active {
     scale: 0.97;
