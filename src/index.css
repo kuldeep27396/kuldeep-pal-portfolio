@@ -40,11 +40,15 @@
 
     --radius: 0.75rem;
 
-    /* Shadows — always offset + soft blur; no zero-offset halos */
+    /* Shadows — always offset + soft blur; no zero-offset halos.
+       Three heights, each a clear step from the last (24px, 40px, 64px of blur): resting, raised, floating.
+       Each level after the first carries a tight contact shadow under its soft one, as a real shadow does. */
     --shadow-soft: 0 1px 2px hsl(212 30% 16% / 0.06), 0 8px 24px -12px hsl(212 30% 16% / 0.12);
     --shadow-card: 0 2px 4px hsl(212 30% 16% / 0.05), 0 16px 40px -20px hsl(212 30% 16% / 0.18);
-    --shadow-lift: 0 2px 4px hsl(212 30% 16% / 0.06), 0 20px 48px -20px hsl(212 30% 16% / 0.24);
-    --shadow-portrait: 0 24px 50px -24px hsl(214 30% 16% / 0.42);
+    --shadow-lift: 0 2px 4px hsl(212 30% 16% / 0.06), 0 24px 64px -24px hsl(212 30% 16% / 0.30);
+    /* The portrait floats highest of all: a contact shadow, a soft one, and a wide, faint one */
+    --shadow-portrait: 0 2px 4px hsl(214 30% 16% / 0.12), 0 10px 20px -10px hsl(214 30% 16% / 0.18),
+      0 24px 64px -24px hsl(214 30% 16% / 0.40);
 
     /* Semantic skill-category tones — tinted fg from the same hue, never gray */
     --tone-data-bg: 204 45% 93%;

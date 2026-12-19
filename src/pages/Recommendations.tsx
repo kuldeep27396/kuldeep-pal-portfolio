@@ -142,7 +142,7 @@ const QuoteText = ({ text, lead = false }: { text: string; lead?: boolean }) => 
   return (
     <div className={cn("space-y-4", lead && "max-w-[60ch]")}>
       {paragraphs.map((paragraph, index) => (
-        <p key={index} className="-indent-[0.44em] text-[15px] leading-relaxed text-foreground/85 sm:text-base">
+        <p key={index} className="-indent-[0.44em] text-[0.9375rem] leading-relaxed text-foreground/85 sm:text-base">
           &ldquo;{paragraph}
           {index === paragraphs.length - 1 ? <>&rdquo;</> : null}
         </p>
@@ -167,6 +167,9 @@ const LeadRecommendation = ({ recommendation }: { recommendation: Recommendation
           <button
             onClick={() => setExpanded((value) => !value)}
             aria-expanded={expanded}
+            // Named for whose quote it opens: seven buttons all called "Read full recommendation" tell a
+            // screen-reader user nothing about which one this is
+            aria-label={expanded ? undefined : `Read full recommendation from ${recommendation.name}`}
             className="-my-1 mt-4 inline-flex items-center gap-1 py-3 text-sm font-medium text-primary hover:underline"
           >
             {expanded ? "Show less" : "Read full recommendation"}
@@ -197,7 +200,10 @@ const RecommendationCard = ({ recommendation }: { recommendation: Recommendation
         <div className="mt-auto flex pt-1">
           <Dialog>
             <DialogTrigger asChild>
-              <button className="-my-1 inline-flex items-center gap-1 py-3 text-sm font-medium text-primary hover:underline">
+              <button
+                aria-label={`Read full recommendation from ${recommendation.name}`}
+                className="-my-1 inline-flex items-center gap-1 py-3 text-sm font-medium text-primary hover:underline"
+              >
                 Read full recommendation
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -254,7 +260,7 @@ const Recommendations = () => {
             title="LinkedIn Recommendations"
             lede={`${recommendations.length} recommendations received on LinkedIn from teammates, managers, teachers, and collaborators.`}
             action={
-              <Button variant="outline" className="justify-center gap-2" asChild>
+              <Button variant="outline" className="justify-center gap-2 pl-3 pr-4" asChild>
                 <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
                   View on LinkedIn

@@ -65,7 +65,7 @@ const Portrait = () => (
     >
       <p className="flex items-center gap-1.5 rounded-md bg-card px-3.5 py-2 shadow-card">
         <MapPin className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-        <span className="text-[13px] font-semibold text-primary">Bengaluru, India</span>
+        <span className="text-[0.8125rem] font-semibold text-primary">Bengaluru, India</span>
       </p>
     </motion.div>
 
@@ -102,8 +102,10 @@ export const Hero = () => {
             <div className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-tone-backend-bg px-2.5 py-1.5 sm:gap-2 sm:px-3.5">
               <span className="h-2 w-2 shrink-0 rounded-full bg-tone-backend-fg" aria-hidden="true" />
               {/* Each part stays whole, so a narrow screen wraps after the dot, never inside the
-                  employer's name. Below 380px the label steps down one size and fits on one line. */}
-              <span className="min-w-0 text-xs font-medium text-tone-backend-fg min-[380px]:text-[13px] sm:text-sm">
+                  employer's name. Below 23.75rem (380px at the default text size) the label steps
+                  down one size and fits on one line. The width is in rem like the breakpoints:
+                  Tailwind only writes a min-[…] rule whose unit matches the screens' */}
+              <span className="min-w-0 text-xs font-medium text-tone-backend-fg min-[23.75rem]:text-[0.8125rem] sm:text-sm">
                 <span className="whitespace-nowrap">Senior Software Engineer ·</span>{" "}
                 <span className="whitespace-nowrap">Walmart Global Tech</span>
               </span>
@@ -147,13 +149,14 @@ export const Hero = () => {
             </ul>
 
             <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-1">
-              <Button size="lg" className="w-full sm:w-auto justify-center gap-2" asChild>
+              {/* 4px less beside the icon than beside the words: a glyph box carries its own whitespace */}
+              <Button size="lg" className="w-full sm:w-auto justify-center gap-2 pl-7 pr-8" asChild>
                 <a href="#contact">
                   <Send className="w-4 h-4" aria-hidden="true" />
                   Get in Touch
                 </a>
               </Button>
-              <Button size="lg" variant="outline" className="w-full sm:w-auto justify-center gap-2" asChild>
+              <Button size="lg" variant="outline" className="w-full sm:w-auto justify-center gap-2 pl-7 pr-8" asChild>
                 <a href="https://cal.com/kuldeep.pal/meet-kuldeep" target="_blank" rel="noopener noreferrer">
                   <CalendarDays className="w-4 h-4" aria-hidden="true" />
                   Book a Call

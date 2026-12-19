@@ -43,7 +43,7 @@ const AwardCard = ({ award, className }: { award: Certification; className?: str
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{award.note}</p>
       ) : null}
 
-      <div className="mt-auto flex items-center justify-between pt-3.5">
+      <div className="mt-auto flex items-center justify-between gap-2 pt-3.5">
         <span className="tnum text-xs text-muted-foreground">{award.issued}</span>
         {award.credentialUrl ? (
           <a
@@ -84,11 +84,12 @@ const LedgerRow = ({ cert }: { cert: Certification }) => {
   return (
   <div className="grid grid-cols-1 gap-x-5 gap-y-1.5 border-b border-border/50 px-4 py-4 transition-colors last:border-b-0 hover:bg-accent/25 sm:grid-cols-[5.5rem_minmax(0,1fr)] sm:items-start sm:px-6">
     <p className="tnum leading-tight text-muted-foreground sm:pt-0.5">
+      {/* In rem, not pixels: these steps grow with the text size someone sets in their browser */}
       {undated ? (
-        <span className="block text-[13px] font-medium">—</span>
+        <span className="block text-[0.8125rem] font-medium">—</span>
       ) : (
         <>
-          <span className="block text-[13px] font-medium">{cert.issued.split(" ")[0]}</span>
+          <span className="block text-[0.8125rem] font-medium">{cert.issued.split(" ")[0]}</span>
           <span className="block text-sm font-semibold">{cert.issued.split(" ")[1] ?? ""}</span>
         </>
       )}
@@ -96,7 +97,7 @@ const LedgerRow = ({ cert }: { cert: Certification }) => {
 
     <div className="min-w-0">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <p className="text-[15px] font-medium leading-snug text-balance">{cert.title}</p>
+        <p className="text-[0.9375rem] font-medium leading-snug text-balance">{cert.title}</p>
         {cert.credentialUrl ? (
           <a
             href={cert.credentialUrl}
@@ -127,7 +128,7 @@ const LedgerRow = ({ cert }: { cert: Certification }) => {
             <img src={logo.src} alt="" className={logo.wordmark ? "h-3 w-auto object-contain" : "h-3.5 w-auto max-w-[52px] object-contain"} loading="lazy" />
           </span>
         ) : null}
-        {logo?.wordmark ? null : <span className="truncate text-[13px]">{cert.issuer}</span>}
+        {logo?.wordmark ? null : <span className="truncate text-[0.8125rem]">{cert.issuer}</span>}
         {cert.expires ? (
           <span className="tnum text-xs text-muted-foreground">· valid to {cert.expires}</span>
         ) : null}
