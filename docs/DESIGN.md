@@ -90,10 +90,13 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 | Handwritten | `text-2xl`–`text-3xl` | 600 | Caveat | Small x-height: set it about 1.5× the body size it should read as |
 | Body | `16px` / 1.5–1.625 | 400 | Inter | `leading-relaxed` on multi-line paragraphs; measure about 70 characters (`.text-measure`) |
 | Secondary | `14px` | 400 | Inter | `text-muted-foreground`; also the floor for any full sentence |
-| Small | `13px` | 400 | Inter | metadata, skill names |
+| Small | `text-[0.8125rem]` (13px) | 400 | Inter | metadata, skill names |
 | Micro | `12px` | 500 | Inter | absolute floor, labels and captions only — never a sentence; uppercase tracking +0.08em only for real labels |
 
 **Rules**
+- Sizes between the steps are written in rem, never pixels (`text-[0.8125rem]` for 13px,
+  `text-[0.9375rem]` for 15px): a pixel size stays put while everything around it grows when
+  someone sets a larger text size in their browser.
 - Headings are balanced (`text-wrap: balance`) and get **more space above than below**. A title
   set as a `p` (a role or certificate title) carries `text-balance` for the same reason, and a
   unit the balance must not split — a level (`Engineer 2`), a two-word subject — is joined
@@ -146,6 +149,11 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
   the resume band, the closing band). Nothing else — no card outranks another as "featured".
 - **Every inner page closes the same way:** 64px after the last card, the closing band
   (`rounded-2xl`), 48–64px, the footer rule, the brand row. A page never just stops.
+- **Breakpoints are in rem** (`sm` 40rem, `md` 48rem, `lg` 64rem, `xl` 80rem — 640/768/1024/1280px
+  at the default text size, the widths this document quotes). They grow with the reader's text
+  size, so a layout sized in rem opens only in a window that has room for it: in pixels, the
+  wide Projects grid still switched on at 1280px with 24px text and cut off its Links column.
+  Write any `min-[…]` width in rem too — Tailwind only emits it when its unit matches the screens'.
 
 ## 5. Radius & elevation
 
@@ -158,8 +166,11 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
   `transition-[transform,box-shadow]` 200ms.
 - Shadows always carry offset + blur. A zero-offset colored halo is decoration, not depth, and
   no button carries a glow: the terracotta fill is enough.
-- `shadow-portrait` is the one deeper drop: a framed photo should sit further off the page
-  than a card.
+- Elevation has three heights, each a clear step from the last: `shadow-soft` (resting, 24px
+  blur) → `shadow-card` (40px) → `shadow-lift` (raised, 64px). Two blurs closer than 1.4× apart
+  read as one height done twice.
+- `shadow-portrait` is the one deeper drop, layered like real light — a contact shadow, a soft
+  one, a wide faint one: a framed photo should sit further off the page than a card.
 - **One organic shape.** `.shape-blob` (`--shape-blob`) frames the hero portrait only. It is
   a photo shape with its own token — never apply it to cards, buttons, or avatars elsewhere.
 
@@ -192,6 +203,9 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   pointer-down): scaled about its centre, a control drops a press that begins within 1.5% of
   its edge.
 - One authored moment per page (the hero's page-load sequence). Everything else stays quiet.
+- **Leaving is quicker than arriving.** A dialog opens in 200ms and closes in 150ms (its scrim
+  in 150 and 100); the mobile menu in 500 and 300, scrim included. The chat launcher moves in
+  150ms both ways, so nothing is still moving once the chat has closed.
 - All motion is wrapped in `<MotionConfig reducedMotion="user">` and the CSS reduced-motion
   kill-switch in `index.css`.
 
@@ -262,7 +276,9 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
 - **Buttons:** primary = `bg-primary text-primary-foreground` (no glow); secondary = the
   `outline` variant (`border border-input bg-background hover:bg-accent`). Both
   `rounded-lg px-5 py-2.5 text-sm font-medium`, and never under 44px tall. On the closing band the
-  secondary is `border-secondary-foreground/40 bg-transparent`.
+  secondary is `border-secondary-foreground/40 bg-transparent`. With an icon beside the words,
+  the icon's side gets 4px less (`pl-3 pr-4`; `pl-7 pr-8` on `lg`): a glyph box carries its own
+  whitespace.
 - **Links beside an accent link:** `link-ink` — ink text with a hairline underline that fills on
   hover. One terracotta link per card (Projects: the live app, else the source code).
 - **Tap targets are at least 44px.** Buttons and icon buttons are `h-11`; inline links use
@@ -317,7 +333,8 @@ Run before finishing any UI change:
 5. No eyebrow labels, no gradient text, no glow on buttons, no decorative glass/blur.
 6. The handwritten face appears only in sentences — at most one per section, never as a label.
 7. Hover/disabled/loading/error states exist for every interactive element.
-8. Both 1440px and 390px look intentional; nothing overflows, nothing is cramped.
+8. Both 1440px and 390px look intentional; nothing overflows, nothing is cramped. At a 24px
+   text size nothing is cut off either (the rem breakpoints fall back to the stacked layouts).
 9. Squint test passes: the page reads as blocks with clear priority, not as even tiles.
 10. No list staggers in, and nothing lifts on hover unless it is a link.
 11. Body paragraphs hold about 70 characters per line; no sentence is set below 14px.

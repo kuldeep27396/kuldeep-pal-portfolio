@@ -5,6 +5,17 @@ export default {
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
   theme: {
+    // Breakpoints in rem: the same widths as Tailwind's pixel steps at a 16px text size (640, 768, 1024,
+    // 1280, 1536), and they grow with the text when someone sets a larger default in their browser. A
+    // layout sized in rem then opens only in a window that has room for it: in pixels, the Projects
+    // table's wide grid still switched on at 1280px with 24px text and cut off its Links column.
+    screens: {
+      sm: "40rem",
+      md: "48rem",
+      lg: "64rem",
+      xl: "80rem",
+      "2xl": "96rem",
+    },
     container: {
       center: true,
       padding: "2rem",

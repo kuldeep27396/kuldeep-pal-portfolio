@@ -74,7 +74,7 @@ export const Contact = () => {
                 Messages are submitted directly through the form. Your message, name, and email are sent
                 securely without showing a personal email address on the page.
               </p>
-              <Button variant="outline" className="mt-2 w-full justify-center gap-2 sm:w-auto" asChild>
+              <Button variant="outline" className="mt-2 w-full justify-center gap-2 pl-3 pr-4 sm:w-auto" asChild>
                 <a href={BOOK_CALL_URL} target="_blank" rel="noopener noreferrer">
                   <CalendarDays className="h-4 w-4" aria-hidden="true" />
                   Book a Call
@@ -88,7 +88,9 @@ export const Contact = () => {
             {...fadeInUp}
             transition={{ ...fadeInUp.transition, delay: 0.08 }}
             onSubmit={onSubmit}
-            className="space-y-4 rounded-xl bg-card p-5 shadow-soft sm:p-6"
+            // min-w-0: a grid cell is never narrower than what it holds unless told it may be, and the
+            // message field's own scrolling needs the form to shrink on a narrow screen
+            className="min-w-0 space-y-4 rounded-xl bg-card p-5 shadow-soft sm:p-6"
           >
             <input type="hidden" name="subject" value="New portfolio contact submission" />
             <input type="hidden" name="from_name" value="Kuldeep Pal Portfolio" />
@@ -162,7 +164,7 @@ export const Contact = () => {
               <p className="text-xs text-muted-foreground" role="status" aria-live="polite">
                 {isSubmitting ? "Sending…" : ""}
               </p>
-              <Button type="submit" className="w-full justify-center gap-2 sm:w-auto" disabled={isSubmitting}>
+              <Button type="submit" className="w-full justify-center gap-2 pl-3 pr-4 sm:w-auto" disabled={isSubmitting}>
                 <Send className="h-4 w-4" aria-hidden="true" />
                 {isSubmitting ? "Sending…" : "Send Message"}
               </Button>

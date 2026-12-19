@@ -93,7 +93,7 @@ const SkillBadge = ({ skill }: { skill: string }) => {
   const logo = skillLogos[skill];
 
   return (
-    <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-[13px] font-medium text-foreground">
+    <span className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5 text-[0.8125rem] font-medium text-foreground">
       {/* Official mark in a chip-sized circle; the name is adjacent text, so the logo needs no alt */}
       {logo ? (
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-background" aria-hidden="true">

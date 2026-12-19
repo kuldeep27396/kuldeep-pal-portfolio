@@ -30,7 +30,8 @@ const ContactCta = () => (
         </p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-shrink-0">
-        <Button size="lg" asChild>
+        {/* 4px less beside the icon than beside the words: a glyph box carries its own whitespace */}
+        <Button size="lg" asChild className="pl-7 pr-8">
           <Link to="/#contact">
             <Send className="w-4 h-4" aria-hidden="true" />
             Get in Touch
@@ -40,7 +41,7 @@ const ContactCta = () => (
           size="lg"
           variant="outline"
           asChild
-          className="border-secondary-foreground/40 bg-transparent text-secondary-foreground hover:bg-secondary-foreground/10 hover:text-secondary-foreground"
+          className="border-secondary-foreground/40 bg-transparent pl-7 pr-8 text-secondary-foreground hover:bg-secondary-foreground/10 hover:text-secondary-foreground"
         >
           <a href="https://cal.com/kuldeep.pal/meet-kuldeep" target="_blank" rel="noopener noreferrer">
             <CalendarDays className="w-4 h-4" aria-hidden="true" />

@@ -46,7 +46,7 @@ export const Header = () => {
           {/* The padding with matching negative margins gives the brand a 44px-tall hit area without moving it */}
           <Link to="/" className="-my-1 flex shrink-0 items-center gap-2.5 py-1" aria-label="Kuldeep Pal — Home">
             <BrandMark />
-            <span className="text-[15px] font-semibold">Kuldeep Pal</span>
+            <span className="text-[0.9375rem] font-semibold">Kuldeep Pal</span>
           </Link>
 
           <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary">

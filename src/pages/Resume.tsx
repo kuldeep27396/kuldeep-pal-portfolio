@@ -29,14 +29,15 @@ const Resume = () => {
                 Open the PDF in a new tab, or keep a copy.
               </p>
               <div className="flex shrink-0 flex-wrap gap-3">
-                <Button asChild>
+                {/* 4px less beside the icon than beside the words: a glyph box carries its own whitespace */}
+                <Button asChild className="pl-3 pr-4">
                   <a href={resumeUrl} target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     Open PDF
                     <span className="sr-only">(opens in new tab)</span>
                   </a>
                 </Button>
-                <Button variant="outline" asChild>
+                <Button variant="outline" asChild className="pl-3 pr-4">
                   <a href={resumeUrl} download>
                     <Download className="h-4 w-4" aria-hidden="true" />
                     Download

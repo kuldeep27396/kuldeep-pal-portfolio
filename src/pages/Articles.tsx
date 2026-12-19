@@ -202,7 +202,8 @@ const RowMark = ({ src, logo }: { src?: string; logo: string }) => {
           loading="lazy"
           decoding="async"
           onError={() => setFailed(true)}
-          className="h-10 w-10 object-cover"
+          // A faint line inside the edge: a cover as light as the card would bleed into it
+          className="h-10 w-10 rounded-lg object-cover outline outline-1 -outline-offset-1 outline-border/70"
         />
       ) : (
         <img src={logo} alt="" aria-hidden="true" className="h-5 w-5" />
@@ -227,6 +228,10 @@ const BlogRow = ({
   const meta = SOURCE_META[article.source];
   const src = coverSrc(article);
   const topics = topicsOf(article);
+  const excerpt = excerptOf(article);
+  // An excerpt that opens with a quotation mark hangs it in the margin, as the recommendations do,
+  // so its first word lines up with the lines below it
+  const hungQuote = /^[“"‘']/.test(excerpt);
 
   return (
     <li className="border-b border-border/50 last:border-b-0">
@@ -301,7 +306,9 @@ const BlogRow = ({
             </div>
           ) : null}
           <div className="min-w-0 flex-1">
-            <p className="max-w-[70ch] text-sm leading-relaxed text-foreground/85">{excerptOf(article)}</p>
+            <p className={cn("max-w-[70ch] text-sm leading-relaxed text-foreground/85", hungQuote && "-indent-[0.44em]")}>
+              {excerpt}
+            </p>
             {topics.length > 0 ? (
               <div className="mt-3">
                 <Tags tags={topics} />
@@ -332,7 +339,7 @@ const Articles = () => {
             title="Blogs"
             lede={`What I write about backend systems, data platforms, and AI agents — ${posts.length} posts, newest first. Open a row for the summary.`}
             action={
-              <Button className="justify-center gap-2" asChild>
+              <Button className="justify-center gap-2 pl-3 pr-4" asChild>
                 <a href={SUBSCRIBE_URL} target="_blank" rel="noopener noreferrer">
                   <BellPlus className="w-4 h-4" aria-hidden="true" />
                   Subscribe on LinkedIn
@@ -342,7 +349,8 @@ const Articles = () => {
             }
           />
 
-          <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-1">
+          {/* 8px between the wrapped lines on a phone, more than the 6px between a link's icon and its words */}
+          <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-2">
             {profiles.map(({ label, href, icon: Icon }) => (
               <a
                 key={href}
@@ -367,7 +375,7 @@ const Articles = () => {
             >
               <div
                 aria-hidden="true"
-                className="hidden h-10 grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_12rem_4rem] items-center gap-x-4 border-b border-border/50 bg-muted/40 px-4 text-xs font-medium uppercase tracking-widest text-muted-foreground lg:grid"
+                className="hidden h-10 items-center gap-x-4 border-b border-border/50 bg-muted/40 px-4 text-xs font-medium uppercase tracking-widest text-muted-foreground lg:grid lg:grid-cols-[2rem_2.75rem_6.5rem_minmax(0,1fr)_12rem_4rem]"
             >
               <span className="col-start-3">Date</span>
               <span className="col-start-4">Post</span>

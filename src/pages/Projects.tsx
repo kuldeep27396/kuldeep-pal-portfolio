@@ -325,7 +325,7 @@ const Projects = () => {
             title="GitHub & Personal Projects"
             lede="Public projects, newest first. Open a row for the details."
             action={
-              <Button variant="outline" className="justify-center gap-2" asChild>
+              <Button variant="outline" className="justify-center gap-2 pl-3 pr-4" asChild>
                 <a href={`https://github.com/${GITHUB_USER}`} target="_blank" rel="noopener noreferrer">
                   <Github className="h-4 w-4" aria-hidden="true" />
                   View All on GitHub
