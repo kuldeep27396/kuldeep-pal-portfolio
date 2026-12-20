@@ -31,7 +31,7 @@ Data & AI**. Same Vite + React + TS + Tailwind + shadcn/ui stack — no framewor
 
 ### Security
 - Web3Forms key out of source → `VITE_WEB3FORMS_ACCESS_KEY`
-- OpenRouter key moved off the client → `api/chat.ts` serverless proxy (`OPENROUTER_API_KEY`,
+- Groq key moved off the client → serverless proxies (`GROQ_API_KEY`,
   server-only env). Assistant persona synced with site positioning.
 
 ### Cleanup & quality
@@ -42,7 +42,7 @@ Data & AI**. Same Vite + React + TS + Tailwind + shadcn/ui stack — no framewor
 
 ## Deploy notes (Vercel)
 
-- Set env vars before/with deploy: `VITE_WEB3FORMS_ACCESS_KEY`, `OPENROUTER_API_KEY`
+- Set env vars before/with deploy: `VITE_WEB3FORMS_ACCESS_KEY`, `GROQ_API_KEY`
   (see `ENV_SETUP.md`). Without them the site works; contact form + assistant degrade gracefully.
 - `api/chat.ts` deploys as a serverless function (POST /api/chat) — no config change needed.
 - ⚠️ Both previously-exposed keys should be **rotated** — old values exist in git history.

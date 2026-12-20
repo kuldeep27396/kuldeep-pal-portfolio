@@ -1,8 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bot, X, Send, User, Sparkles, MessageCircleQuestion } from "lucide-react";
-import { getChatResponse } from "@/lib/openrouter";
+import { Bot, X, Send, User, Sparkles, MessageCircleQuestion, Mic, Square, Loader2 } from "lucide-react";
+import { getChatResponse, transcribeAudio } from "@/lib/groq";
 import { Button } from "@/components/ui/button";
 import { EASE_OUT } from "@/lib/motion";
 
@@ -41,7 +41,12 @@ export const ChatAgent = () => {
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -50,7 +55,7 @@ export const ChatAgent = () => {
   }, [messages, isLoading]);
 
   const handleSend = async () => {
-    if (!input.trim() || isLoading) return;
+    if (!input.trim() || isLoading || isRecording || isTranscribing) return;
 
     const userMessage: Message = { role: "user", content: input };
     setMessages((prev) => [...prev, userMessage]);
@@ -77,9 +82,84 @@ export const ChatAgent = () => {
     }
   };
 
+  const transcribeRecording = async (audio: Blob) => {
+    setIsTranscribing(true);
+    try {
+      const text = await transcribeAudio(audio);
+      setInput((current) => (current.trim() ? `${current.trim()} ${text}` : text));
+    } catch (error) {
+      setVoiceError(
+        error instanceof Error && error.message
+          ? error.message
+          : "Voice transcription is unavailable right now.",
+      );
+    } finally {
+      setIsTranscribing(false);
+    }
+  };
+
+  const stopRecording = () => {
+    if (recorderRef.current?.state === "recording") {
+      recorderRef.current.stop();
+    }
+  };
+
+  const startRecording = async () => {
+    setVoiceError("");
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setVoiceError("Voice input is not supported in this browser.");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const supportedType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) =>
+        MediaRecorder.isTypeSupported(type),
+      );
+      const recorder = supportedType ? new MediaRecorder(stream, { mimeType: supportedType }) : new MediaRecorder(stream);
+      const chunks: BlobPart[] = [];
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunks.push(event.data);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        recorderRef.current = null;
+        streamRef.current = null;
+        setIsRecording(false);
+        const audio = new Blob(chunks, { type: recorder.mimeType || supportedType || "audio/webm" });
+        if (audio.size > 0) void transcribeRecording(audio);
+        else setVoiceError("No audio was recorded.");
+      };
+
+      recorderRef.current = recorder;
+      recorder.start();
+      setIsRecording(true);
+    } catch {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      setVoiceError("Microphone access was denied or unavailable.");
+    }
+  };
+
+  useEffect(
+    () => () => {
+      if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    },
+    [],
+  );
+
   return (
     <div className="fixed bottom-6 right-6 z-50">
-      <DialogPrimitive.Root open={isOpen} onOpenChange={setIsOpen}>
+      <DialogPrimitive.Root
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open) stopRecording();
+          setIsOpen(open);
+        }}
+      >
         <AnimatePresence>
           {!isOpen && (
             <motion.div
@@ -200,18 +280,42 @@ export const ChatAgent = () => {
                   autoComplete="off"
                   // 16px on phones (iOS zooms the page under a smaller focused field);
                   // the outline is the field's only edge, so it needs 3:1 like the form's
-                  className="h-[52px] w-full rounded-xl border border-input bg-background pl-4 pr-14 text-base transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-sm"
+                  className="h-[52px] w-full rounded-xl border border-input bg-background pl-4 pr-24 text-base transition-colors placeholder:text-muted-foreground focus:border-primary focus:outline-none sm:text-sm"
                 />
+                <button
+                  type="button"
+                  disabled={isLoading || isTranscribing}
+                  aria-label={isRecording ? "Stop recording" : "Start voice input"}
+                  aria-pressed={isRecording}
+                  title={isRecording ? "Stop recording" : "Speak your question"}
+                  onClick={isRecording ? stopRecording : startRecording}
+                  className={`absolute right-12 top-1 flex h-11 w-11 items-center justify-center rounded-lg transition-colors disabled:opacity-40 ${
+                    isRecording ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                  }`}
+                >
+                  {isTranscribing ? (
+                    <Loader2 className="h-4 w-4" aria-hidden="true" />
+                  ) : isRecording ? (
+                    <Square className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Mic className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
                 {/* 44×44, whatever the input's height */}
                 <button
                   type="submit"
-                  disabled={!input.trim() || isLoading}
+                  disabled={!input.trim() || isLoading || isRecording || isTranscribing}
                   aria-label="Send message"
                   className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
                 </button>
               </form>
+              {voiceError && (
+                <p className="mt-2 text-xs text-destructive" role="alert">
+                  {voiceError}
+                </p>
+              )}
               <div className="mt-3 flex items-center gap-1.5">
                 <MessageCircleQuestion className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                 <span className="text-xs text-muted-foreground">

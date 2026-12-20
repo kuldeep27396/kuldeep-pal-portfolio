@@ -2,27 +2,13 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 
 /**
  * Server-side proxy for the portfolio chat assistant.
- * The OpenRouter API key lives ONLY in the server environment
- * (OPENROUTER_API_KEY on Vercel) — it is never shipped to the browser.
+ * The Groq API key lives ONLY in the server environment
+ * (GROQ_API_KEY on Vercel) — it is never shipped to the browser.
  */
 
-// A configured model is tried first. Without one, OpenRouter's free router
-// picks from currently-available free models. /models discovery below adds
-// current free models as a fallback because specific `:free` slugs are retired.
-const configuredModel = process.env.OPENROUTER_MODEL?.trim();
-const PRIORITY_MODELS = configuredModel ? [configuredModel, "openrouter/free"] : ["openrouter/free"];
-
-const MODELS_URL = "https://openrouter.ai/api/v1/models";
-const PER_MODEL_TIMEOUT_MS = 20_000;
-const TOTAL_BUDGET_MS = 25_000;
-const MAX_PARALLEL_MODELS = 5;
-const PREFERRED_FREE_MODELS = [
-  "liquid/lfm-3-1.7b:free",
-  "nvidia/nemotron-3.5-super-vl:free",
-  "nvidia/nemotron-3.5-lightning:free",
-  "recursive/flint-v1.1:free",
-  "z-ai/glm-5.3:free",
-];
+const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
+const REQUEST_TIMEOUT_MS = 20_000;
 
 const SYSTEM_PROMPT = `You are the AI assistant on Kuldeep Pal's portfolio, answering questions from recruiters and engineers about his professional background.
 
@@ -50,7 +36,15 @@ interface ChatMessage {
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_LENGTH = 2000;
 
-class ChatRateLimitError extends Error {}
+class ChatRateLimitError extends Error {
+  retryAfter?: string;
+
+  constructor(retryAfter?: string) {
+    super("Groq rate limit reached");
+    this.name = "ChatRateLimitError";
+    this.retryAfter = retryAfter;
+  }
+}
 
 function sanitizeMessages(input: unknown): ChatMessage[] | null {
   if (!Array.isArray(input) || input.length === 0 || input.length > MAX_MESSAGES) return null;
@@ -65,97 +59,36 @@ function sanitizeMessages(input: unknown): ChatMessage[] | null {
   return out;
 }
 
-async function resolveContent(messages: ChatMessage[], apiKey: string): Promise<string> {
-  const deadline = Date.now() + TOTAL_BUDGET_MS;
-  const models = new Set<string>(PRIORITY_MODELS);
-  try {
-    const modelsResp = await fetch(MODELS_URL, {
-      signal: AbortSignal.timeout(Math.min(5_000, Math.max(1, deadline - Date.now()))),
-    });
-    if (modelsResp.ok) {
-      const { data } = (await modelsResp.json()) as {
-        data?: Array<{ id: string; supported_parameters?: string[] }>;
-      };
-      for (const m of data ?? []) {
-        if (!m.id.endsWith(":free")) continue;
-        // Tool-only free models reject a plain chat request (no tools array).
-        if (Array.isArray(m.supported_parameters) && !m.supported_parameters.includes("temperature")) continue;
-        models.add(m.id);
-      }
-    }
-  } catch {
-    // fall back to the priority list only
+async function resolveContent(messages: ChatMessage[], apiKey: string, model: string): Promise<string> {
+  const response = await fetch(GROQ_CHAT_URL, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    body: JSON.stringify({
+      model,
+      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+      temperature: 0.6,
+      max_tokens: 500,
+    }),
+  });
+
+  if (response.status === 429) {
+    throw new ChatRateLimitError(response.headers.get("retry-after") ?? undefined);
+  }
+  if (!response.ok) {
+    console.warn(`[chat] Groq returned ${response.status}`);
+    throw new Error(`Groq returned ${response.status}`);
   }
 
-  // Race a small set of current free models. A single free provider can be
-  // rate-limited or slow; sequential retries can exhaust the whole budget
-  // before reaching a healthy provider.
-  const candidates = [
-    ...new Set([
-      ...PRIORITY_MODELS,
-      ...PREFERRED_FREE_MODELS.filter((model) => models.has(model)),
-      ...models,
-    ]),
-  ].slice(0, MAX_PARALLEL_MODELS);
-  const allRequests = new AbortController();
-  let sawRateLimit = false;
-  const requestModel = async (model: string): Promise<string> => {
-    const remaining = deadline - Date.now();
-    if (remaining <= 0) throw new Error("chat budget exhausted");
-    const timeout = new AbortController();
-    const timer = setTimeout(
-      () => timeout.abort(),
-      Math.min(PER_MODEL_TIMEOUT_MS, remaining),
-    );
-    try {
-      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        signal: AbortSignal.any([allRequests.signal, timeout.signal]),
-        body: JSON.stringify({
-          model,
-          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-          temperature: 0.6,
-          max_tokens: 500,
-        }),
-      });
-
-      if (response.status === 429) {
-        sawRateLimit = true;
-        throw new ChatRateLimitError(`${model}: rate limited`);
-      }
-      if (response.ok) {
-        const result = (await response.json()) as {
-          choices?: Array<{ message?: { content?: string } }>;
-        };
-        const content = result.choices?.[0]?.message?.content;
-        if (content) return content;
-        throw new Error("empty response");
-      }
-      throw new Error(`HTTP ${response.status}`);
-    } catch (error) {
-      if (error instanceof ChatRateLimitError) throw error;
-      throw new Error(
-        `${model}: ${error instanceof Error ? error.message : "unknown error"}`,
-      );
-    } finally {
-      clearTimeout(timer);
-    }
+  const result = (await response.json()) as {
+    choices?: Array<{ message?: { content?: string } }>;
   };
-
-  try {
-    const content = await Promise.any(candidates.map(requestModel));
-    allRequests.abort();
-    return content;
-  } catch (error) {
-    allRequests.abort();
-    if (sawRateLimit) throw new ChatRateLimitError("OpenRouter free-model rate limit reached");
-    console.warn("[chat] all model attempts failed", error);
-    throw new Error("all models failed");
-  }
+  const content = result.choices?.[0]?.message?.content;
+  if (!content) throw new Error("Groq returned an empty response");
+  return content;
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -164,11 +97,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     res.status(500).json({ error: "Assistant is not configured" });
     return;
   }
+  const model = process.env.GROQ_MODEL?.trim() || DEFAULT_MODEL;
 
   const messages = sanitizeMessages(req.body?.messages);
   if (!messages) {
@@ -177,10 +111,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const content = await resolveContent(messages, apiKey);
+    const content = await resolveContent(messages, apiKey, model);
     res.status(200).json({ content });
   } catch (error) {
     if (error instanceof ChatRateLimitError) {
+      if (error.retryAfter) res.setHeader("Retry-After", error.retryAfter);
       res.status(429).json({ error: "The assistant is temporarily rate-limited. Please try again later." });
       return;
     }

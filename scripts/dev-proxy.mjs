@@ -1,19 +1,11 @@
 /**
- * Lightweight local stand-in for the Vercel serverless function (api/chat.ts).
- * Purpose: allow the chat assistant to work during local development without
- * ever shipping the API key to the browser.
- *
- * Usage:
- *   OPENROUTER_API_KEY=sk-or-... node scripts/dev-proxy.mjs
- * (Vite's dev server already proxies /api -> http://localhost:8787.)
- *
- * This is a simplified emulation of the production function — the deployed
- * api/chat.ts remains the source of truth for prompt and model fallback.
+ * Lightweight local stand-in for the Vercel serverless functions.
+ * It keeps the Groq API key on the server while Vite proxies /api requests
+ * to this process during local development.
  */
 import http from "node:http";
 import { readFileSync } from "node:fs";
 
-// Load .env.local (KEY=VALUE lines) so a plain `npm run dev:proxy` works.
 try {
   for (const line of readFileSync(new URL("../.env.local", import.meta.url), "utf8").split("\n")) {
     const match = line.match(/^\s*([\w.]+)\s*=\s*(.*)?\s*$/);
@@ -24,27 +16,16 @@ try {
     }
   }
 } catch {
-  // no .env.local — the OPENROUTER_API_KEY check below reports it
+  // no .env.local — the key check below reports it
 }
 
 const PORT = process.env.PORT ?? 8787;
-const API_KEY = process.env.OPENROUTER_API_KEY;
-
-// Mirrors api/chat.ts: use an explicitly configured model first, then
-// OpenRouter's free router and currently-free models discovered from /models.
-const configuredModel = process.env.OPENROUTER_MODEL?.trim();
-const PRIORITY_MODELS = configuredModel ? [configuredModel, "openrouter/free"] : ["openrouter/free"];
-const MODELS_URL = "https://openrouter.ai/api/v1/models";
-const PER_MODEL_TIMEOUT_MS = 20_000;
-const TOTAL_BUDGET_MS = 25_000;
-const MAX_PARALLEL_MODELS = 5;
-const PREFERRED_FREE_MODELS = [
-  "liquid/lfm-3-1.7b:free",
-  "nvidia/nemotron-3.5-super-vl:free",
-  "nvidia/nemotron-3.5-lightning:free",
-  "recursive/flint-v1.1:free",
-  "z-ai/glm-5.3:free",
-];
+const API_KEY = process.env.GROQ_API_KEY;
+const CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
+const TRANSCRIBE_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
+const CHAT_MODEL = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
+const TRANSCRIBE_MODEL = process.env.GROQ_TRANSCRIPTION_MODEL?.trim() || "whisper-large-v3-turbo";
+const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 
 const SYSTEM_PROMPT =
   "You are the AI assistant on Kuldeep Pal's portfolio. You are not Kuldeep; never claim to be him and refer to him in the third person. " +
@@ -52,13 +33,136 @@ const SYSTEM_PROMPT =
   "engineering, AI agents (RAG, LangGraph), and backend systems (FastAPI, Spring Boot, Spark, Kafka). " +
   "Be concise and professional. For unrelated topics, politely redirect to his background.";
 
-class ChatRateLimitError extends Error {}
-
 if (!API_KEY) {
-  console.error("[dev-proxy] OPENROUTER_API_KEY is not set. Add it to .env.local and load it, e.g.:");
-  console.error("[dev-proxy]   env $(grep -v '^#' .env.local | xargs) node scripts/dev-proxy.mjs");
+  console.error("[dev-proxy] GROQ_API_KEY is not set. Add it to .env.local.");
   process.exit(1);
 }
+
+const json = (res, status, body, headers = {}) => {
+  res.writeHead(status, { "Content-Type": "application/json", ...headers }).end(JSON.stringify(body));
+};
+
+const readBody = async (req) => {
+  let body = "";
+  for await (const chunk of req) body += chunk;
+  return JSON.parse(body);
+};
+
+const handleChat = async (req, res) => {
+  let body;
+  try {
+    body = await readBody(req);
+  } catch {
+    json(res, 400, { error: "Invalid JSON" });
+    return;
+  }
+  if (!Array.isArray(body.messages) || body.messages.length === 0) {
+    json(res, 400, { error: "Invalid messages" });
+    return;
+  }
+
+  try {
+    const upstream = await fetch(CHAT_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(20_000),
+      body: JSON.stringify({
+        model: CHAT_MODEL,
+        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...body.messages.slice(-20)],
+        temperature: 0.6,
+        max_tokens: 500,
+      }),
+    });
+    if (upstream.status === 429) {
+      const retryAfter = upstream.headers.get("retry-after");
+      json(res, 429, { error: "The assistant is temporarily rate-limited. Please try again later." }, retryAfter ? { "Retry-After": retryAfter } : {});
+      return;
+    }
+    if (!upstream.ok) {
+      console.warn(`[dev-proxy] Groq chat returned ${upstream.status}`);
+      json(res, 502, { error: "Assistant unavailable" });
+      return;
+    }
+    const result = await upstream.json();
+    const content = result?.choices?.[0]?.message?.content;
+    if (!content) {
+      json(res, 502, { error: "Assistant unavailable" });
+      return;
+    }
+    json(res, 200, { content });
+  } catch (error) {
+    console.warn("[dev-proxy] Groq chat failed", error instanceof Error ? error.name : "unknown error");
+    json(res, 502, { error: "Assistant unavailable" });
+  }
+};
+
+const handleTranscription = async (req, res) => {
+  let body;
+  try {
+    body = await readBody(req);
+  } catch {
+    json(res, 400, { error: "Invalid JSON" });
+    return;
+  }
+  if (typeof body.audio !== "string" || !body.audio) {
+    json(res, 400, { error: "Audio is required" });
+    return;
+  }
+
+  const mimeType = typeof body.mimeType === "string" ? body.mimeType.split(";")[0].toLowerCase() : "audio/webm";
+  const extensions = {
+    "audio/flac": "flac",
+    "audio/mp4": "mp4",
+    "audio/m4a": "m4a",
+    "audio/mpeg": "mp3",
+    "audio/ogg": "ogg",
+    "audio/wav": "wav",
+    "audio/webm": "webm",
+  };
+  if (!extensions[mimeType]) {
+    json(res, 400, { error: "Unsupported audio format" });
+    return;
+  }
+
+  const audio = Buffer.from(body.audio, "base64");
+  if (!audio.length || audio.length > MAX_AUDIO_BYTES) {
+    json(res, 400, { error: "Audio must be smaller than 10 MB" });
+    return;
+  }
+
+  const form = new FormData();
+  form.append("file", new Blob([audio], { type: mimeType }), `recording.${extensions[mimeType]}`);
+  form.append("model", TRANSCRIBE_MODEL);
+  form.append("response_format", "json");
+
+  try {
+    const upstream = await fetch(TRANSCRIBE_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${API_KEY}` },
+      body: form,
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (upstream.status === 429) {
+      const retryAfter = upstream.headers.get("retry-after");
+      json(res, 429, { error: "Voice transcription is temporarily rate-limited. Please try again." }, retryAfter ? { "Retry-After": retryAfter } : {});
+      return;
+    }
+    if (!upstream.ok) {
+      console.warn(`[dev-proxy] Groq transcription returned ${upstream.status}`);
+      json(res, 502, { error: "Voice transcription is unavailable right now." });
+      return;
+    }
+    const result = await upstream.json();
+    if (!result?.text?.trim()) {
+      json(res, 502, { error: "No speech was detected." });
+      return;
+    }
+    json(res, 200, { text: result.text.trim() });
+  } catch (error) {
+    console.warn("[dev-proxy] Groq transcription failed", error instanceof Error ? error.name : "unknown error");
+    json(res, 502, { error: "Voice transcription is unavailable right now." });
+  }
+};
 
 const server = http.createServer(async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -69,118 +173,13 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(204).end();
     return;
   }
-
-  if (req.method !== "POST" || req.url !== "/api/chat") {
-    res.writeHead(404, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "Not found" }));
+  if (req.method !== "POST") {
+    json(res, 405, { error: "Method not allowed" });
     return;
   }
-
-  let body = "";
-  for await (const chunk of req) body += chunk;
-  let messages;
-  try {
-    ({ messages } = JSON.parse(body));
-  } catch {
-    res.writeHead(400, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "Invalid JSON" }));
-    return;
-  }
-
-  if (!Array.isArray(messages) || messages.length === 0) {
-    res.writeHead(400, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "Invalid messages" }));
-    return;
-  }
-
-  const deadline = Date.now() + TOTAL_BUDGET_MS;
-  const models = new Set(PRIORITY_MODELS);
-  try {
-    const modelsResp = await fetch(MODELS_URL, {
-      signal: AbortSignal.timeout(Math.min(5_000, Math.max(1, deadline - Date.now()))),
-    });
-    if (modelsResp.ok) {
-      const { data } = await modelsResp.json();
-      for (const m of data ?? []) {
-        if (!m.id.endsWith(":free")) continue;
-        // Tool-only free models reject a plain chat request (no tools array).
-        if (Array.isArray(m.supported_parameters) && !m.supported_parameters.includes("temperature")) continue;
-        models.add(m.id);
-      }
-    }
-  } catch {
-    // fall back to the priority list only
-  }
-
-  // Race a small set of current free models. A single free provider can be
-  // rate-limited or slow; sequential retries can exhaust the whole budget
-  // before reaching a healthy provider.
-  const candidates = [
-    ...new Set([
-      ...PRIORITY_MODELS,
-      ...PREFERRED_FREE_MODELS.filter((model) => models.has(model)),
-      ...models,
-    ]),
-  ].slice(0, MAX_PARALLEL_MODELS);
-  const allRequests = new AbortController();
-  let sawRateLimit = false;
-  const requestModel = async (model) => {
-    const remaining = deadline - Date.now();
-    if (remaining <= 0) throw new Error("chat budget exhausted");
-    const timeout = new AbortController();
-    const timer = setTimeout(
-      () => timeout.abort(),
-      Math.min(PER_MODEL_TIMEOUT_MS, remaining),
-    );
-    try {
-      const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        signal: AbortSignal.any([allRequests.signal, timeout.signal]),
-        body: JSON.stringify({
-          model,
-          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-          temperature: 0.6,
-          max_tokens: 500,
-        }),
-      });
-
-      if (upstream.status === 429) {
-        sawRateLimit = true;
-        throw new ChatRateLimitError(`${model}: rate limited`);
-      }
-      if (upstream.ok) {
-        const result = await upstream.json();
-        const content = result?.choices?.[0]?.message?.content;
-        if (content) {
-          return content;
-        }
-        throw new Error("empty response");
-      }
-      throw new Error(`HTTP ${upstream.status}`);
-    } catch (error) {
-      if (error instanceof ChatRateLimitError) throw error;
-      throw new Error(`${model}: ${error instanceof Error ? error.message : "unknown error"}`);
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  try {
-    const content = await Promise.any(candidates.map(requestModel));
-    allRequests.abort();
-    res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ content }));
-  } catch (error) {
-    allRequests.abort();
-    if (sawRateLimit) {
-      res
-        .writeHead(429, { "Content-Type": "application/json" })
-        .end(JSON.stringify({ error: "The assistant is temporarily rate-limited. Please try again later." }));
-      return;
-    }
-    console.warn("[dev-proxy] all model attempts failed", error);
-    res.writeHead(502, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "Assistant unavailable" }));
-  }
+  if (req.url === "/api/chat") return handleChat(req, res);
+  if (req.url === "/api/transcribe") return handleTranscription(req, res);
+  json(res, 404, { error: "Not found" });
 });
 
 server.on("error", (error) => {
@@ -192,5 +191,5 @@ server.on("error", (error) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`[dev-proxy] chat proxy listening on http://localhost:${PORT} (/api/chat)`);
+  console.log(`[dev-proxy] Groq proxy listening on http://localhost:${PORT} (/api/chat, /api/transcribe)`);
 });

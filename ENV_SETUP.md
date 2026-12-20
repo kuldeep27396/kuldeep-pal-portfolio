@@ -5,8 +5,9 @@
 | Variable | Where | Used by | Secret? |
 | --- | --- | --- | --- |
 | `VITE_WEB3FORMS_ACCESS_KEY` | `.env.local` (local) + Vercel Environment Variables | Contact form (`src/components/Contact.tsx`) | Public-facing by design (Web3Forms access keys are meant for client-side forms) |
-| `OPENROUTER_API_KEY` | **Server only**: Vercel Environment Variables (prod) / shell env (local) | Chat assistant proxy (`api/chat.ts`) | **Never** expose with a `VITE_` prefix or ship to the browser |
-| `OPENROUTER_MODEL` | **Server only**, optional | Preferred OpenRouter model ID; free fallback is used when unset or unavailable | No |
+| `GROQ_API_KEY` | **Server only**: Vercel Environment Variables (prod) / shell env (local) | Chat and voice proxies (`api/chat.ts`, `api/transcribe.ts`) | **Never** expose with a `VITE_` prefix or ship to the browser |
+| `GROQ_MODEL` | **Server only**, optional | Chat model; defaults to `openai/gpt-oss-120b` | No |
+| `GROQ_TRANSCRIPTION_MODEL` | **Server only**, optional | Voice model; defaults to `whisper-large-v3-turbo` | No |
 | `MEDIUM_RSS_URL`, `LINKEDIN_NEWSLETTER_RSS_URL`, `SUBSTACK_RSS_URL` | `.env` | `scripts/sync-articles.mjs` (build step) | No |
 
 ## Local development
@@ -31,19 +32,18 @@ terminal; it auto-loads `.env.local`. Vite proxies `/api` → `http://localhost:
    serving `POST /api/chat`.
 2. In the Vercel dashboard → Project → Settings → Environment Variables, add:
    - `VITE_WEB3FORMS_ACCESS_KEY`
-   - `OPENROUTER_API_KEY` (no `VITE_` prefix — server-only)
-   - `OPENROUTER_MODEL` (optional; set this to a current paid model ID after adding OpenRouter credits)
+   - `GROQ_API_KEY` (no `VITE_` prefix — server-only)
+   - `GROQ_MODEL` (optional; defaults to `openai/gpt-oss-120b`)
+   - `GROQ_TRANSCRIPTION_MODEL` (optional; defaults to `whisper-large-v3-turbo`)
 3. Redeploy so the new variables take effect.
 
-OpenRouter's free models have a daily request limit. If chat returns a temporary
-rate-limit message, either wait for the reset or add credits to the OpenRouter
-account to raise the free-model allowance. For a production portfolio, credits
-are recommended so the assistant does not depend on the shared free quota.
+Groq rate limits are organization-level. If chat or voice returns a temporary
+rate-limit message, wait for the `Retry-After` window or check the limits page
+in the Groq console.
 
 ## Security notes
 
-- The chat assistant used to call OpenRouter **directly from the browser** with a `VITE_` key
-  embedded in the bundle. It now goes through `api/chat.ts`; the key never leaves the server.
+- The chat assistant and voice transcription go through server-side API routes; the Groq key never leaves the server.
 - The Web3Forms key was hardcoded in `Contact.tsx`; it now loads from `import.meta.env`.
 - If either key was ever committed or deployed in a public bundle, **rotate it** at the provider
-  (Web3Forms dashboard / OpenRouter dashboard).
+  (Web3Forms dashboard / Groq console).
