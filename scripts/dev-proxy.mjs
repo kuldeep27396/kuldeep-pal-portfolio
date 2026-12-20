@@ -79,7 +79,20 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  for (const model of PRIORITY_MODELS) {
+  // Mirror api/chat.ts: try the priority models, then any currently-free models.
+  // OpenRouter retires free model slugs often, so discovery keeps local dev working.
+  const models = new Set(PRIORITY_MODELS);
+  try {
+    const modelsResp = await fetch("https://openrouter.ai/api/v1/models");
+    if (modelsResp.ok) {
+      const { data } = await modelsResp.json();
+      for (const m of data ?? []) if (m.id.endsWith(":free")) models.add(m.id);
+    }
+  } catch {
+    // fall back to the priority list only
+  }
+
+  for (const model of models) {
     try {
       const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
