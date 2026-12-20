@@ -60,12 +60,16 @@ export const ChatAgent = () => {
     try {
       const response = await getChatResponse([...messages, userMessage]);
       setMessages((prev) => [...prev, { role: "assistant", content: response }]);
-    } catch {
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message
+          ? error.message
+          : "The assistant is unavailable right now — please try again in a moment.";
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
-          content: "The assistant is unavailable right now — please try again in a moment.",
+          content: message,
         },
       ]);
     } finally {

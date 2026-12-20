@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | `VITE_WEB3FORMS_ACCESS_KEY` | `.env.local` (local) + Vercel Environment Variables | Contact form (`src/components/Contact.tsx`) | Public-facing by design (Web3Forms access keys are meant for client-side forms) |
 | `OPENROUTER_API_KEY` | **Server only**: Vercel Environment Variables (prod) / shell env (local) | Chat assistant proxy (`api/chat.ts`) | **Never** expose with a `VITE_` prefix or ship to the browser |
+| `OPENROUTER_MODEL` | **Server only**, optional | Preferred OpenRouter model ID; free fallback is used when unset or unavailable | No |
 | `MEDIUM_RSS_URL`, `LINKEDIN_NEWSLETTER_RSS_URL`, `SUBSTACK_RSS_URL` | `.env` | `scripts/sync-articles.mjs` (build step) | No |
 
 ## Local development
@@ -31,7 +32,13 @@ terminal; it auto-loads `.env.local`. Vite proxies `/api` → `http://localhost:
 2. In the Vercel dashboard → Project → Settings → Environment Variables, add:
    - `VITE_WEB3FORMS_ACCESS_KEY`
    - `OPENROUTER_API_KEY` (no `VITE_` prefix — server-only)
+   - `OPENROUTER_MODEL` (optional; set this to a current paid model ID after adding OpenRouter credits)
 3. Redeploy so the new variables take effect.
+
+OpenRouter's free models have a daily request limit. If chat returns a temporary
+rate-limit message, either wait for the reset or add credits to the OpenRouter
+account to raise the free-model allowance. For a production portfolio, credits
+are recommended so the assistant does not depend on the shared free quota.
 
 ## Security notes
 

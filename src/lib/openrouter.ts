@@ -14,6 +14,10 @@ export const getChatResponse = async (messages: ChatMessage[]): Promise<string> 
     body: JSON.stringify({ messages: messages.slice(-20) }),
   });
 
+  if (response.status === 429) {
+    throw new Error("The assistant is temporarily rate-limited. Please try again later.");
+  }
+
   if (!response.ok) {
     throw new Error("The assistant is unavailable right now. Please try again later.");
   }

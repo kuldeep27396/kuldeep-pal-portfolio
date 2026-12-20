@@ -65,5 +65,6 @@ Set these in Vercel (Project → Settings → Environment Variables) and in `.en
 |---|---|---|
 | `VITE_WEB3FORMS_ACCESS_KEY` | client (`VITE_`) | Contact form |
 | `OPENROUTER_API_KEY` | **server only** | AI assistant proxy (`api/chat.ts`) |
+| `OPENROUTER_MODEL` | **server only, optional** | Preferred OpenRouter model; free fallback when unset |
 
 Without them the site deploys and works, except the contact form and the AI assistant, which degrade gracefully with friendly error states.

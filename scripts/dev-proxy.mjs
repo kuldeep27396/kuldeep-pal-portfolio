@@ -30,18 +30,29 @@ try {
 const PORT = process.env.PORT ?? 8787;
 const API_KEY = process.env.OPENROUTER_API_KEY;
 
-// Mirrors api/chat.ts: OpenRouter's free router, plus currently-free models
-// discovered from /models (specific `:free` slugs are retired often).
-const PRIORITY_MODELS = ["openrouter/free"];
+// Mirrors api/chat.ts: use an explicitly configured model first, then
+// OpenRouter's free router and currently-free models discovered from /models.
+const configuredModel = process.env.OPENROUTER_MODEL?.trim();
+const PRIORITY_MODELS = configuredModel ? [configuredModel, "openrouter/free"] : ["openrouter/free"];
 const MODELS_URL = "https://openrouter.ai/api/v1/models";
 const PER_MODEL_TIMEOUT_MS = 20_000;
 const TOTAL_BUDGET_MS = 25_000;
+const MAX_PARALLEL_MODELS = 5;
+const PREFERRED_FREE_MODELS = [
+  "liquid/lfm-3-1.7b:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "recursive/flint-v1.1:free",
+  "z-ai/glm-5.3:free",
+];
 
 const SYSTEM_PROMPT =
   "You are the AI assistant on Kuldeep Pal's portfolio. You are not Kuldeep; never claim to be him and refer to him in the third person. " +
   "Answer questions from recruiters and engineers about his professional background: Senior Software Engineer (Data & AI) at Walmart Global Tech — data " +
   "engineering, AI agents (RAG, LangGraph), and backend systems (FastAPI, Spring Boot, Spark, Kafka). " +
   "Be concise and professional. For unrelated topics, politely redirect to his background.";
+
+class ChatRateLimitError extends Error {}
 
 if (!API_KEY) {
   console.error("[dev-proxy] OPENROUTER_API_KEY is not set. Add it to .env.local and load it, e.g.:");
@@ -79,9 +90,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
   const models = new Set(PRIORITY_MODELS);
   try {
-    const modelsResp = await fetch(MODELS_URL, { signal: AbortSignal.timeout(5_000) });
+    const modelsResp = await fetch(MODELS_URL, {
+      signal: AbortSignal.timeout(Math.min(5_000, Math.max(1, deadline - Date.now()))),
+    });
     if (modelsResp.ok) {
       const { data } = await modelsResp.json();
       for (const m of data ?? []) {
@@ -95,10 +109,26 @@ const server = http.createServer(async (req, res) => {
     // fall back to the priority list only
   }
 
-  const deadline = Date.now() + TOTAL_BUDGET_MS;
-  for (const model of models) {
+  // Race a small set of current free models. A single free provider can be
+  // rate-limited or slow; sequential retries can exhaust the whole budget
+  // before reaching a healthy provider.
+  const candidates = [
+    ...new Set([
+      ...PRIORITY_MODELS,
+      ...PREFERRED_FREE_MODELS.filter((model) => models.has(model)),
+      ...models,
+    ]),
+  ].slice(0, MAX_PARALLEL_MODELS);
+  const allRequests = new AbortController();
+  let sawRateLimit = false;
+  const requestModel = async (model) => {
     const remaining = deadline - Date.now();
-    if (remaining < 1_500) break;
+    if (remaining <= 0) throw new Error("chat budget exhausted");
+    const timeout = new AbortController();
+    const timer = setTimeout(
+      () => timeout.abort(),
+      Math.min(PER_MODEL_TIMEOUT_MS, remaining),
+    );
     try {
       const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
@@ -106,31 +136,51 @@ const server = http.createServer(async (req, res) => {
           Authorization: `Bearer ${API_KEY}`,
           "Content-Type": "application/json",
         },
-        signal: AbortSignal.timeout(Math.min(PER_MODEL_TIMEOUT_MS, remaining)),
+        signal: AbortSignal.any([allRequests.signal, timeout.signal]),
         body: JSON.stringify({
           model,
           messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
           temperature: 0.6,
-          max_tokens: 1000,
+          max_tokens: 500,
         }),
       });
 
+      if (upstream.status === 429) {
+        sawRateLimit = true;
+        throw new ChatRateLimitError(`${model}: rate limited`);
+      }
       if (upstream.ok) {
         const result = await upstream.json();
         const content = result?.choices?.[0]?.message?.content;
         if (content) {
-          res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ content }));
-          return;
+          return content;
         }
-      } else {
-        console.warn(`[dev-proxy] ${model} returned ${upstream.status}`);
+        throw new Error("empty response");
       }
+      throw new Error(`HTTP ${upstream.status}`);
     } catch (error) {
-      console.warn(`[dev-proxy] ${model} failed`, error instanceof Error ? error.name : "unknown error");
+      if (error instanceof ChatRateLimitError) throw error;
+      throw new Error(`${model}: ${error instanceof Error ? error.message : "unknown error"}`);
+    } finally {
+      clearTimeout(timer);
     }
   }
 
-  res.writeHead(502, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "Assistant unavailable" }));
+  try {
+    const content = await Promise.any(candidates.map(requestModel));
+    allRequests.abort();
+    res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ content }));
+  } catch (error) {
+    allRequests.abort();
+    if (sawRateLimit) {
+      res
+        .writeHead(429, { "Content-Type": "application/json" })
+        .end(JSON.stringify({ error: "The assistant is temporarily rate-limited. Please try again later." }));
+      return;
+    }
+    console.warn("[dev-proxy] all model attempts failed", error);
+    res.writeHead(502, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "Assistant unavailable" }));
+  }
 });
 
 server.on("error", (error) => {
