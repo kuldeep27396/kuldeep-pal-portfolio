@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/dev.mjs",
     "dev:proxy": "node scripts/dev-proxy.mjs",
     "sync:articles": "node scripts/sync-articles.mjs",
     "prebuild": "npm run sync:articles",

@@ -30,16 +30,16 @@ try {
 const PORT = process.env.PORT ?? 8787;
 const API_KEY = process.env.OPENROUTER_API_KEY;
 
-const PRIORITY_MODELS = [
-  "google/gemini-2.0-flash-exp:free",
-  "meta-llama/llama-3.1-8b-instruct:free",
-  "google/gemma-2-9b-it:free",
-  "minimax/minimax-01:free",
-];
+// Mirrors api/chat.ts: OpenRouter's free router, plus currently-free models
+// discovered from /models (specific `:free` slugs are retired often).
+const PRIORITY_MODELS = ["openrouter/free"];
+const MODELS_URL = "https://openrouter.ai/api/v1/models";
+const PER_MODEL_TIMEOUT_MS = 20_000;
+const TOTAL_BUDGET_MS = 25_000;
 
 const SYSTEM_PROMPT =
-  "You are the AI assistant on Kuldeep Pal's portfolio. Answer questions from recruiters and engineers " +
-  "about his professional background: Senior Software Engineer (Data & AI) at Walmart Global Tech — data " +
+  "You are the AI assistant on Kuldeep Pal's portfolio. You are not Kuldeep; never claim to be him and refer to him in the third person. " +
+  "Answer questions from recruiters and engineers about his professional background: Senior Software Engineer (Data & AI) at Walmart Global Tech — data " +
   "engineering, AI agents (RAG, LangGraph), and backend systems (FastAPI, Spring Boot, Spark, Kafka). " +
   "Be concise and professional. For unrelated topics, politely redirect to his background.";
 
@@ -79,20 +79,26 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  // Mirror api/chat.ts: try the priority models, then any currently-free models.
-  // OpenRouter retires free model slugs often, so discovery keeps local dev working.
   const models = new Set(PRIORITY_MODELS);
   try {
-    const modelsResp = await fetch("https://openrouter.ai/api/v1/models");
+    const modelsResp = await fetch(MODELS_URL, { signal: AbortSignal.timeout(5_000) });
     if (modelsResp.ok) {
       const { data } = await modelsResp.json();
-      for (const m of data ?? []) if (m.id.endsWith(":free")) models.add(m.id);
+      for (const m of data ?? []) {
+        if (!m.id.endsWith(":free")) continue;
+        // Tool-only free models reject a plain chat request (no tools array).
+        if (Array.isArray(m.supported_parameters) && !m.supported_parameters.includes("temperature")) continue;
+        models.add(m.id);
+      }
     }
   } catch {
     // fall back to the priority list only
   }
 
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
   for (const model of models) {
+    const remaining = deadline - Date.now();
+    if (remaining < 1_500) break;
     try {
       const upstream = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
@@ -100,6 +106,7 @@ const server = http.createServer(async (req, res) => {
           Authorization: `Bearer ${API_KEY}`,
           "Content-Type": "application/json",
         },
+        signal: AbortSignal.timeout(Math.min(PER_MODEL_TIMEOUT_MS, remaining)),
         body: JSON.stringify({
           model,
           messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
@@ -115,13 +122,23 @@ const server = http.createServer(async (req, res) => {
           res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ content }));
           return;
         }
+      } else {
+        console.warn(`[dev-proxy] ${model} returned ${upstream.status}`);
       }
-    } catch {
-      // try the next model
+    } catch (error) {
+      console.warn(`[dev-proxy] ${model} failed`, error instanceof Error ? error.name : "unknown error");
     }
   }
 
   res.writeHead(502, { "Content-Type": "application/json" }).end(JSON.stringify({ error: "Assistant unavailable" }));
+});
+
+server.on("error", (error) => {
+  if (error.code === "EADDRINUSE") {
+    console.error(`[dev-proxy] port ${PORT} is already in use — is another dev proxy running?`);
+    process.exit(1);
+  }
+  throw error;
 });
 
 server.listen(PORT, () => {

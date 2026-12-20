@@ -29,7 +29,7 @@ Built with Vite, React, TypeScript, Tailwind CSS, and shadcn/ui (Radix primitive
 
 ```sh
 npm install
-npm run dev       # local dev server
+npm run dev       # local dev server + chat proxy
 npm run build     # runs article sync (prebuild) + production build
 ```
 

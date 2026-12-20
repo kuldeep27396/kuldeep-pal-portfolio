@@ -6,12 +6,14 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
  * (OPENROUTER_API_KEY on Vercel) — it is never shipped to the browser.
  */
 
-const PRIORITY_MODELS = [
-  "google/gemini-2.0-flash-exp:free",
-  "meta-llama/llama-3.1-8b-instruct:free",
-  "google/gemma-2-9b-it:free",
-  "minimax/minimax-01:free",
-];
+// OpenRouter's free router picks from currently-available free models.
+// /models discovery below adds current free models as a fallback, because
+// specific `:free` slugs are retired often.
+const PRIORITY_MODELS = ["openrouter/free"];
+
+const MODELS_URL = "https://openrouter.ai/api/v1/models";
+const PER_MODEL_TIMEOUT_MS = 20_000;
+const TOTAL_BUDGET_MS = 25_000;
 
 const SYSTEM_PROMPT = `You are the AI assistant on Kuldeep Pal's portfolio, answering questions from recruiters and engineers about his professional background.
 
@@ -25,6 +27,7 @@ Career history:
 Notable projects: Agentic PDF RAG (privacy-first serverless RAG with page-level citations), PR-Review-Agent (autonomous code review), a technical writing series with 12k+ views.
 
 Guidelines:
+- You are Kuldeep's assistant, not Kuldeep. Never claim to be him; always refer to him in the third person.
 - Tailor emphasis to the question: lean backend-first for software engineering roles, data/AI-first when asked about those domains — he is one engineer, not three profiles.
 - Answer only from the profile above; for anything else, politely redirect to his professional background.
 - Be concise and professional. Use bold for key technologies and metrics; short bullets when helpful.
@@ -54,16 +57,26 @@ function sanitizeMessages(input: unknown): ChatMessage[] | null {
 async function resolveContent(messages: ChatMessage[], apiKey: string): Promise<string> {
   const models = new Set<string>(PRIORITY_MODELS);
   try {
-    const modelsResp = await fetch("https://openrouter.ai/api/v1/models");
+    const modelsResp = await fetch(MODELS_URL, { signal: AbortSignal.timeout(5_000) });
     if (modelsResp.ok) {
-      const { data } = (await modelsResp.json()) as { data?: Array<{ id: string }> };
-      for (const m of data ?? []) if (m.id.endsWith(":free")) models.add(m.id);
+      const { data } = (await modelsResp.json()) as {
+        data?: Array<{ id: string; supported_parameters?: string[] }>;
+      };
+      for (const m of data ?? []) {
+        if (!m.id.endsWith(":free")) continue;
+        // Tool-only free models reject a plain chat request (no tools array).
+        if (Array.isArray(m.supported_parameters) && !m.supported_parameters.includes("temperature")) continue;
+        models.add(m.id);
+      }
     }
   } catch {
     // fall back to the priority list only
   }
 
+  const deadline = Date.now() + TOTAL_BUDGET_MS;
   for (const model of models) {
+    const remaining = deadline - Date.now();
+    if (remaining < 1_500) break;
     try {
       const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
         method: "POST",
@@ -71,6 +84,7 @@ async function resolveContent(messages: ChatMessage[], apiKey: string): Promise<
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
         },
+        signal: AbortSignal.timeout(Math.min(PER_MODEL_TIMEOUT_MS, remaining)),
         body: JSON.stringify({
           model,
           messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
@@ -85,9 +99,11 @@ async function resolveContent(messages: ChatMessage[], apiKey: string): Promise<
         };
         const content = result.choices?.[0]?.message?.content;
         if (content) return content;
+      } else {
+        console.warn(`[chat] ${model} returned ${response.status}`);
       }
-    } catch {
-      // try the next model
+    } catch (error) {
+      console.warn(`[chat] ${model} failed`, error instanceof Error ? error.name : "unknown error");
     }
   }
   throw new Error("all models failed");

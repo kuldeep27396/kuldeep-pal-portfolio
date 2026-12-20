@@ -11,15 +11,15 @@
 ## Local development
 
 1. Copy `.env.example` to `.env.local` and fill in real values. `.env.local` is gitignored — never commit it.
-2. Start the dev servers in two terminals:
+2. Start the dev server (it also starts the local chat proxy on `:8787`):
 
 ```bash
-npm run dev          # site on http://localhost:8080
-npm run dev:proxy    # chat proxy on :8787 (auto-loads .env.local)
+npm run dev          # site on http://localhost:8080 + chat proxy
 ```
 
-Vite already proxies `/api` → `http://localhost:8787` (see `vite.config.ts`). Without the proxy
-running, everything works except the chat assistant.
+To run them separately (for example `npx vite --port 5173`), start `npm run dev:proxy` in another
+terminal; it auto-loads `.env.local`. Vite proxies `/api` → `http://localhost:8787` (see
+`vite.config.ts`). Without the proxy running, everything works except the chat assistant.
 
 > The local proxy is a simplified emulation of `api/chat.ts`. The deployed function is the
 > source of truth for the system prompt and model fallback.
