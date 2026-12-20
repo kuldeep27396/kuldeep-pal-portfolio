@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu } from "lucide-react";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { SocialRow } from "@/components/SocialRow";
 import { cn } from "@/lib/utils";
@@ -81,30 +81,35 @@ export const Header = () => {
                   aria-controls="mobile-nav"
                   aria-label={isOpen ? "Close menu" : "Open menu"}
                 >
-                  <Menu className="h-5 w-5" />
+                  <Menu className="h-5 w-5" aria-hidden="true" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="right" className="w-72" id="mobile-nav">
+              <SheetContent side="right" className="flex w-72 flex-col gap-0 overflow-hidden" id="mobile-nav">
                 <SheetTitle className="sr-only">Navigation</SheetTitle>
-                <nav className="mt-6 flex flex-col gap-1" aria-label="Mobile">
-                  {navLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      to={link.href}
-                      onClick={() => setIsOpen(false)}
-                      className={cn(
-                        "rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                        isActive(link.href)
-                          ? "bg-accent/50 text-foreground"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                      )}
-                      aria-current={isActive(link.href) ? "page" : undefined}
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </nav>
-                <div className="mt-6 border-t border-border pt-6">
+                <SheetDescription className="sr-only">Links to every page and social profile.</SheetDescription>
+                {/* On a short landscape viewport the sheet still scrolls its links while the
+                    close button and social row stay put. */}
+                <div className="mt-6 min-h-0 overflow-y-auto overscroll-contain">
+                  <nav className="flex flex-col gap-1" aria-label="Mobile">
+                    {navLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        to={link.href}
+                        onClick={() => setIsOpen(false)}
+                        className={cn(
+                          "rounded-lg px-3 py-3 text-sm font-medium transition-colors",
+                          isActive(link.href)
+                            ? "bg-accent/50 text-foreground"
+                            : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                        )}
+                        aria-current={isActive(link.href) ? "page" : undefined}
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </nav>
+                </div>
+                <div className="mt-6 shrink-0 border-t border-border pt-6">
                   <SocialRow onNavigate={() => setIsOpen(false)} />
                 </div>
               </SheetContent>

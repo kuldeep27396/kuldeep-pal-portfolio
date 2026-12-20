@@ -150,7 +150,7 @@ export const Contact = () => {
                   href={BOOK_CALL_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="shrink-0 py-1 font-medium text-primary underline underline-offset-4"
+                  className="-my-1 shrink-0 py-3 font-medium text-primary underline underline-offset-4"
                 >
                   Book a call instead
                   <span className="sr-only"> (opens in new tab)</span>

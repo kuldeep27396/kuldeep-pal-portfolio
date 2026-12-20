@@ -49,7 +49,7 @@ const Resume = () => {
             <iframe
               title="Kuldeep Pal Resume"
               src={resumeUrl}
-              className="mt-6 hidden h-[calc(100vh-14rem)] min-h-[560px] w-full rounded-lg border-0 bg-white sm:block"
+              className="mt-6 hidden h-[calc(100vh-14rem)] min-h-[560px] w-full rounded-lg border-0 bg-card sm:block"
             />
           </section>
         </div>

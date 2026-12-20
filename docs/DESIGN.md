@@ -77,7 +77,6 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 | **Newsreader** (serif, optical-size variable) | `font-display` | h1–h3 display headings. The site's voice. |
 | **Caveat** (handwriting, 600) | `font-hand` | The person behind the work: a greeting, a note, a one-line recommendation |
 | **Inter** (sans) | `font-sans` | Body text, UI labels, h4–h6, buttons |
-| **Space Mono** | `font-mono` | Code, real data, measurements only — never as a "technical" costume |
 
 **Scale** (min font size anywhere: 12px)
 

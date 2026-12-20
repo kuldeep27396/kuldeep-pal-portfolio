@@ -1,6 +1,5 @@
 import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import { MotionConfig } from "framer-motion";
@@ -21,41 +20,39 @@ const Resume = lazy(() => import("./pages/Resume"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const PageFallback = () => (
-  <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-label="Loading page">
-    <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
+  <div className="flex min-h-[60vh] items-center justify-center" role="status">
+    <p className="text-sm text-muted-foreground">Loading…</p>
   </div>
 );
 
 const App = () => (
   <HelmetProvider>
-    <TooltipProvider>
-      {/* Respect the user's OS-level reduced-motion preference for JS-driven animations */}
-      <MotionConfig reducedMotion="user">
-        <Toaster />
-        {/* One listener for every page: a pressed control dips toward the pointer */}
-        <PressOrigin />
-        <BrowserRouter>
-          {/* Above the routes: scroll handling must outlive the page it was rendered on */}
-          <ScrollManager />
-          <Suspense fallback={<PageFallback />}>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/experience" element={<Experience />} />
-              <Route path="/skills" element={<Skills />} />
-              <Route path="/projects" element={<Projects />} />
-              <Route path="/articles" element={<Articles />} />
-              <Route path="/certificates" element={<Certificates />} />
-              <Route path="/recommendations" element={<Recommendations />} />
-              <Route path="/resume" element={<Resume />} />
-              {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-          <ChatAgent />
-        </BrowserRouter>
-        <Analytics />
-      </MotionConfig>
-    </TooltipProvider>
+    {/* Respect the user's OS-level reduced-motion preference for JS-driven animations */}
+    <MotionConfig reducedMotion="user">
+      <Toaster />
+      {/* One listener for every page: a pressed control dips toward the pointer */}
+      <PressOrigin />
+      <BrowserRouter>
+        {/* Above the routes: scroll handling must outlive the page it was rendered on */}
+        <ScrollManager />
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/experience" element={<Experience />} />
+            <Route path="/skills" element={<Skills />} />
+            <Route path="/projects" element={<Projects />} />
+            <Route path="/articles" element={<Articles />} />
+            <Route path="/certificates" element={<Certificates />} />
+            <Route path="/recommendations" element={<Recommendations />} />
+            <Route path="/resume" element={<Resume />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+        <ChatAgent />
+      </BrowserRouter>
+      <Analytics />
+    </MotionConfig>
   </HelmetProvider>
 );
 
