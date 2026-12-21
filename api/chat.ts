@@ -2,16 +2,13 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 
 /**
  * Server-side proxy for the portfolio chat assistant.
- * The OpenRouter API key lives ONLY in the server environment
- * (OPENROUTER_API_KEY on Vercel) — it is never shipped to the browser.
+ * The Groq API key lives ONLY in the server environment
+ * (GROQ_API_KEY on Vercel) — it is never shipped to the browser.
  */
 
-const PRIORITY_MODELS = [
-  "google/gemini-2.0-flash-exp:free",
-  "meta-llama/llama-3.1-8b-instruct:free",
-  "google/gemma-2-9b-it:free",
-  "minimax/minimax-01:free",
-];
+const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
+const DEFAULT_MODEL = "openai/gpt-oss-120b";
+const REQUEST_TIMEOUT_MS = 20_000;
 
 const SYSTEM_PROMPT = `You are the AI assistant on Kuldeep Pal's portfolio, answering questions from recruiters and engineers about his professional background.
 
@@ -25,6 +22,7 @@ Career history:
 Notable projects: Agentic PDF RAG (privacy-first serverless RAG with page-level citations), PR-Review-Agent (autonomous code review), a technical writing series with 12k+ views.
 
 Guidelines:
+- You are Kuldeep's assistant, not Kuldeep. Never claim to be him; always refer to him in the third person.
 - Tailor emphasis to the question: lean backend-first for software engineering roles, data/AI-first when asked about those domains — he is one engineer, not three profiles.
 - Answer only from the profile above; for anything else, politely redirect to his professional background.
 - Be concise and professional. Use bold for key technologies and metrics; short bullets when helpful.
@@ -37,6 +35,16 @@ interface ChatMessage {
 
 const MAX_MESSAGES = 20;
 const MAX_MESSAGE_LENGTH = 2000;
+
+class ChatRateLimitError extends Error {
+  retryAfter?: string;
+
+  constructor(retryAfter?: string) {
+    super("Groq rate limit reached");
+    this.name = "ChatRateLimitError";
+    this.retryAfter = retryAfter;
+  }
+}
 
 function sanitizeMessages(input: unknown): ChatMessage[] | null {
   if (!Array.isArray(input) || input.length === 0 || input.length > MAX_MESSAGES) return null;
@@ -51,46 +59,49 @@ function sanitizeMessages(input: unknown): ChatMessage[] | null {
   return out;
 }
 
-async function resolveContent(messages: ChatMessage[], apiKey: string): Promise<string> {
-  const models = new Set<string>(PRIORITY_MODELS);
+async function resolveContent(messages: ChatMessage[], apiKey: string, model: string): Promise<string> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
   try {
-    const modelsResp = await fetch("https://openrouter.ai/api/v1/models");
-    if (modelsResp.ok) {
-      const { data } = (await modelsResp.json()) as { data?: Array<{ id: string }> };
-      for (const m of data ?? []) if (m.id.endsWith(":free")) models.add(m.id);
+    const response = await fetch(GROQ_CHAT_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+        temperature: 0.6,
+        max_tokens: 500,
+      }),
+    });
+
+    if (response.status === 429) {
+      throw new ChatRateLimitError(response.headers.get("retry-after") ?? undefined);
     }
-  } catch {
-    // fall back to the priority list only
-  }
-
-  for (const model of models) {
-    try {
-      const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-          temperature: 0.6,
-          max_tokens: 1000,
-        }),
-      });
-
-      if (response.ok) {
-        const result = (await response.json()) as {
-          choices?: Array<{ message?: { content?: string } }>;
-        };
-        const content = result.choices?.[0]?.message?.content;
-        if (content) return content;
+    if (!response.ok) {
+      let detail = "";
+      try {
+        detail = (await response.text()).replace(/\s+/g, " ").trim().slice(0, 300);
+      } catch {
+        // Ignore unreadable error bodies; the status code is still logged.
       }
-    } catch {
-      // try the next model
+      console.warn(`[chat] Groq returned ${response.status}${detail ? `: ${detail}` : ""}`);
+      throw new Error(`Groq returned ${response.status}`);
     }
+
+    const result = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const content = result.choices?.[0]?.message?.content;
+    if (!content) throw new Error("Groq returned an empty response");
+    return content;
+  } finally {
+    clearTimeout(timeout);
   }
-  throw new Error("all models failed");
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -99,11 +110,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {
     res.status(500).json({ error: "Assistant is not configured" });
     return;
   }
+  const model = process.env.GROQ_MODEL?.trim() || DEFAULT_MODEL;
 
   const messages = sanitizeMessages(req.body?.messages);
   if (!messages) {
@@ -112,9 +124,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    const content = await resolveContent(messages, apiKey);
+    const content = await resolveContent(messages, apiKey, model);
     res.status(200).json({ content });
-  } catch {
+  } catch (error) {
+    if (error instanceof ChatRateLimitError) {
+      if (error.retryAfter) res.setHeader("Retry-After", error.retryAfter);
+      res.status(429).json({ error: "The assistant is temporarily rate-limited. Please try again later." });
+      return;
+    }
     res.status(502).json({ error: "Assistant is unavailable right now" });
   }
 }

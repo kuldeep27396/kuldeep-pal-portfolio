@@ -31,17 +31,6 @@ export default {
         display: ["Newsreader Variable", "ui-serif", "Georgia", "Cambria", "Times New Roman", "serif"],
         // Handwritten accents — conversational lines only, never labels or body copy
         hand: ["Caveat", "Segoe Script", "Bradley Hand", "cursive"],
-        mono: [
-          "Space Mono",
-          "ui-monospace",
-          "SFMono-Regular",
-          "Menlo",
-          "Monaco",
-          "Consolas",
-          "Liberation Mono",
-          "Courier New",
-          "monospace",
-        ],
         serif: ["Newsreader Variable", "ui-serif", "Georgia", "Cambria", "Times New Roman", "Times", "serif"],
       },
       colors: {

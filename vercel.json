@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/chat.ts": {
+      "maxDuration": 30
+    },
+    "api/transcribe.ts": {
+      "maxDuration": 30
+    }
+  },
   "headers": [
     {
       "source": "/resume",

@@ -9,7 +9,7 @@ Built with Vite, React, TypeScript, Tailwind CSS, and shadcn/ui (Radix primitive
 - Responsive portfolio — experience, skills, projects, awards & credentials, and writing in one place
 - Editorial design system on warm cream/terracotta tokens — see [`docs/DESIGN.md`](docs/DESIGN.md)
 - Blog page with content synced from Medium and LinkedIn newsletter RSS sources
-- AI assistant backed by a Vercel serverless proxy (`api/chat.ts`) — the LLM API key never ships to the browser
+- AI assistant with optional voice input, backed by Vercel serverless proxies (`api/chat.ts`, `api/transcribe.ts`) — the Groq API key never ships to the browser
 - Per-route SEO (meta, canonical, OG/Twitter cards, sitemap, JSON-LD)
 - SPA fallback rewrites configured for Vercel, Netlify, and Cloudflare Pages
 - Article sync runs automatically as part of every build (`prebuild`)
@@ -29,7 +29,7 @@ Built with Vite, React, TypeScript, Tailwind CSS, and shadcn/ui (Radix primitive
 
 ```sh
 npm install
-npm run dev       # local dev server
+npm run dev       # local dev server + chat proxy
 npm run build     # runs article sync (prebuild) + production build
 ```
 
@@ -64,6 +64,8 @@ Set these in Vercel (Project → Settings → Environment Variables) and in `.en
 | Variable | Scope | Purpose |
 |---|---|---|
 | `VITE_WEB3FORMS_ACCESS_KEY` | client (`VITE_`) | Contact form |
-| `OPENROUTER_API_KEY` | **server only** | AI assistant proxy (`api/chat.ts`) |
+| `GROQ_API_KEY` | **server only** | AI assistant and voice proxies |
+| `GROQ_MODEL` | **server only, optional** | Chat model; defaults to `openai/gpt-oss-120b` |
+| `GROQ_TRANSCRIPTION_MODEL` | **server only, optional** | Voice model; defaults to `whisper-large-v3-turbo` |
 
 Without them the site deploys and works, except the contact form and the AI assistant, which degrade gracefully with friendly error states.
