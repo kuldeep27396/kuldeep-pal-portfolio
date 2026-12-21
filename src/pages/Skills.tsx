@@ -113,7 +113,7 @@ const Skills = () => {
   return (
     <Layout>
       <PageMeta
-        title="Tech Stack & Focus Areas"
+        title="Skills — Backend, AI Engineering & Data"
         description="Kuldeep Pal’s tech stack: backend engineering, AI engineering & agents, data engineering platforms & infra, cloud, databases, and platform workflow."
         path="/skills"
       />

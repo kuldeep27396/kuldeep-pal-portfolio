@@ -142,7 +142,7 @@ const Credentials = () => {
   return (
     <Layout>
       <PageMeta
-        title="Awards & Credentials"
+        title="Awards & Certifications"
         description="Walmart awards, hackathon medals and professional certifications earned by Kuldeep Pal, grouped by what they prove."
         path="/certificates"
       />

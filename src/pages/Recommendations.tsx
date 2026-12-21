@@ -249,7 +249,7 @@ const Recommendations = () => {
   return (
     <Layout>
       <PageMeta
-        title="LinkedIn Recommendations"
+        title="Recommendations from Managers & Teammates"
         description="Recommendations Kuldeep Pal received on LinkedIn from teammates, managers, teachers and collaborators, quoted in full."
         path="/recommendations"
       />
