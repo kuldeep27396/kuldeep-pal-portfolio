@@ -105,7 +105,7 @@ const experiences = [
     role: "Software Engineer (Data Eng & Cloud)",
     period: "Sep 2018 – Sep 2021",
     clients: [
-      { name: "Morgan Stanley", logo: "/company-logos/morganstanley.svg", wordmark: true },
+      { name: "Morgan Stanley", logo: "/company-logos/morganstanley.png", wordmark: true, solid: true },
       { name: "Nassau Re", logo: "/company-logos/nassau.png", wordmark: true },
     ],
     summary:
@@ -174,17 +174,27 @@ const Experience = () => {
                           client.wordmark && client.logo ? (
                             // Wordmark logos speak their own name — render at
                             // readable width, no adjacent text
-                            <span
-                              key={client.name}
-                              className="inline-flex h-7 items-center rounded-full bg-muted px-3"
-                            >
+                            "solid" in client && client.solid ? (
                               <img
+                                key={client.name}
                                 src={client.logo}
                                 alt={client.name}
-                                className="h-4 w-auto object-contain"
+                                className="h-7 w-auto rounded-md object-contain"
                                 loading="lazy"
                               />
-                            </span>
+                            ) : (
+                              <span
+                                key={client.name}
+                                className="inline-flex h-7 items-center rounded-full bg-muted px-3"
+                              >
+                                <img
+                                  src={client.logo}
+                                  alt={client.name}
+                                  className="h-4 w-auto object-contain"
+                                  loading="lazy"
+                                />
+                              </span>
+                            )
                           ) : (
                             <span
                               key={client.name}

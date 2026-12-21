@@ -246,7 +246,6 @@
    * preserve their hue, and low-contrast gray marks get a small lift. Solid tiles (HackerRank,
    * Linux Foundation) are intentionally untouched.
    */
-  .dark img[src$="/morganstanley.svg"],
   .dark img[src$="/nassau.png"],
   .dark img[src$="/tcs.svg"],
   .dark img[src$="/medium.svg"],
