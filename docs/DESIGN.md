@@ -291,7 +291,14 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   structured data, because a crawler that never runs scripts reads only that file.
   `PageMeta` changes those tags in place and never adds a second copy of one: two
   description tags leave the first one in front and a search engine free to pick either.
-  Every page passes its own description.
+  Every page passes its own description. Canonical, `og:url`, `og:image` and `sitemap.xml`
+  all name the `www` host: the bare apex redirects to it, and a canonical that points at a
+  redirect is a canonical search engines may not follow.
+- **Theme before first paint:** the stored theme is applied by `public/theme-init.js`, a
+  same-origin classic script loaded synchronously early in `<head>`. It is a file rather than
+  inline markup because the production Content-Security-Policy in `vercel.json` permits
+  scripts from `'self'` only; an inline copy is silently blocked and returning dark-mode
+  readers get a light flash. `src/lib/theme.ts` takes over once the app boots.
 
 ## 8. Accessibility checklist
 
