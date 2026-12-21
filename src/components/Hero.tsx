@@ -82,7 +82,7 @@ const Portrait = () => (
         <ExternalLink className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
         <div>
           <p className="text-xs font-semibold">Writing on LinkedIn &amp; Medium</p>
-          <p className="text-xs text-muted-foreground">12k+ reads on data &amp; AI</p>
+          <p className="text-xs text-muted-foreground">12k+ reads on software &amp; AI</p>
         </div>
       </div>
       <span className="sr-only">(opens in new tab)</span>

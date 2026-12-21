@@ -187,13 +187,13 @@ const projects: Project[] = [
   },
   {
     title: "Engineering Newsletter",
-    tagline: "12k+ views on data engineering and AI",
+    tagline: "12k+ views on software & AI engineering",
     details: [
-      "A professional engineering newsletter on where distributed systems, data engineering and AI architecture meet.",
+      "A professional engineering newsletter on where software engineering, AI, and distributed systems meet.",
       "Published as a LinkedIn newsletter; the newest posts are listed on the Blogs page.",
     ],
-    tech: ["Technical writing", "Data", "AI"],
-    liveApp: "https://www.linkedin.com/newsletters/software-data-engineering-6983848189787271168/",
+    tech: ["Technical writing", "Software & AI Engineering", "Distributed Systems"],
+    liveApp: "https://www.linkedin.com/newsletters/software-ai-engineering-6983848189787271168/",
     liveLabel: "Newsletter",
   },
 ];

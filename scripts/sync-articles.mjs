@@ -10,7 +10,7 @@ const outputFile = path.join(projectRoot, "src/data/articles.generated.ts");
 const latestOutputFile = path.join(projectRoot, "src/data/latest-article.generated.ts");
 
 const SOURCE_LINKS = {
-  linkedin: "https://www.linkedin.com/newsletters/software-data-engineering-6983848189787271168/",
+  linkedin: "https://www.linkedin.com/newsletters/software-ai-engineering-6983848189787271168/",
   medium: "https://kuldeep27396.medium.com/",
   substack: "https://kuldeeppal.substack.com/",
 };

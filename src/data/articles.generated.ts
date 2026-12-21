@@ -11,7 +11,7 @@ export type ArticleItem = {
 };
 
 export const sourceLinks = {
-  "linkedin": "https://www.linkedin.com/newsletters/software-data-engineering-6983848189787271168/",
+  "linkedin": "https://www.linkedin.com/newsletters/software-ai-engineering-6983848189787271168/",
   "medium": "https://kuldeep27396.medium.com/",
   "substack": "https://kuldeeppal.substack.com/"
 } as const;
@@ -31,7 +31,7 @@ export const highlightTags = [
   "MCP"
 ] as const;
 
-export const lastUpdated = "2026-12-10T18:11:28.038Z";
+export const lastUpdated = "2026-12-21T08:40:45.475Z";
 
 export const articles: ArticleItem[] = [
   {
@@ -143,7 +143,7 @@ export const articles: ArticleItem[] = [
     "description": "I’m excited to share how I recently automated my learning process by creating a video planner using Python! 📹📚 As someone who loves learning new skills, I often find myself wi...",
     "tags": [],
     "link": "https://kuldeep27396.medium.com/automating-my-learning-process-with-python-to-maintain-consistency-c81216596f53?source=rss-56f684b301b9------2",
-    "image": "https://cdn-images-1.medium.com/max/200/1*SsE9xOMiHVVtPM7Z5KyNPg.png"
+    "image": "https://cdn-images-1.medium.com/max/1024/1*SsE9xOMiHVVtPM7Z5KyNPg.png"
   },
   {
     "title": "Unveiling Insights from IPL Ticket Booking Data with Apache Spark",
@@ -177,7 +177,7 @@ export const articles: ArticleItem[] = [
       "data"
     ],
     "link": "https://medium.com/walmartglobaltech/battling-scams-in-real-time-with-max-mind-database-d2b98781e43a?source=rss-56f684b301b9------2",
-    "image": "https://cdn-images-1.medium.com/max/1500/1*WI9HsgUnvj4I6k5ETs2g1g.jpeg"
+    "image": "https://cdn-images-1.medium.com/max/1024/1*WI9HsgUnvj4I6k5ETs2g1g.jpeg"
   },
   {
     "title": "A beginner’s guide to using Apache Hudi for data lake management.",
@@ -194,7 +194,7 @@ export const articles: ArticleItem[] = [
       "apache-spark"
     ],
     "link": "https://medium.com/walmartglobaltech/a-beginners-guide-to-using-apache-hudi-for-data-lake-management-6af50ade43ad?source=rss-56f684b301b9------2",
-    "image": "https://cdn-images-1.medium.com/max/864/1*wa4TCa0sFQc67Xigmtlx7A.png"
+    "image": "https://cdn-images-1.medium.com/max/1024/1*wa4TCa0sFQc67Xigmtlx7A.png"
   },
   {
     "title": "Coronavirus Changing my Perspective",
