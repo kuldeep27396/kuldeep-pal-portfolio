@@ -174,8 +174,8 @@ export const ChatAgent = () => {
     }
   };
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    return () => {
       captureSessionRef.current += 1;
       const recorder = recorderRef.current;
       if (recorder) {
@@ -187,9 +187,8 @@ export const ChatAgent = () => {
       streamRef.current?.getTracks().forEach((track) => track.stop());
       recorderRef.current = null;
       streamRef.current = null;
-    },
-    [],
-  );
+    };
+  }, []);
 
   return (
     <div className="fixed bottom-6 right-6 z-50">
