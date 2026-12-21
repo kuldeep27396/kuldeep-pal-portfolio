@@ -2,7 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { useEffect } from "react";
 
 const SITE_NAME = "Kuldeep Pal";
-const SITE_URL = "https://kuldeep-pal.in";
+const SITE_URL = "https://www.kuldeep-pal.in";
 const DEFAULT_DESCRIPTION =
   "Senior Software Engineer building production software across backend systems, AI systems, and data platforms & infrastructure.";
 const DEFAULT_OG_IMAGE = "/og.png";
