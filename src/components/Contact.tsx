@@ -52,8 +52,8 @@ export const Contact = () => {
         <motion.div {...fadeInUp} className="mb-10 sm:mb-12">
           <h2 className="text-2xl font-semibold sm:text-3xl">Get in Touch</h2>
           <p className="mt-3 text-muted-foreground text-measure">
-            For opportunities, collaboration, or technical conversations around data platforms, AI systems,
-            and backend engineering, send a message here.
+            For opportunities, collaboration, or technical conversations around backend engineering, AI systems,
+            and data platforms &amp; infrastructure, send a message here.
           </p>
         </motion.div>
 
@@ -67,8 +67,8 @@ export const Contact = () => {
 
             <div className="mt-5 space-y-3">
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Best for senior software engineering roles across backend systems, data platforms,
-                and AI agents.
+                Best for senior software engineering roles across backend systems, AI engineering,
+                and data platforms &amp; infrastructure.
               </p>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Messages are submitted directly through the form. Your message, name, and email are sent

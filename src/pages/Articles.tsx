@@ -47,13 +47,13 @@ const TOPIC_TAGS: Record<string, string[]> = {
   "https://www.linkedin.com/pulse/why-standard-rag-fails-structured-documents-how-pageindex-kuldeep-pal-0ogoc": ["RAG", "LLMs", "AI"],
   "https://www.linkedin.com/pulse/write-ahead-logging-vs-replication-logs-commit-analysis-kuldeep-pal-njb3c": ["Databases", "Distributed Systems", "Backend"],
   "https://www.linkedin.com/pulse/how-i-built-mcp-server-my-data-talking-apache-iceberg-kuldeep-pal-pq5jc": ["MCP", "Apache Iceberg", "Data Engineering"],
-  "https://www.linkedin.com/pulse/hyperloglog-counting-unique-items-efficiently-kuldeep-pal-wcubc": ["Data Engineering", "Algorithms", "Big Data"],
+  "https://www.linkedin.com/pulse/hyperloglog-counting-unique-items-efficiently-kuldeep-pal-wcubc": ["Data Engineering", "Algorithms", "Data Systems"],
   "https://www.linkedin.com/pulse/inside-python-virtual-machine-kuldeep-pal-wkx4c": ["Python", "Backend"],
   "https://www.linkedin.com/pulse/building-modern-data-lakehouse-dermioiceberg-minio-hackathon-pal-o3auc": ["Data Lakehouse", "Apache Iceberg", "MinIO"],
   "https://kuldeep27396.medium.com/automating-my-learning-process-with-python-to-maintain-consistency-c81216596f53": ["Python", "Automation"],
   "https://kuldeep27396.medium.com/unveiling-insights-from-ipl-ticket-booking-data-with-apache-spark-8fcdfd912b70": ["Spark", "Data Analytics", "SQL"],
   "https://medium.com/walmartglobaltech/battling-scams-in-real-time-with-max-mind-database-d2b98781e43a": ["Fraud Detection", "Security", "Data Engineering"],
-  "https://medium.com/walmartglobaltech/a-beginners-guide-to-using-apache-hudi-for-data-lake-management-6af50ade43ad": ["Apache Hudi", "Data Lakes", "Big Data"],
+  "https://medium.com/walmartglobaltech/a-beginners-guide-to-using-apache-hudi-for-data-lake-management-6af50ade43ad": ["Apache Hudi", "Data Lakes", "Data Platforms"],
   "https://kuldeep27396.medium.com/coronavirus-changing-my-perspective-17c056e21534": ["Writing"],
   "https://kuldeep27396.medium.com/mlops-deploying-django-website-b740a17cbe29": ["MLOps", "Deployment", "Python"],
   "https://kuldeep27396.medium.com/business-statistics-hypothesis-testing-ce559ce82819": ["Statistics", "Data Science", "Data Visualization"],
@@ -292,7 +292,7 @@ const BlogRow = ({
       {/* The open row: the cover at a size it can be seen (where there is one), the summary, the tags */}
       <div id={panelId} hidden={!open} className="pb-5 pl-[3.75rem] pr-4 pt-1 lg:pl-16">
         <p className="tnum text-xs font-medium text-muted-foreground">
-          {article.date} · {article.sourceLabel}
+          {article.sourceLabel}
         </p>
         <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start">
           {src ? (
@@ -322,7 +322,7 @@ const Articles = () => {
     <Layout>
       <PageMeta
         title="Blogs"
-        description="What Kuldeep Pal writes about backend systems, data platforms and AI agents, from the LinkedIn newsletter, Medium and Substack."
+        description="What Kuldeep Pal writes about backend systems, AI agents, and data platforms & infrastructure, from the LinkedIn newsletter, Medium and Substack."
         path="/articles"
       />
       <div className="px-4 sm:px-6">
@@ -330,7 +330,7 @@ const Articles = () => {
           <PageHeader
             backLink
             title="Blogs"
-            lede={`What I write about backend systems, data platforms, and AI agents — ${posts.length} posts, newest first. Open a row for the summary.`}
+            lede={`What I write about backend systems, AI agents, and data platforms & infrastructure — ${posts.length} posts, newest first. Open a row for the summary.`}
             action={
               <Button className="justify-center gap-2" asChild>
                 <a href={SUBSCRIBE_URL} target="_blank" rel="noopener noreferrer">

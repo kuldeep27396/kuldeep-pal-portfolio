@@ -26,7 +26,7 @@ const ContactCta = () => (
         <p className="font-hand text-2xl leading-none text-accent dark:text-accent-foreground sm:text-3xl">say hello</p>
         <h2 className="mt-1.5 text-2xl font-semibold sm:text-3xl">Let&rsquo;s talk.</h2>
         <p className="mt-2 max-w-[46ch] text-sm leading-relaxed text-secondary-foreground/75 sm:text-base">
-          Backend systems, data platforms, or AI agents &mdash; I&rsquo;m happy to compare notes.
+          Backend systems, AI systems, or data platforms &amp; infrastructure &mdash; I&rsquo;m happy to compare notes.
         </p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-shrink-0">
@@ -68,7 +68,7 @@ export const Footer = ({ closingCta = true }: { closingCta?: boolean }) => {
         </div>
       ) : null}
 
-      <div className="border-t border-border/70 px-4 py-10 sm:px-6">
+      <div className="border-t border-border/70 px-4 pt-10 pb-24 sm:px-6 sm:py-10">
         <div className="mx-auto w-full max-w-6xl">
           {isHome ? (
             <blockquote className="mb-8 border-b border-border/50 pb-8 text-center">
@@ -82,7 +82,7 @@ export const Footer = ({ closingCta = true }: { closingCta?: boolean }) => {
           <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
             <div className="text-center md:text-left">
               <p className="font-semibold">Kuldeep Pal</p>
-              <p className="text-sm text-muted-foreground">Senior Software Engineer · Backend · Data · AI</p>
+              <p className="text-sm text-muted-foreground">Senior Software Engineer · Backend · AI · Data</p>
             </div>
 
             <SocialRow />

@@ -27,11 +27,13 @@ const CHAT_MODEL = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
 const TRANSCRIBE_MODEL = process.env.GROQ_TRANSCRIPTION_MODEL?.trim() || "whisper-large-v3-turbo";
 const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
 
-const SYSTEM_PROMPT =
-  "You are the AI assistant on Kuldeep Pal's portfolio. You are not Kuldeep; never claim to be him and refer to him in the third person. " +
-  "Answer questions from recruiters and engineers about his professional background: Senior Software Engineer (Data & AI) at Walmart Global Tech — data " +
-  "engineering, AI agents (RAG, LangGraph), and backend systems (FastAPI, Spring Boot, Spark, Kafka). " +
-  "Be concise and professional. For unrelated topics, politely redirect to his background.";
+const chatSource = readFileSync(new URL("../api/chat.ts", import.meta.url), "utf8");
+const promptMatch = chatSource.match(/const SYSTEM_PROMPT = `([\s\S]*?)`;/);
+if (!promptMatch || /\\`|\$\{/.test(promptMatch[1])) {
+  console.error("[dev-proxy] Could not extract SYSTEM_PROMPT from api/chat.ts.");
+  process.exit(1);
+}
+const SYSTEM_PROMPT = promptMatch[1];
 
 if (!API_KEY) {
   console.error("[dev-proxy] GROQ_API_KEY is not set. Add it to .env.local.");

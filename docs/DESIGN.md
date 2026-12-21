@@ -222,8 +222,8 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   The menu is never the only route to an inner page.
 - **Card:** the one recipe above. Content order: title, description, meta. No icon-tile
   decorations unless the icon carries information.
-- **Project list:** one table, no project above the others — the order is the date, newest
-  first. All rows live in one bordered rounded box with a column header bar (`Project · What it
+- **Project list:** one table — flagship backend & AI systems pinned first, followed by
+  remaining public projects newest first. All rows live in one bordered rounded box with a column header bar (`Project · What it
   is · Year · Stack · Links`, the bar hidden below 1024px and the Stack column below 1280px).
   From 1024px each row is one 44px line on one shared grid; phones stack a row over three lines.
   The chevron is a 44px target that turns when its row opens; one row is open at a time, and the
@@ -246,7 +246,7 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   the raw sync tags (Medium writes kebab-case vendor names and typos); the curation lives in
   the page, keyed by the article's link so article syncs cannot overwrite it, and a post not
   yet curated falls back to its raw tags, title-cased. The source is still said — in the row's
-  mark, the Read link's label, and the open row (date · source). The open row shows the cover
+  mark, the Read link's label, and the open row (source). The open row shows the cover
   at reading size beside the summary and the curated tags as pills. Terracotta is for the Read
   link. A cover fills its 16:9 frame only when it has the pixels for it: a banner or a logo is
   shown whole (cropping one cuts it mid-wordmark), and an image under 480px wide is shown at

@@ -15,23 +15,23 @@ const facts = [
     icon: Server,
     tone: "bg-tone-backend-bg text-tone-backend-fg",
     title: "Backend & distributed systems",
-    detail: "FastAPI · Spring Boot in production",
+    detail: "FastAPI · Spring Boot · APIs, RBAC, caching & reliability",
     to: "/experience",
     page: "Experience",
-  },
-  {
-    icon: Database,
-    tone: "bg-tone-data-bg text-tone-data-fg",
-    title: "Big data",
-    detail: "ingestion, processing, OLTP & OLAP database design, data modeling, cost savings",
-    to: "/projects",
-    page: "Projects",
   },
   {
     icon: Bot,
     tone: "bg-tone-ai-bg text-tone-ai-fg",
     title: "AI agents in production",
-    detail: "RAG, multi-agent LLM platforms, multitenant SaaS",
+    detail: "Pydantic AI, agent harnesses, evals, guardrails & RAG",
+    to: "/projects",
+    page: "Projects",
+  },
+  {
+    icon: Database,
+    tone: "bg-tone-data-bg text-tone-data-fg",
+    title: "Data platforms & infrastructure",
+    detail: "Kafka & Spark pipelines, lakehouse, data modeling & FinOps",
     to: "/projects",
     page: "Projects",
   },
@@ -47,10 +47,10 @@ export const Stats = () => {
           <div className="lg:grid lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-center lg:gap-10">
             <div>
               <h2 className="max-w-[24ch] font-display text-3xl font-semibold leading-[1.08] sm:text-4xl md:text-5xl">
-                8+ years building production software across backend, data &amp; AI.
+                8+ years building production software across backend, AI &amp; data.
               </h2>
               <p className="mt-4 max-w-[52ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
-                End-to-end ownership — from API and platform design to data architecture and AI agents,
+                End-to-end ownership — from API and platform design to AI agents and data infrastructure,
                 and the product decisions that ship them.
               </p>
             </div>
@@ -63,8 +63,9 @@ export const Stats = () => {
               </span>
               <h3 className="mt-3 text-base font-semibold">Product Builder, end to end</h3>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Backend is my craft. For UI, I design and vibe-code well enough to ship — fixing bugs
-                anywhere in the stack and taking whole applications to production single-handedly.
+                Backend is my craft. For UI, I design and build with AI-assisted tools well enough
+                to ship — fixing bugs anywhere in the stack and taking whole applications to production
+                single-handedly.
               </p>
             </div>
           </div>

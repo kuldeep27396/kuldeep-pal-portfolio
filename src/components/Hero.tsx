@@ -8,16 +8,17 @@ const highlights = [
   {
     title: "Backend systems",
     detail:
-      "distributed systems & system design with cost efficiency — FastAPI & Spring Boot services, secure integrations, operational reliability",
-  },
-  {
-    title: "Data engineering",
-    detail:
-      "large-scale streaming + batch pipelines, lakehouse & warehousing, and OLTP/OLAP database design & data modeling",
+      "distributed systems & API design — FastAPI & Spring Boot microservices, auth/RBAC, caching, and operational reliability",
   },
   {
     title: "AI systems",
-    detail: "agentic workflows, RAG, and LLM platforms built for production",
+    detail:
+      "agent harnesses, Pydantic AI, evals & guardrails, MCP, and RAG platforms built for production",
+  },
+  {
+    title: "Data platforms & infrastructure",
+    detail:
+      "streaming & batch pipelines, lakehouse & warehousing, cloud infra (AWS/GCP, Kubernetes), and FinOps",
   },
 ];
 
@@ -82,7 +83,7 @@ const Portrait = () => (
         <ExternalLink className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
         <div>
           <p className="text-xs font-semibold">Writing on LinkedIn &amp; Medium</p>
-          <p className="text-xs text-muted-foreground">12k+ reads on data &amp; AI</p>
+          <p className="text-xs text-muted-foreground">12k+ reads on software &amp; AI</p>
         </div>
       </div>
       <span className="sr-only">(opens in new tab)</span>
@@ -111,12 +112,12 @@ export const Hero = () => {
 
             <div>
               <p className="font-hand text-3xl leading-none text-primary">hey, I&rsquo;m Kuldeep &mdash;</p>
-              <h1 className="mt-2 text-display">Building production systems across backend, data &amp; AI.</h1>
+              <h1 className="mt-2 text-display">Building production systems across backend, AI &amp; data.</h1>
             </div>
 
             <p className="text-measure text-base sm:text-lg text-muted-foreground leading-relaxed">
-              I build production software where backend design, large-scale data, and intelligent systems
-              come together — with strong ownership across APIs, data platforms, and AI agents.
+              I build production software where backend architecture, AI systems, and data infrastructure
+              come together — with end-to-end ownership across APIs, agent harnesses, and data platforms.
             </p>
           </motion.div>
 
