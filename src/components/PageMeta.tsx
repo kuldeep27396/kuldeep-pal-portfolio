@@ -46,8 +46,10 @@ export const PageMeta = ({
   path?: string;
   noindex?: boolean;
 }) => {
-  // A title that already names the site (the home page) is the whole title
-  const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  // The name leads every title: search engines keep "Kuldeep Pal | …", while a generic
+  // "Work Experience | …" is more likely to be rewritten into a result that drops the name.
+  // A title that already names the site is used as is.
+  const fullTitle = title.includes(SITE_NAME) ? title : `${SITE_NAME} | ${title}`;
   const url = `${SITE_URL}${path}`;
   const imageUrl = `${SITE_URL}${image}`;
 

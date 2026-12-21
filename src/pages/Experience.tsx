@@ -121,7 +121,7 @@ const Experience = () => {
   return (
     <Layout>
       <PageMeta
-        title="Work Experience"
+        title="Work Experience — Walmart Global Tech, ZS, TCS"
         description="Kuldeep Pal’s work experience: Senior Software Engineer at Walmart Global Tech, with earlier backend, AI and data roles at ZS Associates and TCS."
         path="/experience"
       />
