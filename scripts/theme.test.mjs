@@ -143,7 +143,7 @@ const esbuild = path.join(root, "node_modules", ".bin", process.platform === "wi
 /** A page with `stored` in localStorage. Everything the store touches is recorded here. */
 const installPage = (stored, { refuseStorage = false } = {}) => {
   const data = new Map(stored === undefined ? [] : [["theme", stored]]);
-  // A stored dark choice is also set inline by index.html's pre-paint script
+  // A stored dark choice is also applied before paint by public/theme-init.js
   const style = stored === "dark" ? { colorScheme: "dark" } : {};
   const page = { classes: new Set(), style, meta: null, timers: [], handlers: {}, writes: [] };
   const storage = {

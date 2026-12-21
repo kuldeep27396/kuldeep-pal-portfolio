@@ -35,22 +35,9 @@
     <meta name="theme-color" content="#f6f3ec" />
     <!-- Apply the stored choice before the app bundle and its CSS arrive, so a returning
          reader never sees a light frame flash and native controls match the page. Light
-         remains the default when nothing is stored or storage is unavailable. -->
-    <script>
-      (() => {
-        let theme = "light";
-        try {
-          if (window.localStorage.getItem("theme") === "dark") theme = "dark";
-        } catch {
-          // Storage can be unavailable in private browsing; the app still starts in light mode.
-        }
-        document.documentElement.style.colorScheme = theme;
-        if (theme === "dark") {
-          document.documentElement.classList.add("dark");
-          document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#1c1a18");
-        }
-      })();
-    </script>
+         remains the default when nothing is stored or storage is unavailable. The script is
+         a same-origin file, not inline: the production CSP allows scripts from 'self' only. -->
+    <script src="/theme-init.js"></script>
     <!-- Structured data lives here, not in a component: a crawler that never runs scripts
          still reads it. It states only what the page states. -->
     <script type="application/ld+json">
