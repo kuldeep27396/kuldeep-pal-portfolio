@@ -22,7 +22,8 @@ export const socialLinks: SocialLink[] = [
     icon: Linkedin,
     href: "https://linkedin.com/in/kuldeep27396",
     label: "LinkedIn",
-    colors: "bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white",
+    // The brand token lifts in dark (5.5:1+ on dark surfaces); hover flips the icon to --background
+    colors: "bg-brand-linkedin/10 text-brand-linkedin hover:bg-brand-linkedin hover:text-background",
   },
   {
     icon: Github,
@@ -35,7 +36,8 @@ export const socialLinks: SocialLink[] = [
     href: "/articles",
     label: "Blogs",
     internal: true,
-    colors: "bg-tone-backend-bg text-tone-backend-fg hover:bg-tone-backend-fg hover:text-white",
+    // Swapping the pair keeps hover readable in both themes (white on the dark tone is 1.6:1)
+    colors: "bg-tone-backend-bg text-tone-backend-fg hover:bg-tone-backend-fg hover:text-tone-backend-bg",
   },
   {
     icon: XIcon,

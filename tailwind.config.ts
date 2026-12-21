@@ -3,6 +3,7 @@ import tailwindcssAnimate from "tailwindcss-animate";
 
 export default {
   content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
+  darkMode: "class",
   prefix: "",
   theme: {
     container: {
@@ -66,6 +67,10 @@ export default {
         card: {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
+        },
+        // The LinkedIn mark is the one per-network brand colour (see docs/DESIGN.md §2)
+        brand: {
+          linkedin: "hsl(var(--brand-linkedin))",
         },
         // Semantic skill-category tones (replaces raw emerald/sky/amber/rose usage)
         tone: {

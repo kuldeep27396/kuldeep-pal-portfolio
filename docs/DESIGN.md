@@ -27,25 +27,40 @@ When editing UI with an AI agent, paste this file (or point the agent at it) fir
 
 ## 2. Color tokens
 
-| Token | Light value | Role |
-| --- | --- | --- |
-| `--background` | `36 37% 96%` warm cream | Page canvas (the 60) |
-| `--background-end` | `38 30% 93%` | Bottom of the page wash |
-| `--foreground` | `214 30% 16%` ink | Body text |
-| `--card` | `0 0% 100%` | Cards, raised surfaces (the 30) |
-| `--primary` | `18 72% 30%` terracotta | Accent (the 10): CTAs, active states. Lightness 30% keeps small primary text ≥4.5:1 on card/white |
-| `--secondary` | `202 23% 24%` deep slate-teal | Secondary emphasis |
-| `--muted` / `--muted-foreground` | `38 24% 89%` / `212 18% 34%` | Quiet surfaces / secondary text |
-| `--accent` | `188 28% 86%` pale cyan | Page-top wash, hover tints |
-| `--border` | `32 24% 82%` | Hairlines and card outlines — decorative, so no contrast minimum |
-| `--input` | `28 12% 50%` | Form outlines and outline buttons: a field's border is its only edge (fill and page differ by 1.06:1), so it needs ≥3:1 on page and card (WCAG 1.4.11) |
-| `--ring` | = primary | Focus rings |
+| Token | Light value | Dark value | Role |
+| --- | --- | --- | --- |
+| `--background` | `36 37% 96%` warm cream | `30 8% 10%` warm charcoal | Page canvas (the 60) |
+| `--background-end` | `38 30% 93%` | `28 9% 8%` | Bottom of the page wash |
+| `--foreground` | `214 30% 16%` ink | `38 28% 90%` | Body text |
+| `--card` | `0 0% 100%` | `30 8% 14%` | Cards, raised surfaces (the 30) |
+| `--popover` | `40 28% 92%` | `30 8% 17%` | Dialogs, sheets and popovers |
+| `--primary` | `18 72% 30%` terracotta | `18 58% 62%` clay | Accent (the 10): CTAs, active states. Both keep small text ≥4.5:1 on their surfaces |
+| `--secondary` | `202 23% 24%` deep slate-teal | `202 24% 21%` | Secondary emphasis and closing band |
+| `--muted` / `--muted-foreground` | `38 24% 89%` / `212 18% 34%` | `30 7% 19%` / `34 12% 71%` | Quiet surfaces / secondary text |
+| `--accent` / `--accent-foreground` | `188 28% 86%` / `198 30% 22%` | `190 22% 20%` / `188 30% 84%` | Page-top wash, hover tints and their readable label |
+| `--border` | `32 24% 82%` | `30 8% 23%` | Hairlines and card outlines — decorative, so no contrast minimum |
+| `--input` | `28 12% 50%` | `30 8% 50%` | Form outlines and outline buttons: a field's border is its only edge, so it needs ≥3:1 on page and card (WCAG 1.4.11) |
+| `--ring` | = primary | = primary | Focus rings |
+| `--brand-linkedin` | `210 90% 40%` #0A66C2 | `212 100% 67.3%` #58A6FF | The LinkedIn mark and its hover fill — the one per-network brand colour; tint at `/10` |
+
+Light is the default. Dark mode is an explicit reader choice from the header or mobile menu,
+stored in `localStorage` under `theme` and mirrored across tabs. The `.dark` class is applied to
+`<html>` before the first paint when a choice is stored; it does not follow the operating-system
+preference. The browser `theme-color`, native controls and Sonner toasts follow the same choice.
+The switch cross-fades for 200ms and the reduced-motion kill-switch still wins.
+
+Dark uses the same editorial palette at night rather than a neutral black: warm charcoal page,
+one-step-lighter cards, lifted clay primary, and hue-preserving category tints. Full-page overlays
+use black alpha (`bg-black/*`), never `bg-foreground/*`, because foreground is light in dark mode.
+Brand marks authored as black-on-transparent are inverted or brightness-lifted only in `.dark`;
+solid logo tiles remain unchanged.
 
 **Rules**
 - Body and placeholder text ≥ 4.5:1; large display text ≥ 3:1. On tinted surfaces, tint secondary
   text from that surface's hue — never reach for gray.
-- No color outside these tokens. Brand icons (e.g. LinkedIn) use `tone-*` tokens or the icon's
-  own glyph in `--foreground`/`--muted-foreground`, not raw hex.
+- No color outside these tokens. Brand icons (e.g. LinkedIn) use `tone-*` tokens, the LinkedIn
+  mark uses `--brand-linkedin`, or the icon's own glyph in `--foreground`/`--muted-foreground`;
+  never raw hex.
 - **No gradient text.** The headline is plain ink; emphasis comes from weight or size. (Until
   Dec 2026 "production systems" wore a terracotta-to-teal gradient: it broke over two lines and
   turned grey mid-phrase, and a coloured phrase in a headline is the commonest generated-page tell.)
@@ -58,15 +73,15 @@ When editing UI with an AI agent, paste this file (or point the agent at it) fir
 
 Each category pairs a tinted surface with same-hue text (never gray):
 
-| Token | bg / fg | Used for |
-| --- | --- | --- |
-| `tone.data` | `204 45% 93%` / `204 40% 30%` | Data engineering, pipelines |
-| `tone.ai` | `262 40% 94%` / `262 35% 34%` | AI agents, LLM work |
-| `tone.backend` | `160 35% 92%` / `162 38% 26%` | APIs, backend systems |
-| `tone.frontend` | `42 60% 91%` / `32 55% 30%` | Web, UI tooling |
-| `tone.cloud` | `190 40% 92%` / `192 40% 28%` | Infra, cloud, DevOps |
-| `tone.craft` | `350 40% 93%` / `350 35% 32%` | Practices, testing, craft |
-| `tone.platform` | `36 16% 90%` / `30 10% 30%` | Cross-cutting platform work — a warm neutral, so it never reads as one domain |
+| Token | Light bg / fg | Dark bg / fg | Used for |
+| --- | --- | --- | --- |
+| `tone.data` | `204 45% 93%` / `204 40% 30%` | `204 32% 19%` / `204 55% 79%` | Data engineering, pipelines |
+| `tone.ai` | `262 40% 94%` / `262 35% 34%` | `262 26% 22%` / `262 55% 82%` | AI agents, LLM work |
+| `tone.backend` | `160 35% 92%` / `162 38% 26%` | `160 26% 17%` / `160 38% 76%` | APIs, backend systems |
+| `tone.frontend` | `42 60% 91%` / `32 55% 30%` | `40 34% 18%` / `40 58% 77%` | Web, UI tooling |
+| `tone.cloud` | `190 40% 92%` / `192 40% 28%` | `190 30% 18%` / `190 42% 77%` | Infra, cloud, DevOps |
+| `tone.craft` | `350 40% 93%` / `350 35% 32%` | `350 26% 21%` / `350 55% 82%` | Practices, testing, craft |
+| `tone.platform` | `36 16% 90%` / `30 10% 30%` | `36 14% 21%` / `36 24% 79%` | Cross-cutting platform work — a warm neutral, so it never reads as one domain |
 
 Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
 
@@ -199,7 +214,7 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
 - **PageHeader:** h1 (Newsreader 500, 36/48px) + one-sentence lede (`text-measure
   text-muted-foreground`) + an optional single action. Every page has a lede. No eyebrow.
 - **Closing band** (inner pages, rendered inside the footer landmark): `bg-secondary rounded-2xl
-  shadow-card`, handwritten "say hello" in `text-accent`, h2 "Let's talk." in `text-secondary-foreground`,
+  shadow-card`, handwritten "say hello" in `text-accent dark:text-accent-foreground`, h2 "Let's talk." in `text-secondary-foreground`,
   one line at 75% opacity, then a primary Get in Touch (to `/#contact`) over an outline Book a Call.
   Terracotta stays on that one button — the band itself is the deep slate-teal.
 - **Home leads to the work.** The statement panel's three fact chips link to the pages that back
@@ -287,6 +302,7 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
 - [ ] Every interactive element has a visible `:focus-visible` ring (global default in index.css)
 - [ ] The skip link moves focus into `<main>` (`tabIndex={-1}`)
 - [ ] Icon-only controls have `aria-label`
+- [ ] Theme toggle is labelled "Dark mode" with `aria-pressed`, a 44px target, and is present in desktop and mobile navigation
 - [ ] Mobile menu: `aria-expanded` + `aria-controls`; Radix Sheet for focus trapping
 - [ ] Modals/tooltips use Radix primitives with dialog semantics and Escape-to-close
 - [ ] Tap targets ≥ 44×44px (WCAG 2.2 §2.5.8 asks 24px; phones deserve 44)

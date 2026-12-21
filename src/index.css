@@ -3,12 +3,15 @@
 @tailwind utilities;
 
 /*
- * Design tokens — light theme only.
+ * Design tokens — light, and a dark theme for readers who ask for it.
  * The canonical reference for every value here is docs/DESIGN.md.
  * If you change a token, update DESIGN.md in the same commit.
  */
 @layer base {
   :root {
+    /* Native controls, scrollbars and form fields follow the selected theme, not the OS */
+    color-scheme: light;
+
     /* Surface — warm paper, white cards (60-30-10: background/secondary/primary) */
     --background: 36 37% 96%;
     --background-end: 38 30% 93%;
@@ -40,6 +43,10 @@
 
     --radius: 0.75rem;
 
+    /* LinkedIn brand mark — the one per-network colour. Paired with a lifted blue in dark
+       (212 100% 67%, #58A6FF) so the glyph clears 3:1 on charcoal and its tint stays legible */
+    --brand-linkedin: 210 90% 40%;
+
     /* Shadows — always offset + soft blur; no zero-offset halos */
     --shadow-soft: 0 1px 2px hsl(212 30% 16% / 0.06), 0 8px 24px -12px hsl(212 30% 16% / 0.12);
     --shadow-card: 0 2px 4px hsl(212 30% 16% / 0.05), 0 16px 40px -20px hsl(212 30% 16% / 0.18);
@@ -70,6 +77,71 @@
 
     /* Organic portrait frame — a photo shape, not a radius-scale value */
     --shape-blob: 52% 48% 55% 45% / 55% 48% 52% 45%;
+  }
+
+  /* Dark — the same brand at night: the paper's own hue (30°) as warm charcoal, the cards a
+     step lighter than the page, and the terracotta lifted to clay so it reads on dark. Every
+     light colour token has its counterpart here; the test fails if one goes missing. */
+  .dark {
+    /* Native controls, scrollbars and form fields follow the page, not the OS setting */
+    color-scheme: dark;
+
+    /* Surface — the surface rises: page, then card, then popover */
+    --background: 30 8% 10%;
+    --background-end: 28 9% 8%;
+    --foreground: 38 28% 90%;
+    --card: 30 8% 14%;
+    --card-foreground: 38 28% 90%;
+    --popover: 30 8% 17%;
+    --popover-foreground: 38 28% 90%;
+
+    /* Brand — the terracotta lifted from 30% to 62% lightness: a small terracotta link needs
+       4.5:1 on dark, and a filled button keeps dark text on the lighter clay. The accent flips
+       from a pale tint to a dark one, so anything that was accent-colored text on a dark surface
+       reads accent-foreground here (the closing band's handwritten line). */
+    --primary: 18 58% 62%;
+    --primary-foreground: 20 35% 10%;
+    --secondary: 202 24% 21%;
+    --secondary-foreground: 40 33% 95%;
+    --muted: 30 7% 19%;
+    /* 71%, not the 68% that clears 4.5:1 on its own: a placeholder is this at 70%, on a card */
+    --muted-foreground: 34 12% 71%;
+    --accent: 190 22% 20%;
+    --accent-foreground: 188 30% 84%;
+    --destructive: 0 62% 64%;
+    --destructive-foreground: 0 40% 10%;
+
+    /* LinkedIn rest-state mark and hover fill: ≥5.5:1 on dark cards and popovers; the
+       hover fill flips the icon to --background (6.9:1) */
+    --brand-linkedin: 212 100% 67.3%;
+
+    --border: 30 8% 23%;
+    --input: 30 8% 50%;
+    --ring: 18 58% 62%;
+
+    /* Shadows — the same offsets and blurs over a deeper warm black. They barely register on
+       charcoal: the lighter card and the hairline border do more of the separating. */
+    --shadow-soft: 0 1px 2px hsl(24 30% 3% / 0.4), 0 8px 24px -12px hsl(24 30% 3% / 0.5);
+    --shadow-card: 0 2px 4px hsl(24 30% 3% / 0.35), 0 16px 40px -20px hsl(24 30% 3% / 0.6);
+    --shadow-lift: 0 2px 4px hsl(24 30% 3% / 0.4), 0 20px 48px -20px hsl(24 30% 3% / 0.7);
+    --shadow-portrait: 0 24px 50px -24px hsl(24 30% 3% / 0.75);
+
+    /* Semantic skill-category tones — each hue kept: a dark tint under a light same-hue text.
+       Never gray, as in light. */
+    --tone-data-bg: 204 32% 19%;
+    --tone-data-fg: 204 55% 79%;
+    --tone-ai-bg: 262 26% 22%;
+    --tone-ai-fg: 262 55% 82%;
+    --tone-backend-bg: 160 26% 17%;
+    --tone-backend-fg: 160 38% 76%;
+    --tone-frontend-bg: 40 34% 18%;
+    --tone-frontend-fg: 40 58% 77%;
+    --tone-cloud-bg: 190 30% 18%;
+    --tone-cloud-fg: 190 42% 77%;
+    --tone-craft-bg: 350 26% 21%;
+    --tone-craft-fg: 350 55% 82%;
+    --tone-platform-bg: 36 14% 21%;
+    --tone-platform-fg: 36 24% 79%;
   }
 }
 
@@ -167,6 +239,46 @@
   ::-webkit-scrollbar-track {
     background: transparent;
   }
+
+  /*
+   * Transparent brand marks are authored for a white canvas. Keep the source assets intact and
+   * adapt only the marks that need it at night: black wordmarks become white, multicolour marks
+   * preserve their hue, and low-contrast gray marks get a small lift. Solid tiles (HackerRank,
+   * Linux Foundation) are intentionally untouched.
+   */
+  .dark img[src$="/morganstanley.svg"],
+  .dark img[src$="/tcs.svg"],
+  .dark img[src$="/medium.svg"],
+  .dark img[src$="/apachekafka.svg"],
+  .dark img[src$="/flask.svg"],
+  .dark img[src$="/gcs.svg"],
+  .dark img[src$="/googlebigquery.svg"],
+  .dark img[src$="/googledataproc.svg"],
+  .dark img[src$="/langchain.svg"],
+  .dark img[src$="/langgraph.svg"],
+  .dark img[src$="/milvus.svg"] {
+    filter: invert(1);
+  }
+
+  .dark img[src$="/aws.svg"],
+  .dark img[src$="/udacity.svg"],
+  .dark img[src$="/udemy.svg"],
+  .dark img[src$="/elasticsearch.svg"] {
+    filter: invert(1) hue-rotate(180deg);
+  }
+
+  .dark img[src$="/linkedin.svg"],
+  .dark img[src$="/databricks.png"],
+  .dark img[src$="/amazonredshift.svg"],
+  .dark img[src$="/amazons3.svg"],
+  .dark img[src$="/pydantic.svg"],
+  .dark img[src$="/python.svg"],
+  .dark img[src$="/scala.svg"],
+  .dark img[src$="/springboot.svg"],
+  .dark img[src$="/zs.svg"],
+  .dark img[src$="/nassau.png"] {
+    filter: brightness(1.5);
+  }
 }
 
 @layer utilities {
@@ -228,7 +340,21 @@
   }
 }
 
-/* Respect users who prefer reduced motion */
+/* A theme switch cross-fades instead of snapping. The class is on <html> only for the length of
+   the fade (src/lib/theme.ts), so it touches no other transition. It is not !important, so the
+   reduced-motion rule below still wins. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    fill 200ms ease,
+    stroke 200ms ease,
+    box-shadow 200ms ease,
+    filter 200ms ease;
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
