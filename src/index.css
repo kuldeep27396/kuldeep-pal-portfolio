@@ -43,6 +43,10 @@
 
     --radius: 0.75rem;
 
+    /* LinkedIn brand mark — the one per-network colour. Paired with a lifted blue in dark
+       (212 100% 67%, #58A6FF) so the glyph clears 3:1 on charcoal and its tint stays legible */
+    --brand-linkedin: 210 90% 40%;
+
     /* Shadows — always offset + soft blur; no zero-offset halos */
     --shadow-soft: 0 1px 2px hsl(212 30% 16% / 0.06), 0 8px 24px -12px hsl(212 30% 16% / 0.12);
     --shadow-card: 0 2px 4px hsl(212 30% 16% / 0.05), 0 16px 40px -20px hsl(212 30% 16% / 0.18);
@@ -106,6 +110,10 @@
     --accent-foreground: 188 30% 84%;
     --destructive: 0 62% 64%;
     --destructive-foreground: 0 40% 10%;
+
+    /* LinkedIn rest-state mark and hover fill: ≥5.5:1 on dark cards and popovers; the
+       hover fill flips the icon to --background (6.9:1) */
+    --brand-linkedin: 212 100% 67.3%;
 
     --border: 30 8% 23%;
     --input: 30 8% 50%;

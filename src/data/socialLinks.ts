@@ -22,9 +22,8 @@ export const socialLinks: SocialLink[] = [
     icon: Linkedin,
     href: "https://linkedin.com/in/kuldeep27396",
     label: "LinkedIn",
-    // #58A6FF keeps the LinkedIn mark ≥5.5:1 on dark cards and popovers; #0A66C2 alone is 2.5:1 there
-    colors:
-      "bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white dark:text-[#58A6FF] dark:hover:text-white",
+    // The brand token lifts in dark (5.5:1+ on dark surfaces); hover flips the icon to --background
+    colors: "bg-brand-linkedin/10 text-brand-linkedin hover:bg-brand-linkedin hover:text-background",
   },
   {
     icon: Github,

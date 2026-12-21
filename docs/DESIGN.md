@@ -41,6 +41,7 @@ When editing UI with an AI agent, paste this file (or point the agent at it) fir
 | `--border` | `32 24% 82%` | `30 8% 23%` | Hairlines and card outlines — decorative, so no contrast minimum |
 | `--input` | `28 12% 50%` | `30 8% 50%` | Form outlines and outline buttons: a field's border is its only edge, so it needs ≥3:1 on page and card (WCAG 1.4.11) |
 | `--ring` | = primary | = primary | Focus rings |
+| `--brand-linkedin` | `210 90% 40%` #0A66C2 | `212 100% 67.3%` #58A6FF | The LinkedIn mark and its hover fill — the one per-network brand colour; tint at `/10` |
 
 Light is the default. Dark mode is an explicit reader choice from the header or mobile menu,
 stored in `localStorage` under `theme` and mirrored across tabs. The `.dark` class is applied to
@@ -57,8 +58,9 @@ solid logo tiles remain unchanged.
 **Rules**
 - Body and placeholder text ≥ 4.5:1; large display text ≥ 3:1. On tinted surfaces, tint secondary
   text from that surface's hue — never reach for gray.
-- No color outside these tokens. Brand icons (e.g. LinkedIn) use `tone-*` tokens or the icon's
-  own glyph in `--foreground`/`--muted-foreground`, not raw hex.
+- No color outside these tokens. Brand icons (e.g. LinkedIn) use `tone-*` tokens, the LinkedIn
+  mark uses `--brand-linkedin`, or the icon's own glyph in `--foreground`/`--muted-foreground`;
+  never raw hex.
 - **No gradient text.** The headline is plain ink; emphasis comes from weight or size. (Until
   Dec 2026 "production systems" wore a terracotta-to-teal gradient: it broke over two lines and
   turned grey mid-phrase, and a coloured phrase in a headline is the commonest generated-page tell.)
