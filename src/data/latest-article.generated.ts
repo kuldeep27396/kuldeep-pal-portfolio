@@ -2,8 +2,8 @@
 import type { ArticleItem } from "./articles.generated";
 
 export const latestArticle: Pick<ArticleItem, "title" | "link" | "date" | "sourceLabel"> = {
-  "title": "Stop Treating AI Agents Like Magic. Start Treating Them Like Distributed Systems",
-  "link": "https://www.linkedin.com/pulse/stop-treating-ai-agents-like-magic-start-them-distributed-kuldeep-pal-olpfc",
-  "date": "Apr 13, 2026",
+  "title": "Your AI Agent Works. Your AI Product Won't. Here's Why.",
+  "link": "https://www.linkedin.com/pulse/your-ai-agent-works-product-wont-heres-why-kuldeep-pal-z6eqf",
+  "date": "Aug 2, 2026",
   "sourceLabel": "LinkedIn Newsletter"
 };

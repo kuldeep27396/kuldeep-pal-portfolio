@@ -8,6 +8,9 @@ const projectRoot = path.resolve(__dirname, "..");
 const outputFile = path.join(projectRoot, "src/data/articles.generated.ts");
 // The newest post alone, so the home page can link to it without loading the whole list
 const latestOutputFile = path.join(projectRoot, "src/data/latest-article.generated.ts");
+// LinkedIn publishes no feed for newsletters, so its editions are listed by hand here and
+// merged on every sync. Add a new edition to this file; nothing else needs to change.
+const linkedinEditionsFile = path.join(projectRoot, "scripts/linkedin-editions.json");
 
 const SOURCE_LINKS = {
   linkedin: "https://www.linkedin.com/newsletters/software-ai-engineering-6983848189787271168/",
@@ -220,6 +223,28 @@ const main = async () => {
     }
   }
 
+  // Curated LinkedIn editions always merge (newest first within the file); a feed, when
+  // configured, adds or refreshes entries on top of them.
+  try {
+    const editions = JSON.parse(await readFile(linkedinEditionsFile, "utf8"));
+    const curated = editions
+      .filter((item) => item.title && item.link)
+      .map((item) => ({
+        title: item.title,
+        source: "linkedin",
+        sourceLabel: "LinkedIn Newsletter",
+        date: item.date,
+        isoDate: item.isoDate,
+        description: summarize(item.description),
+        tags: item.tags ?? [],
+        link: item.link,
+        image: item.image,
+      }));
+    results.push(...curated);
+  } catch (error) {
+    errors.push(`LinkedIn editions file failed: ${error.message}`);
+  }
+
   if (LINKEDIN_NEWSLETTER_RSS_URL) {
     try {
       const linkedinXml = await fetchFeed(LINKEDIN_NEWSLETTER_RSS_URL);
@@ -228,7 +253,7 @@ const main = async () => {
       errors.push(`LinkedIn sync failed: ${error.message}`);
     }
   } else {
-    errors.push("LinkedIn sync skipped: set LINKEDIN_NEWSLETTER_RSS_URL to a generated RSS feed for the newsletter.");
+    errors.push("LinkedIn feed not configured; merged the curated editions in scripts/linkedin-editions.json.");
   }
 
   if (!results.length && !existingArticles.length) {
