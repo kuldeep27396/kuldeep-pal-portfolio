@@ -3,6 +3,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bot, X, Send, User, Sparkles, MessageCircleQuestion, Mic, Square, Loader2 } from "lucide-react";
 import { getChatResponse, transcribeAudio, UserFacingError } from "@/lib/groq";
+import { formatMessage } from "@/lib/markdown";
 import { Button } from "@/components/ui/button";
 import { EASE_OUT } from "@/lib/motion";
 
@@ -10,25 +11,6 @@ interface Message {
   role: "user" | "assistant";
   content: string;
 }
-
-// Escape HTML special characters to prevent XSS from untrusted model output
-const escapeHtml = (str: string): string =>
-  str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-
-// Simple markdown-to-html helper for better formatting (HTML-escapes input first)
-const formatMessage = (text: string) => {
-  const escaped = escapeHtml(text);
-  let formatted = escaped.replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-foreground">$1</strong>');
-  formatted = formatted.replace(/^\s*[-*]\s*(.*)/gm, '<li class="ml-4 list-disc my-1">$1</li>');
-  formatted = formatted.replace(/^### (.*)/gm, '<h3 class="text-sm font-semibold mt-3 mb-1 text-primary">$1</h3>');
-  formatted = formatted.replace(/\n/g, "<br />");
-  return formatted;
-};
 
 export const ChatAgent = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -195,6 +177,7 @@ export const ChatAgent = () => {
       <DialogPrimitive.Root
         open={isOpen}
         onOpenChange={(open) => {
+          setVoiceError("");
           if (!open) {
             captureSessionRef.current += 1;
             setIsRequestingMic(false);
@@ -262,7 +245,15 @@ export const ChatAgent = () => {
             <DialogPrimitive.Description className="sr-only">
               Ask questions about Kuldeep Pal’s experience, projects, and skills.
             </DialogPrimitive.Description>
-            <div ref={scrollRef} className="flex-1 space-y-5 overflow-y-auto p-5">
+            <div
+              ref={scrollRef}
+              role="log"
+              aria-live="polite"
+              aria-relevant="additions text"
+              aria-label="Chat messages"
+              tabIndex={0}
+              className="flex-1 space-y-5 overflow-y-auto p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            >
               {messages.map((msg, i) => (
                 <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
                   <div className={`flex max-w-[85%] gap-2.5 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
@@ -291,10 +282,11 @@ export const ChatAgent = () => {
                     <div className="mt-1 flex h-7 w-7 items-center justify-center rounded-lg bg-muted" aria-hidden="true">
                       <Sparkles className="h-3.5 w-3.5 text-primary" />
                     </div>
-                    <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-sm bg-muted/60 p-3.5" aria-label="Assistant is typing">
-                      <div className="h-1.5 w-1.5 animate-typing-dot rounded-full bg-primary [animation-delay:-0.3s]" />
-                      <div className="h-1.5 w-1.5 animate-typing-dot rounded-full bg-primary [animation-delay:-0.15s]" />
-                      <div className="h-1.5 w-1.5 animate-typing-dot rounded-full bg-primary" />
+                    <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-sm bg-muted/60 p-3.5">
+                      <span className="sr-only">Assistant is typing</span>
+                      <div aria-hidden="true" className="h-1.5 w-1.5 animate-typing-dot rounded-full bg-primary [animation-delay:-0.3s]" />
+                      <div aria-hidden="true" className="h-1.5 w-1.5 animate-typing-dot rounded-full bg-primary [animation-delay:-0.15s]" />
+                      <div aria-hidden="true" className="h-1.5 w-1.5 animate-typing-dot rounded-full bg-primary" />
                     </div>
                   </div>
                 </div>
