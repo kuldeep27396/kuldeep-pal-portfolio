@@ -43,6 +43,9 @@ const coverSrc = (article: ArticleItem) => {
    data file is rewritten by every sync; this map is the durable copy). A post that syncs
    later falls back to its raw tags, title-cased. */
 const TOPIC_TAGS: Record<string, string[]> = {
+  "https://www.linkedin.com/pulse/your-ai-agent-works-product-wont-heres-why-kuldeep-pal-z6eqf": ["AI Agents", "Backend", "System Design"],
+  "https://www.linkedin.com/pulse/pods-die-ips-change-so-how-does-kubernetes-keep-everything-pal-g5qmf": ["Kubernetes", "Distributed Systems", "Backend"],
+  "https://www.linkedin.com/pulse/cors-cross-origin-resource-sharing-kuldeep-pal-js4xc": ["Backend", "Security", "MCP"],
   "https://www.linkedin.com/pulse/stop-treating-ai-agents-like-magic-start-them-distributed-kuldeep-pal-olpfc": ["AI Agents", "System Design", "Distributed Systems"],
   "https://www.linkedin.com/pulse/why-standard-rag-fails-structured-documents-how-pageindex-kuldeep-pal-0ogoc": ["RAG", "LLMs", "AI"],
   "https://www.linkedin.com/pulse/write-ahead-logging-vs-replication-logs-commit-analysis-kuldeep-pal-njb3c": ["Databases", "Distributed Systems", "Backend"],

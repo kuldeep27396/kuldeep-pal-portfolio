@@ -24,16 +24,44 @@ export const highlightTags = [
   "AI",
   "AI Agents",
   "System Design",
+  "Kubernetes",
   "Distributed Systems",
   "RAG",
   "LLMs",
-  "Databases",
-  "MCP"
+  "Security"
 ] as const;
 
-export const lastUpdated = "2026-12-10T18:11:28.038Z";
+export const lastUpdated = "2026-12-21T15:34:24.363Z";
 
 export const articles: ArticleItem[] = [
+  {
+    "title": "Your AI Agent Works. Your AI Product Won't. Here's Why.",
+    "source": "linkedin",
+    "sourceLabel": "LinkedIn Newsletter",
+    "date": "Aug 2, 2026",
+    "isoDate": "2026-08-02T00:00:00.000Z",
+    "description": "Everyone's learning to prompt; almost no one's learning to scale what they prompt. The backend engineering system, not the model, decides whether an AI product ships.",
+    "tags": [
+      "AI Agents",
+      "Backend",
+      "System Design"
+    ],
+    "link": "https://www.linkedin.com/pulse/your-ai-agent-works-product-wont-heres-why-kuldeep-pal-z6eqf"
+  },
+  {
+    "title": "Pods Die, IPs Change — So How Does Kubernetes Keep Everything Talking?",
+    "source": "linkedin",
+    "sourceLabel": "LinkedIn Newsletter",
+    "date": "Jul 4, 2026",
+    "isoDate": "2026-07-04T00:00:00.000Z",
+    "description": "A plain-language walk through Services, ClusterIP, CoreDNS and EndpointSlices: how Kubernetes keeps traffic flowing when every Pod restart changes its IP.",
+    "tags": [
+      "Kubernetes",
+      "Distributed Systems",
+      "Backend"
+    ],
+    "link": "https://www.linkedin.com/pulse/pods-die-ips-change-so-how-does-kubernetes-keep-everything-pal-g5qmf"
+  },
   {
     "title": "Stop Treating AI Agents Like Magic. Start Treating Them Like Distributed Systems",
     "source": "linkedin",
@@ -52,16 +80,29 @@ export const articles: ArticleItem[] = [
     "title": "Why Standard RAG Fails on Structured Documents — And How PageIndex Fixes It",
     "source": "linkedin",
     "sourceLabel": "LinkedIn Newsletter",
-    "date": "Sep 21, 2025",
-    "isoDate": "2025-09-21T00:00:00.000Z",
+    "date": "Mar 7, 2026",
+    "isoDate": "2026-03-07T00:00:00.000Z",
     "description": "Standard RAG struggles with structured documents. Discover how PageIndex fixes retrieval issues and improves context relevance for LLMs.",
     "tags": [
       "RAG",
       "LLMs",
-      "AI",
-      "Data Engineering"
+      "AI"
     ],
     "link": "https://www.linkedin.com/pulse/why-standard-rag-fails-structured-documents-how-pageindex-kuldeep-pal-0ogoc"
+  },
+  {
+    "title": "CORS - Cross-Origin Resource Sharing",
+    "source": "linkedin",
+    "sourceLabel": "LinkedIn Newsletter",
+    "date": "Sep 21, 2025",
+    "isoDate": "2025-09-21T00:00:00.000Z",
+    "description": "Understanding Cross-Origin Resource Sharing through real debugging: why MCP servers hit CORS errors that Spring Boot APIs never seemed to.",
+    "tags": [
+      "Backend",
+      "Security",
+      "MCP"
+    ],
+    "link": "https://www.linkedin.com/pulse/cors-cross-origin-resource-sharing-kuldeep-pal-js4xc"
   },
   {
     "title": "Write-Ahead Logging vs Replication Logs vs Commit Logs: A Comprehensive Analysis",
