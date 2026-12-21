@@ -100,14 +100,23 @@ export const Hero = () => {
             right column across both rows. */}
         <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:grid-rows-[auto_auto] lg:items-center lg:gap-x-16 lg:gap-y-0">
           <motion.div {...enterOnMount} className="space-y-7">
-            <div className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-tone-backend-bg px-2.5 py-1.5 sm:gap-2 sm:px-3.5">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-tone-backend-fg" aria-hidden="true" />
-              {/* Each part stays whole, so a narrow screen wraps after the dot, never inside the
-                  employer's name. Below 380px the label steps down one size and fits on one line. */}
-              <span className="min-w-0 text-xs font-medium text-tone-backend-fg min-[380px]:text-[13px] sm:text-sm">
-                <span className="whitespace-nowrap">Senior Software Engineer ·</span>{" "}
-                <span className="whitespace-nowrap">Walmart Global Tech</span>
-              </span>
+            <div className="flex max-w-full flex-wrap items-center gap-2">
+              <div className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-tone-backend-bg px-2.5 py-1.5 sm:gap-2 sm:px-3.5">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-tone-backend-fg" aria-hidden="true" />
+                {/* Each part stays whole, so a narrow screen wraps after the dot, never inside the
+                    employer's name. Below 380px the label steps down one size and fits on one line. */}
+                <span className="min-w-0 text-xs font-medium text-tone-backend-fg min-[380px]:text-[13px] sm:text-sm">
+                  <span className="whitespace-nowrap">Senior Software Engineer ·</span>{" "}
+                  <span className="whitespace-nowrap">Walmart Global Tech</span>
+                </span>
+              </div>
+              {/* The one thing a recruiter arriving from LinkedIn should not have to look for. */}
+              <div className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-tone-ai-bg px-2.5 py-1.5 sm:gap-2 sm:px-3.5">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-tone-ai-fg" aria-hidden="true" />
+                <span className="min-w-0 text-xs font-medium text-tone-ai-fg min-[380px]:text-[13px] sm:text-sm">
+                  Open to senior backend &amp; AI engineering roles
+                </span>
+              </div>
             </div>
 
             <div>
