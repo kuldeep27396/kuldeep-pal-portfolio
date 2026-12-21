@@ -9,7 +9,7 @@ const Index = () => {
     <Layout flushTop>
       <PageMeta
         title="Kuldeep Pal | Senior Software Engineer"
-        description="Senior Software Engineer at Walmart Global Tech building backend systems, data platforms and AI systems in production: FastAPI, Spring Boot, Spark, Kafka."
+        description="Senior Software Engineer at Walmart Global Tech building backend systems, AI systems, and data platforms & infrastructure in production: FastAPI, Spring Boot, Pydantic AI, Kafka."
         path="/"
       />
       <Hero />

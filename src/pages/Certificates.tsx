@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Brain, Database, ExternalLink, Lightbulb, Medal, Server, Target, TrendingUp, Users, Zap, type LucideIcon } from "lucide-react";
+import { Brain, Database, ExternalLink, Lightbulb, Medal, Server, Target, TrendingUp, Trophy, Users, Zap, type LucideIcon } from "lucide-react";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { awards, certifications, domainOf, issuerLogo, type Certification, type CredentialDomain } from "@/data/certificates";
@@ -8,10 +8,11 @@ import { cn } from "@/lib/utils";
 
 /** Per-award icon + tone so the cards don't read as five clones. */
 const awardVisuals: Record<string, { icon: LucideIcon; tone: string }> = {
+  "Top 5 — Global Tech Hackathon": { icon: Trophy, tone: "bg-tone-cloud-bg text-tone-cloud-fg" },
   "Engineering Innovation Award": { icon: Lightbulb, tone: "bg-tone-ai-bg text-tone-ai-fg" },
   "Hackathon — 2× Bronze Medalist (Top 13%)": { icon: Medal, tone: "bg-tone-frontend-bg text-tone-frontend-fg" },
   "L3 to L4 Career Promotion": { icon: TrendingUp, tone: "bg-tone-backend-bg text-tone-backend-fg" },
-  "Bravo Award — Excellence in Execution": { icon: Zap, tone: "bg-tone-data-bg text-tone-data-fg" },
+  "2× Bravo Award — Excellence in Execution": { icon: Zap, tone: "bg-tone-data-bg text-tone-data-fg" },
   "Walmart Impact Award": { icon: Target, tone: "bg-tone-craft-bg text-tone-craft-fg" },
 };
 
@@ -65,8 +66,8 @@ const AwardCard = ({ award, className }: { award: Certification; className?: str
 /** Domain sections: fixed order, tones matched to Skills/bento. */
 const domainSections: Array<{ id: CredentialDomain; label: string; icon: LucideIcon; tone: string }> = [
   { id: "Backend", label: "Backend Engineering", icon: Server, tone: "bg-tone-backend-bg text-tone-backend-fg" },
-  { id: "Data", label: "Data Engineering", icon: Database, tone: "bg-tone-data-bg text-tone-data-fg" },
   { id: "AI & ML", label: "AI & Machine Learning", icon: Brain, tone: "bg-tone-ai-bg text-tone-ai-fg" },
+  { id: "Data", label: "Data Engineering", icon: Database, tone: "bg-tone-data-bg text-tone-data-fg" },
   { id: "Professional", label: "Professional & Craft", icon: Users, tone: "bg-tone-craft-bg text-tone-craft-fg" },
 ];
 

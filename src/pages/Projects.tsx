@@ -26,32 +26,36 @@ type Project = {
   year?: string;
 };
 
-/* Newest first. No project leads: the order is the only ranking, and it is the date. */
+/* Flagship backend & AI systems pinned first; remaining public projects newest first. */
 const projects: Project[] = [
-  {
-    title: "Real-Time E-Commerce Analytics",
-    tagline: "Clickstream events from Kafka to ClickHouse",
-    details: [
-      "Clickstream events stream from a generator API at about 10,000 JSON messages a second into Confluent Cloud Kafka.",
-      "Hands-on with Kafka topics, partitions, consumer groups and SASL_SSL security.",
-      "A Python stream consumer with batching and error handling writes every event into ClickHouse (MergeTree engine).",
-      "Stream processing is plain Python today — Apache Flink and Grafana dashboards are the next steps.",
-    ],
-    tech: ["Python", "Kafka", "ClickHouse"],
-    github: "https://github.com/kuldeep27396/RealTime-ECommerce-Analytics-Flink",
-    year: "2026",
-  },
   {
     title: "Nucleus",
     tagline: "Self-hosted enterprise AI search",
     details: [
       "A multi-tenant internal search engine that a company runs inside its own VPC, with PostgreSQL row-level security deciding what each person may see.",
       "Hybrid search: PostgreSQL full-text (tsvector) for exact matches and pgvector HNSW for semantic search, ranked together.",
-      "Brings its own LLM: requests route through an internal LiteLLM proxy, Ollama, Azure or OpenAI, so no third party retains data.",
+      "Brings its own LLM: requests route through an internal LLM gateway (LiteLLM proxy, Ollama, Azure or OpenAI), so no third party retains data.",
       "Answers must cite their documents, and every query is written to an append-only audit log.",
     ],
     tech: ["TypeScript", "PostgreSQL", "pgvector"],
     github: "https://github.com/kuldeep27396/nucleus-search-engine",
+    year: "2026",
+  },
+  {
+    title: "PR Review Agent",
+    tagline: "A GitHub App that reviews pull requests",
+    details: [
+      "A FastAPI service behind a GitHub App webhook: it verifies the webhook signature, fetches the pull request, analyses the diff and posts a review.",
+      "Analyses PR sections, generates architectural flowcharts, and responds in under 10 seconds with actionable fixes.",
+      "Diff-first review with an LLM provider layer for Groq and OpenAI, and fallback between providers.",
+      "Configured per repository in .pr_review_agent.toml: file filters, skipping trivial changes, inline comments on added lines only, and a cap on comment count.",
+      "Incremental reviews, idempotent delivery protection, filtering of generated files, and replies to review comments.",
+      "Runs with Docker, Railway, Render and GitHub Actions.",
+    ],
+    tech: ["Python", "FastAPI", "OpenAI"],
+    github: "https://github.com/kuldeep27396/pr-review-agent",
+    liveApp: "https://github.com/apps/staffreview",
+    liveLabel: "GitHub App",
     year: "2026",
   },
   {
@@ -67,6 +71,32 @@ const projects: Project[] = [
     year: "2026",
   },
   {
+    title: "AI Notification Router",
+    tagline: "WhatsApp notifications triaged by AI",
+    details: [
+      "Reads each incoming WhatsApp text, image poster or voice note (OCR and speech-to-text) and decides, per person, whether to notify now, digest for later or mute.",
+      "A cost-aware cascade: deterministic rules settle the clear cases, and an LLM agent reasons over the ambiguous remainder.",
+      "Guardrails against prompt injection in untrusted message content.",
+      "Designed top down, with HLD and LLD architecture documents and a build-from-scratch guide.",
+    ],
+    tech: ["Python", "OCR", "LLM agents"],
+    github: "https://github.com/kuldeep27396/ai-notification-router",
+    year: "2026",
+  },
+  {
+    title: "Real-Time E-Commerce Analytics",
+    tagline: "Clickstream events from Kafka to ClickHouse",
+    details: [
+      "Clickstream events stream from a generator API at about 10,000 JSON messages a second into Confluent Cloud Kafka.",
+      "Hands-on with Kafka topics, partitions, consumer groups and SASL_SSL security.",
+      "A Python stream consumer with batching and error handling writes every event into ClickHouse (MergeTree engine).",
+      "Stream processing is plain Python today — Apache Flink and Grafana dashboards are the next steps.",
+    ],
+    tech: ["Python", "Kafka", "ClickHouse"],
+    github: "https://github.com/kuldeep27396/RealTime-ECommerce-Analytics-Flink",
+    year: "2026",
+  },
+  {
     title: "StratCraft AI",
     tagline: "AI marketing strategies, as a SaaS",
     details: [
@@ -76,19 +106,6 @@ const projects: Project[] = [
     ],
     tech: ["FastAPI", "LangGraph", "Next.js"],
     github: "https://github.com/kuldeep27396/strat-craft-ai-service",
-    year: "2026",
-  },
-  {
-    title: "AI Notification Router",
-    tagline: "WhatsApp notifications triaged by AI",
-    details: [
-      "Reads each incoming WhatsApp text, image poster or voice note (OCR and speech-to-text) and decides, per person, whether to notify now, digest for later or mute.",
-      "A cost-aware cascade: deterministic rules settle the clear cases, and an LLM agent reasons over the ambiguous remainder.",
-      "Built with a defense against prompt injection in untrusted message content.",
-      "Designed top down, with HLD and LLD architecture documents and a build-from-scratch guide.",
-    ],
-    tech: ["Python", "OCR", "LLM agents"],
-    github: "https://github.com/kuldeep27396/ai-notification-router",
     year: "2026",
   },
   {
@@ -107,29 +124,13 @@ const projects: Project[] = [
     year: "2026",
   },
   {
-    title: "PR Review Agent",
-    tagline: "A GitHub App that reviews pull requests",
-    details: [
-      "A FastAPI service behind a GitHub App webhook: it verifies the signature, fetches the pull request, analyses the diff and posts a review.",
-      "Diff-first review with an LLM provider layer for Groq and OpenAI, and fallback between providers.",
-      "Configured per repository in .pr_review_agent.toml: file filters, skipping trivial changes, inline comments on added lines only, and a cap on comment count.",
-      "Incremental reviews, protection against duplicate delivery, filtering of generated files, and replies to review comments.",
-      "Runs with Docker, Railway, Render and GitHub Actions.",
-    ],
-    tech: ["Python", "FastAPI", "OpenAI"],
-    github: "https://github.com/kuldeep27396/pr-review-agent",
-    liveApp: "https://github.com/apps/staffreview",
-    liveLabel: "GitHub App",
-    year: "2026",
-  },
-  {
     title: "YouTube to Perplexity AI",
     tagline: "Perplexity summaries of YouTube videos",
     details: [
       "One click sends a YouTube video to Perplexity AI with a structured prompt, and the query submits itself.",
       "Returns summaries, key insights and actionable takeaways.",
       "Privacy first: no data collection, no tracking, nothing personal stored.",
-      "Published on the Chrome Web Store.",
+      "Published on the Chrome Web Store with 80+ installs and 82.56% user retention.",
     ],
     tech: ["Chrome extension", "JavaScript"],
     github: "https://github.com/kuldeep27396/youtube-summary-with-perplexity-extension",
@@ -315,7 +316,7 @@ const Projects = () => {
     <Layout>
       <PageMeta
         title="GitHub & Personal Projects"
-        description="Kuldeep Pal’s public projects, newest first: an enterprise AI search engine, a GitHub App that reviews pull requests, real-time streaming pipelines, a Chrome extension and more."
+        description="Kuldeep Pal’s public projects, flagship backend and AI systems first: an enterprise AI search engine, a GitHub App that reviews pull requests, a health-coordination monorepo, streaming pipelines and more."
         path="/projects"
       />
       <div className="px-4 sm:px-6">
@@ -323,7 +324,7 @@ const Projects = () => {
           <PageHeader
             backLink
             title="GitHub & Personal Projects"
-            lede="Public projects, newest first. Open a row for the details."
+            lede="Flagship backend & AI systems first, followed by remaining public projects newest first. Open a row for the details."
             action={
               <Button variant="outline" className="justify-center gap-2" asChild>
                 <a href={`https://github.com/${GITHUB_USER}`} target="_blank" rel="noopener noreferrer">

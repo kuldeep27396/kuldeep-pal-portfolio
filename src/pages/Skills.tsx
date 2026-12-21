@@ -39,51 +39,51 @@ const skillCategories = [
   {
     title: "Backend Engineering",
     icon: Server,
-    description: "Production backend delivery and service design.",
+    description: "Production backend delivery, APIs, and distributed reliability.",
     tone: "bg-tone-backend-bg text-tone-backend-fg",
-    skills: ["FastAPI", "Flask", "REST APIs", "Spring Boot", "System Design", "Authentication", "Secure File Flows", "Microservices"],
+    skills: ["FastAPI", "Spring Boot", "Flask", "REST APIs", "Microservices", "System Design", "Event-Driven Architecture", "Kafka", "Hazelcast", "Auth & RBAC"],
   },
   {
     title: "Programming",
     icon: Code2,
-    description: "Languages used across data, APIs, and platform work.",
+    description: "Languages used across backend, AI, and data platform work.",
     tone: "bg-tone-craft-bg text-tone-craft-fg",
     skills: ["Python", "SQL", "Java", "Scala", "Shell Scripting"],
   },
   {
-    title: "Data Engineering",
-    icon: Database,
-    description: "Core data platform and analytics engineering stack.",
-    tone: "bg-tone-data-bg text-tone-data-fg",
-    skills: ["PySpark", "Spark", "Kafka", "Airflow", "Data Lake", "Lakehouse", "Warehousing", "Data Modeling", "BigQuery", "Delta Lake", "Hadoop/Hive"],
+    title: "AI Engineering & Agents",
+    icon: Brain,
+    description: "Production LLM systems, agent harnesses, and eval-backed reliability.",
+    tone: "bg-tone-ai-bg text-tone-ai-fg",
+    skills: ["AI Agents", "Agent Harnesses", "Pydantic AI", "Evals (LLM-as-a-Judge)", "Guardrails", "Human-in-the-Loop", "Multi-Tenant MCP", "LangGraph", "RAG", "Agentic Workflow Patterns"],
   },
   {
-    title: "AI and Agents",
-    icon: Brain,
-    description: "Practical LLM systems and workflow orchestration.",
-    tone: "bg-tone-ai-bg text-tone-ai-fg",
-    skills: ["LLMs", "AI Agents", "RAG", "LangChain", "LangGraph", "FastMCP", "Prompt Engineering", "Pydantic"],
+    title: "Data Engineering & Infrastructure",
+    icon: Database,
+    description: "Streaming, lakehouse platforms, and batch data infrastructure.",
+    tone: "bg-tone-data-bg text-tone-data-fg",
+    skills: ["Kafka", "Spark", "PySpark", "Airflow", "Apache Iceberg", "Apache Hudi", "Delta Lake", "Lakehouse", "Data Modeling", "BigQuery"],
   },
   {
     title: "Cloud and Infra",
     icon: Cloud,
-    description: "Delivery and operations across managed cloud services.",
+    description: "Delivery and operations across AWS, GCP, and containers.",
     tone: "bg-tone-cloud-bg text-tone-cloud-fg",
-    skills: ["AWS", "GCP", "S3", "EMR", "Glue", "Dataproc", "GCS", "Docker", "Kubernetes", "Git", "CI/CD"],
+    skills: ["AWS", "GCP", "Docker", "Kubernetes", "CI/CD", "GitHub Actions", "Canary Releases", "Liquibase", "AWS Lambda", "S3", "GCS", "Git"],
   },
   {
     title: "Databases and Search",
     icon: Boxes,
-    description: "Storage and retrieval systems used in production work.",
+    description: "OLTP, analytical, vector, and search stores.",
     tone: "bg-tone-frontend-bg text-tone-frontend-fg",
-    skills: ["SQL Databases", "Redshift", "Elasticsearch", "Azure SQL", "Milvus"],
+    skills: ["PostgreSQL", "pgvector", "FAISS", "Elasticsearch", "Redshift", "Azure SQL", "Milvus"],
   },
   {
     title: "Platform Workflow",
     icon: Workflow,
-    description: "Cross-cutting practices around scale and reliability.",
+    description: "Observability, reliability, cost efficiency, and engineering craft.",
     tone: "bg-tone-platform-bg text-tone-platform-fg",
-    skills: ["Observability", "Data Quality", "Migration", "Orchestration", "Caching", "Signed URLs", "Platform Reliability"],
+    skills: ["Observability", "OpenTelemetry", "OpenObserve", "Security & AppSec", "FinOps", "Multi-Tenancy", "Idempotency", "Platform Reliability", "Technical Mentorship"],
   },
 ];
 
@@ -110,7 +110,7 @@ const Skills = () => {
     <Layout>
       <PageMeta
         title="Tech Stack & Focus Areas"
-        description="Kuldeep Pal’s tech stack and focus areas: backend engineering, programming, data engineering, AI and agents, cloud and infra, databases and platform workflow."
+        description="Kuldeep Pal’s tech stack and focus areas: backend engineering, AI engineering and agents, data engineering and infrastructure, cloud, databases, and platform workflow."
         path="/skills"
       />
       <div className="px-4 sm:px-6">
@@ -118,7 +118,7 @@ const Skills = () => {
           <PageHeader
             backLink
             title="Tech Stack & Focus Areas"
-            lede="The stack I reach for across backend services, data platforms, and AI agents."
+            lede="The stack I reach for across backend services, AI systems, and data platforms & infrastructure."
           />
 
           {/* The categories arrive whole; they never stagger */}

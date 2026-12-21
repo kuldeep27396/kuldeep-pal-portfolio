@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { MapPin, GraduationCap, FileCheck } from "lucide-react";
+import { MapPin, GraduationCap, FileCheck, ExternalLink } from "lucide-react";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { Card, TagPill, Reveal } from "@/components/primitives";
@@ -14,21 +14,21 @@ const experiences = [
     company: "Walmart Global Tech",
     logo: "/company-logos/walmart.svg",
     location: "Bengaluru, India",
-    role: "Senior Software Engineer — Backend, Data & AI",
+    role: "Senior Software Engineer — Backend, AI & Data",
     period: "Jun 2022 – Present",
     summary:
-      "Working across backend systems and AI — FastAPI services, Spring Boot integrations, streaming pipelines, platform ETL, AI agents, and secure large-file workflows built for production scale.",
-    tech: ["Spark", "Kafka", "PySpark", "BigQuery", "LangGraph", "LLMs", "FastAPI", "Spring Boot", "GCS"],
+      "Building production backend services, AI agent systems, and data infrastructure — FastAPI and Spring Boot microservices, auth/RBAC, multi-tenancy, distributed caching, and async workflows; Pydantic AI agents with evals, guardrails, and human-in-the-loop review; alongside Kafka/Spark pipelines, observability, and cloud cost optimization.",
+    tech: ["FastAPI", "Spring Boot", "Pydantic AI", "LangGraph", "Hazelcast", "Kafka", "Spark", "BigQuery", "GCS"],
   },
   {
     company: "ZS Associates",
     logo: "/company-logos/zs.svg",
     location: "Pune, India",
-    role: "Software Engineer\u00A02\u00A0— Data Eng & AI",
+    role: "Software Engineer\u00A02\u00A0— Backend, Data & AI",
     period: "Sep 2021 – Jun 2022",
     summary:
-      "Built backend services in Flask alongside analytics and warehouse pipelines for product use cases, with focus on Airflow orchestration, Spark optimization, data modeling, and AWS-based data engineering.",
-    tech: ["Flask", "Airflow", "Spark", "AWS", "Data Modeling", "Warehousing", "SQL"],
+      "Built core Flask backend APIs powering clinical trial analytics alongside Airflow warehouse pipelines, Spark optimization, data modeling, and entity resolution on AWS.",
+    tech: ["Flask", "Python", "Airflow", "Spark", "AWS", "Data Modeling", "SQL"],
   },
   {
     company: "Tata Consultancy Services",
@@ -41,8 +41,8 @@ const experiences = [
       { name: "Nassau Re", logo: "/company-logos/nassau.png" },
     ],
     summary:
-      "Delivered ETL, cloud migration, warehousing, and backend-integrated systems for enterprise clients on AWS — using AWS Glue, PySpark, SQL, and production data-quality patterns.",
-    tech: ["AWS Glue", "PySpark", "SQL", "Redshift", "Data Lake", "ETL"],
+      "Delivered ETL, cloud migration, data warehousing, and serverless automation for enterprise clients on AWS, alongside analytics and OCR pipelines.",
+    tech: ["AWS Glue", "Lambda", "Step Functions", "PySpark", "SQL", "Redshift"],
   },
 ];
 
@@ -51,7 +51,7 @@ const Experience = () => {
     <Layout>
       <PageMeta
         title="Work Experience"
-        description="Kuldeep Pal’s work experience: Senior Software Engineer at Walmart Global Tech, with earlier roles at ZS Associates and TCS, across backend services, data platforms and AI systems."
+        description="Kuldeep Pal’s work experience: Senior Software Engineer at Walmart Global Tech, with earlier roles at ZS Associates and TCS, across backend services, AI systems and data platforms."
         path="/experience"
       />
       <div className="px-4 sm:px-6">
@@ -59,7 +59,7 @@ const Experience = () => {
           <PageHeader
             backLink
             title="Work Experience"
-            lede="Experience across product companies and consulting environments, with a consistent focus on software engineering — backend services, data platforms, and increasing ownership in AI systems and production platform design."
+            lede="Experience across product companies and consulting environments, focused on software engineering — backend services, production AI systems, and data platforms & infrastructure."
           />
 
           <div className="relative">
@@ -141,7 +141,32 @@ const Experience = () => {
           </div>
 
           {/* Same left edge as the role cards above (they sit inside the timeline's pl-10) */}
-          <Reveal delay={0.1} className="mt-12 pl-10">
+          <Reveal delay={0.1} className="mt-12 space-y-6 pl-10">
+            <Card className="p-5 sm:p-7">
+              <div className="flex flex-wrap items-start gap-5">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tone-ai-bg text-tone-ai-fg">
+                  <GraduationCap className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-semibold sm:text-2xl">IIT Kharagpur</h2>
+                  <p className="mt-1 font-medium text-balance">Hands-on Approach to AI for Real-World Applications</p>
+                  <p className="tnum mt-1 text-sm text-muted-foreground">
+                    2026 – 2027 · 6-month certificate program with capstone · Sponsored by Walmart
+                  </p>
+                  <a
+                    href="https://www.tcsion.com/hub/iit-kgp-certificate-program/hands-on-approach-to-ai/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="-my-1 mt-2 inline-flex items-center gap-1.5 py-3 text-sm font-medium text-primary hover:underline"
+                  >
+                    View Program
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span className="sr-only">(opens in new tab)</span>
+                  </a>
+                </div>
+              </div>
+            </Card>
+
             <Card className="p-5 sm:p-7">
               <div className="flex flex-wrap items-start gap-5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tone-frontend-bg text-tone-frontend-fg">

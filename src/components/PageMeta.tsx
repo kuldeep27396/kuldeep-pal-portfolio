@@ -4,7 +4,7 @@ import { useEffect } from "react";
 const SITE_NAME = "Kuldeep Pal";
 const SITE_URL = "https://kuldeep-pal.in";
 const DEFAULT_DESCRIPTION =
-  "Senior Software Engineer building production software across backend systems, data platforms, and AI.";
+  "Senior Software Engineer building production software across backend systems, AI systems, and data platforms & infrastructure.";
 const DEFAULT_OG_IMAGE = "/og.png";
 
 /**
