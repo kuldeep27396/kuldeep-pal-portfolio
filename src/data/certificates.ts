@@ -71,7 +71,6 @@ const certificationGroups: Array<{ year: string; items: Certification[] }> = [
         issued: "2026",
         note: "2026 – 2027 (In progress) · 6-month certificate program with capstone · Sponsored by Walmart",
         skills: ["AI/ML", "Agents", "LLMs"],
-        credentialUrl: "https://www.tcsion.com/hub/iit-kgp-certificate-program/hands-on-approach-to-ai/",
       },
       {
         title: "Programming with Generative AI",

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { MapPin, GraduationCap, FileCheck, ExternalLink } from "lucide-react";
+import { MapPin, GraduationCap, FileCheck } from "lucide-react";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { Card, TagPill, Reveal } from "@/components/primitives";
@@ -9,6 +9,66 @@ import { revealSection } from "@/lib/motion";
 // are joined with no-break spaces (U+00A0), so the balance cannot split "Engineer 2" or leave
 // "AI" alone on the last line. The longer Walmart title keeps its dash free: glued, it would
 // take three lines on a 320px screen.
+/** Semantic pastel tones from docs/DESIGN.md §2 — every pair stays ≥4.5:1 in light and dark mode. */
+const TONE = {
+  backend: "bg-tone-backend-bg text-tone-backend-fg",
+  ai: "bg-tone-ai-bg text-tone-ai-fg",
+  data: "bg-tone-data-bg text-tone-data-fg",
+  cloud: "bg-tone-cloud-bg text-tone-cloud-fg",
+  craft: "bg-tone-craft-bg text-tone-craft-fg",
+  platform: "bg-tone-platform-bg text-tone-platform-fg",
+} as const;
+
+const skillTone: Record<string, string> = {
+  // Backend
+  FastAPI: TONE.backend,
+  "Spring Boot": TONE.backend,
+  Flask: TONE.backend,
+  "REST APIs": TONE.backend,
+  Microservices: TONE.backend,
+  "System Design": TONE.backend,
+  Hazelcast: TONE.backend,
+  "Auth & RBAC": TONE.backend,
+  "Multi-Tenancy": TONE.backend,
+  // AI
+  "Pydantic AI": TONE.ai,
+  "AI Agents": TONE.ai,
+  RAG: TONE.ai,
+  Evals: TONE.ai,
+  Guardrails: TONE.ai,
+  "Multi-Tenant MCP": TONE.ai,
+  LangGraph: TONE.ai,
+  // Data
+  Kafka: TONE.data,
+  Spark: TONE.data,
+  "Spark SQL": TONE.data,
+  PySpark: TONE.data,
+  Airflow: TONE.data,
+  BigQuery: TONE.data,
+  PostgreSQL: TONE.data,
+  Redshift: TONE.data,
+  "Data Lake": TONE.data,
+  Warehousing: TONE.data,
+  "Data Modeling": TONE.data,
+  "Entity Resolution": TONE.data,
+  ETL: TONE.data,
+  SQL: TONE.data,
+  "Data Quality": TONE.data,
+  // Cloud & Infra
+  Kubernetes: TONE.cloud,
+  "AWS Glue": TONE.cloud,
+  Lambda: TONE.cloud,
+  "Step Functions": TONE.cloud,
+  Athena: TONE.cloud,
+  "AWS EMR": TONE.cloud,
+  "Cloud Migration": TONE.cloud,
+  // Languages & Craft
+  Python: TONE.craft,
+  // Platform & Ops
+  OpenObserve: TONE.platform,
+  FinOps: TONE.platform,
+};
+
 const experiences = [
   {
     company: "Walmart Global Tech",
@@ -18,7 +78,12 @@ const experiences = [
     period: "Jun 2022 – Present",
     summary:
       "Building production backend services, AI agent systems, and data infrastructure — FastAPI and Spring Boot microservices, auth/RBAC, multi-tenancy, distributed caching, and async workflows; Pydantic AI agents with evals, guardrails, and human-in-the-loop review; alongside Kafka/Spark pipelines, observability, and cloud cost optimization.",
-    tech: ["FastAPI", "Spring Boot", "Pydantic AI", "LangGraph", "Hazelcast", "Kafka", "Spark", "BigQuery", "GCS"],
+    tech: [
+      "FastAPI", "Spring Boot", "REST APIs", "Microservices", "System Design", "Hazelcast",
+      "Auth & RBAC", "Multi-Tenancy", "Pydantic AI", "AI Agents", "RAG", "Evals",
+      "Guardrails", "Multi-Tenant MCP", "LangGraph", "Kafka", "Spark", "BigQuery",
+      "PostgreSQL", "Kubernetes", "OpenObserve", "FinOps",
+    ],
   },
   {
     company: "ZS Associates",
@@ -28,7 +93,10 @@ const experiences = [
     period: "Sep 2021 – Jun 2022",
     summary:
       "Built core Flask backend APIs powering clinical trial analytics alongside Airflow warehouse pipelines, Spark optimization, data modeling, and entity resolution on AWS.",
-    tech: ["Flask", "Python", "Airflow", "Spark", "AWS", "Data Modeling", "SQL"],
+    tech: [
+      "Flask", "Python", "REST APIs", "System Design", "Airflow", "Spark",
+      "Spark SQL", "Entity Resolution", "Data Modeling", "Warehousing", "AWS EMR", "SQL",
+    ],
   },
   {
     company: "Tata Consultancy Services",
@@ -38,11 +106,14 @@ const experiences = [
     period: "Sep 2018 – Sep 2021",
     clients: [
       { name: "Morgan Stanley", logo: "/company-logos/morganstanley.svg", wordmark: true },
-      { name: "Nassau Re", logo: "/company-logos/nassau.png" },
+      { name: "Nassau Re", logo: "/company-logos/nassau.png", wordmark: true },
     ],
     summary:
       "Delivered ETL, cloud migration, data warehousing, and serverless automation for enterprise clients on AWS, alongside analytics and OCR pipelines.",
-    tech: ["AWS Glue", "Lambda", "Step Functions", "PySpark", "SQL", "Redshift"],
+    tech: [
+      "AWS Glue", "Lambda", "Step Functions", "Athena", "Redshift", "Data Lake",
+      "ETL", "PySpark", "Python", "SQL", "Data Quality", "Cloud Migration",
+    ],
   },
 ];
 
@@ -100,12 +171,12 @@ const Experience = () => {
                       <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-sm text-muted-foreground">
                         <span>Clients:</span>
                         {exp.clients.map((client) =>
-                          client.wordmark ? (
+                          client.wordmark && client.logo ? (
                             // Wordmark logos speak their own name — render at
                             // readable width, no adjacent text
                             <span
                               key={client.name}
-                              className="inline-flex items-center rounded-full bg-muted px-3 py-1.5"
+                              className="inline-flex h-7 items-center rounded-full bg-muted px-3"
                             >
                               <img
                                 src={client.logo}
@@ -117,21 +188,25 @@ const Experience = () => {
                           ) : (
                             <span
                               key={client.name}
-                              className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1"
+                              className="inline-flex h-7 items-center gap-1.5 rounded-full bg-muted px-3"
                             >
-                              <img src={client.logo} alt="" className="h-4 w-4 object-contain" loading="lazy" />
+                              {client.logo ? (
+                                <img src={client.logo} alt="" className="h-4 w-4 object-contain" loading="lazy" />
+                              ) : null}
                               <span className="text-xs font-medium text-foreground">{client.name}</span>
                             </span>
                           ),
                         )}
                       </p>
                     ) : null}
-                    <p className="mt-4 text-measure text-sm leading-relaxed text-muted-foreground md:text-base">
+                    <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
                       {exp.summary}
                     </p>
                     <div className="mt-5 flex flex-wrap gap-2">
                       {exp.tech.map((item) => (
-                        <TagPill key={item}>{item}</TagPill>
+                        <TagPill key={item} className={skillTone[item]}>
+                          {item}
+                        </TagPill>
                       ))}
                     </div>
                   </Card>
@@ -153,16 +228,6 @@ const Experience = () => {
                   <p className="tnum mt-1 text-sm text-muted-foreground">
                     2026 – 2027 (In progress) · 6-month certificate program with capstone · Sponsored by Walmart
                   </p>
-                  <a
-                    href="https://www.tcsion.com/hub/iit-kgp-certificate-program/hands-on-approach-to-ai/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="-my-1 mt-2 inline-flex items-center gap-1.5 py-3 text-sm font-medium text-primary hover:underline"
-                  >
-                    View Program
-                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="sr-only">(opens in new tab)</span>
-                  </a>
                 </div>
               </div>
             </Card>
