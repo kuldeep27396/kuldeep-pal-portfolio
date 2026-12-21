@@ -31,6 +31,12 @@ const skillLogos: Record<string, string> = {
   "Azure SQL": "/skill-logos/microsoftazure.svg",
   Elasticsearch: "/skill-logos/elasticsearch.svg",
   Milvus: "/skill-logos/milvus.svg",
+  PostgreSQL: "/skill-logos/postgresql.svg",
+  "GitHub Actions": "/skill-logos/githubactions.svg",
+  OpenTelemetry: "/skill-logos/opentelemetry.svg",
+  "Apache Iceberg": "/skill-logos/apacheiceberg.svg",
+  "Apache Hudi": "/skill-logos/apachehudi.png",
+  "AWS Lambda": "/skill-logos/awslambda.svg",
 };
 
 const skillCategories = [
@@ -39,7 +45,7 @@ const skillCategories = [
     icon: Server,
     description: "Production backend delivery, APIs, and distributed reliability.",
     tone: "bg-tone-backend-bg text-tone-backend-fg",
-    skills: ["FastAPI", "Spring Boot", "Flask", "REST APIs", "Microservices", "System Design", "Event-Driven Architecture", "Kafka", "Hazelcast", "Auth & RBAC"],
+    skills: ["FastAPI", "Spring Boot", "Flask", "REST APIs", "Microservices", "System Design", "Event-Driven", "Kafka", "Hazelcast", "Auth & RBAC"],
   },
   {
     title: "Programming",
@@ -53,7 +59,7 @@ const skillCategories = [
     icon: Brain,
     description: "Production LLM systems, agent harnesses, and eval-backed reliability.",
     tone: "bg-tone-ai-bg text-tone-ai-fg",
-    skills: ["AI Agents", "Agent Harnesses", "Pydantic AI", "Evals (LLM-as-a-Judge)", "Guardrails", "Human-in-the-Loop", "Multi-Tenant MCP", "LangGraph", "RAG", "Agentic Workflow Patterns"],
+    skills: ["AI Agents", "Agent Harnesses", "Pydantic AI", "Evals (LLM-as-a-Judge)", "Guardrails", "Human-in-the-Loop", "Multi-Tenant MCP", "LangGraph", "RAG", "Agent Workflows"],
   },
   {
     title: "Data Platforms & Infrastructure",
