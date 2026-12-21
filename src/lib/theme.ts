@@ -31,6 +31,8 @@ const applyTheme = (theme: Theme, animate: boolean) => {
   }
 
   root.classList.toggle("dark", theme === "dark");
+  // The inline pre-paint script sets this before the CSS loads; keep it in step on every switch.
+  root.style.colorScheme = theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[theme]);
 };
 

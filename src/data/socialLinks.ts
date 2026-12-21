@@ -22,7 +22,9 @@ export const socialLinks: SocialLink[] = [
     icon: Linkedin,
     href: "https://linkedin.com/in/kuldeep27396",
     label: "LinkedIn",
-    colors: "bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white",
+    // #58A6FF keeps the LinkedIn mark ≥5.5:1 on dark cards and popovers; #0A66C2 alone is 2.5:1 there
+    colors:
+      "bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white dark:text-[#58A6FF] dark:hover:text-white",
   },
   {
     icon: Github,
@@ -35,7 +37,8 @@ export const socialLinks: SocialLink[] = [
     href: "/articles",
     label: "Blogs",
     internal: true,
-    colors: "bg-tone-backend-bg text-tone-backend-fg hover:bg-tone-backend-fg hover:text-white",
+    // Swapping the pair keeps hover readable in both themes (white on the dark tone is 1.6:1)
+    colors: "bg-tone-backend-bg text-tone-backend-fg hover:bg-tone-backend-fg hover:text-tone-backend-bg",
   },
   {
     icon: XIcon,

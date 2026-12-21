@@ -33,18 +33,21 @@
     <meta name="twitter:image" content="https://kuldeep-pal.in/og.png" />
 
     <meta name="theme-color" content="#f6f3ec" />
-    <!-- Apply an explicit dark choice before the app bundle and its CSS arrive, so a returning
-         reader never sees a light frame flash. Light remains the default when nothing is stored. -->
+    <!-- Apply the stored choice before the app bundle and its CSS arrive, so a returning
+         reader never sees a light frame flash and native controls match the page. Light
+         remains the default when nothing is stored or storage is unavailable. -->
     <script>
       (() => {
+        let theme = "light";
         try {
-          if (window.localStorage.getItem("theme") === "dark") {
-            document.documentElement.classList.add("dark");
-            document.documentElement.style.colorScheme = "dark";
-            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#1c1a18");
-          }
+          if (window.localStorage.getItem("theme") === "dark") theme = "dark";
         } catch {
           // Storage can be unavailable in private browsing; the app still starts in light mode.
+        }
+        document.documentElement.style.colorScheme = theme;
+        if (theme === "dark") {
+          document.documentElement.classList.add("dark");
+          document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#1c1a18");
         }
       })();
     </script>

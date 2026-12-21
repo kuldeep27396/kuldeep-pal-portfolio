@@ -139,7 +139,9 @@ const esbuild = path.join(root, "node_modules", ".bin", process.platform === "wi
 /** A page with `stored` in localStorage. Everything the store touches is recorded here. */
 const installPage = (stored, { refuseStorage = false } = {}) => {
   const data = new Map(stored === undefined ? [] : [["theme", stored]]);
-  const page = { classes: new Set(), meta: null, timers: [], handlers: {}, writes: [] };
+  // A stored dark choice is also set inline by index.html's pre-paint script
+  const style = stored === "dark" ? { colorScheme: "dark" } : {};
+  const page = { classes: new Set(), style, meta: null, timers: [], handlers: {}, writes: [] };
   const storage = {
     getItem: (key) => {
       if (refuseStorage) throw new Error("SecurityError");
@@ -155,6 +157,7 @@ const installPage = (stored, { refuseStorage = false } = {}) => {
   Object.defineProperty(globalThis, "document", {
     value: {
       documentElement: {
+        style,
         classList: {
           add: (...names) => names.forEach((name) => page.classes.add(name)),
           remove: (...names) => names.forEach((name) => page.classes.delete(name)),
@@ -196,6 +199,7 @@ test("theme store: light when nothing is stored, and nothing is written or anima
   assert.equal(store.get(), "light");
   assert.equal(page.classes.has("dark"), false);
   assert.equal(page.classes.has("theme-switching"), false);
+  assert.equal(page.style.colorScheme, "light");
   assert.deepEqual(page.writes, []);
   assert.equal(page.meta.content, "#f6f3ec");
 });
@@ -204,8 +208,19 @@ test("theme store: a stored choice is the theme, asserted on the page as the app
   const { page, store, THEME_COLOR } = await loadTheme("dark");
   assert.equal(store.get(), "dark");
   assert.equal(page.classes.has("dark"), true, "html carries the dark class without a toggle click");
+  assert.equal(page.style.colorScheme, "dark");
   assert.equal(page.meta.content, THEME_COLOR.dark);
   assert.equal(page.timers.length, 0, "loading never animates a switch");
+});
+
+test("theme store: switching from the pre-paint dark setting back to light clears the native color scheme", async () => {
+  const { page, store, THEME_COLOR } = await loadTheme("dark");
+  assert.equal(page.style.colorScheme, "dark");
+
+  store.set("light");
+  assert.equal(page.classes.has("dark"), false);
+  assert.equal(page.style.colorScheme, "light", "the inline pre-paint value must not outlive dark mode");
+  assert.equal(page.meta.content, THEME_COLOR.light);
 });
 
 test("theme store: an unknown stored value falls back to light", async () => {
@@ -222,6 +237,7 @@ test("theme store: set() switches the page, keeps the choice, recolours the brow
   store.set("dark");
   assert.equal(store.get(), "dark");
   assert.equal(page.classes.has("dark"), true);
+  assert.equal(page.style.colorScheme, "dark");
   assert.equal(page.meta.content, THEME_COLOR.dark);
   assert.deepEqual(page.writes, [[KEY, "dark"]]);
 
@@ -264,12 +280,14 @@ test("theme store: another tab's choice is followed; other storage events are no
   onStorage[0]({ key: "theme", newValue: "dark" });
   assert.equal(store.get(), "dark");
   assert.equal(page.classes.has("dark"), true);
+  assert.equal(page.style.colorScheme, "dark");
 
   onStorage[0]({ key: "something-else", newValue: "dark" });
   assert.equal(store.get(), "dark");
 
   onStorage[0]({ key: "theme", newValue: null });
   assert.equal(store.get(), "light", "a cleared key is light");
+  assert.equal(page.style.colorScheme, "light");
 });
 
 test("theme store: refused storage (private mode) still switches, for this visit only", async () => {

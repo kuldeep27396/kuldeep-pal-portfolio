@@ -34,21 +34,22 @@ const BrandMark = () => (
 const ThemeToggle = ({ showLabel = false, className }: { showLabel?: boolean; className?: string }) => {
   const theme = useSyncExternalStore(themeStore.subscribe, themeStore.get, () => "light" as const);
   const isDark = theme === "dark";
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
 
   return (
     <Button
       type="button"
       variant="ghost"
       size={showLabel ? "default" : "icon"}
-      className={cn(showLabel && "w-full justify-between", className)}
+      className={cn(showLabel && "w-full justify-between", "aria-pressed:bg-accent aria-pressed:text-accent-foreground", className)}
       onClick={themeStore.toggle}
-      aria-label={label}
+      // A toggle keeps one accessible name and reports its state through aria-pressed;
+      // the tooltip describes the action the click will take.
+      aria-label="Dark mode"
       aria-pressed={isDark}
-      title={label}
+      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
       {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
-      {showLabel ? <span aria-hidden="true">{isDark ? "Light mode" : "Dark mode"}</span> : null}
+      {showLabel ? <span aria-hidden="true">Dark mode</span> : null}
     </Button>
   );
 };

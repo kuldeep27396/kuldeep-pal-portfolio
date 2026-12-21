@@ -9,6 +9,9 @@
  */
 @layer base {
   :root {
+    /* Native controls, scrollbars and form fields follow the selected theme, not the OS */
+    color-scheme: light;
+
     /* Surface — warm paper, white cards (60-30-10: background/secondary/primary) */
     --background: 36 37% 96%;
     --background-end: 38 30% 93%;
@@ -331,7 +334,7 @@
 
 /* A theme switch cross-fades instead of snapping. The class is on <html> only for the length of
    the fade (src/lib/theme.ts), so it touches no other transition. It is not !important, so the
-   reduced-motion rule above still wins. */
+   reduced-motion rule below still wins. */
 html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {

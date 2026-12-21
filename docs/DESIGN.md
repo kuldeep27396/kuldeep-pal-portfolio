@@ -300,7 +300,7 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
 - [ ] Every interactive element has a visible `:focus-visible` ring (global default in index.css)
 - [ ] The skip link moves focus into `<main>` (`tabIndex={-1}`)
 - [ ] Icon-only controls have `aria-label`
-- [ ] Theme toggle has an action label, `aria-pressed`, a 44px target, and is present in desktop and mobile navigation
+- [ ] Theme toggle is labelled "Dark mode" with `aria-pressed`, a 44px target, and is present in desktop and mobile navigation
 - [ ] Mobile menu: `aria-expanded` + `aria-controls`; Radix Sheet for focus trapping
 - [ ] Modals/tooltips use Radix primitives with dialog semantics and Escape-to-close
 - [ ] Tap targets ≥ 44×44px (WCAG 2.2 §2.5.8 asks 24px; phones deserve 44)
