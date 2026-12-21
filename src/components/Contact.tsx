@@ -53,7 +53,7 @@ export const Contact = () => {
           <h2 className="text-2xl font-semibold sm:text-3xl">Get in Touch</h2>
           <p className="mt-3 text-muted-foreground text-measure">
             For opportunities, collaboration, or technical conversations around backend engineering, AI systems,
-            and data platforms &amp; infrastructure, send a message here.
+            and data engineering platforms &amp; infra, send a message here.
           </p>
         </motion.div>
 
@@ -68,7 +68,7 @@ export const Contact = () => {
             <div className="mt-5 space-y-3">
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Best for senior software engineering roles across backend systems, AI engineering,
-                and data platforms &amp; infrastructure.
+                and data engineering platforms &amp; infra.
               </p>
               <p className="text-sm leading-relaxed text-muted-foreground">
                 Messages are submitted directly through the form. Your message, name, and email are sent

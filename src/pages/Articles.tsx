@@ -325,7 +325,7 @@ const Articles = () => {
     <Layout>
       <PageMeta
         title="Blogs"
-        description="What Kuldeep Pal writes about backend systems, AI agents, and data platforms & infrastructure, from the LinkedIn newsletter, Medium and Substack."
+        description="What Kuldeep Pal writes about backend systems, AI agents, and data engineering platforms & infra, from the LinkedIn newsletter, Medium and Substack."
         path="/articles"
       />
       <div className="px-4 sm:px-6">
@@ -333,7 +333,7 @@ const Articles = () => {
           <PageHeader
             backLink
             title="Blogs"
-            lede={`What I write about backend systems, AI agents, and data platforms & infrastructure — ${posts.length} posts, newest first. Open a row for the summary.`}
+            lede={`What I write about backend systems, AI agents, and data engineering platforms & infra — ${posts.length} posts, newest first. Open a row for the summary.`}
             action={
               <Button className="justify-center gap-2" asChild>
                 <a href={SUBSCRIBE_URL} target="_blank" rel="noopener noreferrer">

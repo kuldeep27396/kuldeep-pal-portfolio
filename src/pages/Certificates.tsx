@@ -67,7 +67,7 @@ const AwardCard = ({ award, className }: { award: Certification; className?: str
 const domainSections: Array<{ id: CredentialDomain; label: string; icon: LucideIcon; tone: string }> = [
   { id: "Backend", label: "Backend Engineering", icon: Server, tone: "bg-tone-backend-bg text-tone-backend-fg" },
   { id: "AI & ML", label: "AI & Machine Learning", icon: Brain, tone: "bg-tone-ai-bg text-tone-ai-fg" },
-  { id: "Data", label: "Data Platforms & Infrastructure", icon: Database, tone: "bg-tone-data-bg text-tone-data-fg" },
+  { id: "Data", label: "Data Engineering Platforms & Infra", icon: Database, tone: "bg-tone-data-bg text-tone-data-fg" },
   { id: "Professional", label: "Professional & Craft", icon: Users, tone: "bg-tone-craft-bg text-tone-craft-fg" },
 ];
 
