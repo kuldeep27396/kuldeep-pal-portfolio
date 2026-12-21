@@ -10,6 +10,40 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
+# Search assistants and AI crawlers are welcome: everything public here may be read and cited.
+User-agent: Applebot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# The resume page is unlisted (also served with X-Robots-Tag: noindex).
 User-agent: *
 Allow: /
 Disallow: /resume
+
+Sitemap: https://www.kuldeep-pal.in/sitemap.xml
