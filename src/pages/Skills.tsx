@@ -12,7 +12,6 @@ const skillLogos: Record<string, string> = {
   Kafka: "/skill-logos/apachekafka.svg",
   Airflow: "/skill-logos/apacheairflow.svg",
   BigQuery: "/skill-logos/googlebigquery.svg",
-  LangChain: "/skill-logos/langchain.svg",
   LangGraph: "/skill-logos/langgraph.svg",
   FastAPI: "/skill-logos/fastapi.svg",
   "Spring Boot": "/skill-logos/springboot.svg",
@@ -25,10 +24,9 @@ const skillLogos: Record<string, string> = {
   Kubernetes: "/skill-logos/kubernetes.svg",
   Git: "/skill-logos/git.svg",
   Flask: "/skill-logos/flask.svg",
-  Pydantic: "/skill-logos/pydantic.svg",
+  "Pydantic AI": "/skill-logos/pydantic.svg",
   AWS: "/company-logos/aws.svg",
   S3: "/skill-logos/amazons3.svg",
-  Dataproc: "/skill-logos/googledataproc.svg",
   Redshift: "/skill-logos/amazonredshift.svg",
   "Azure SQL": "/skill-logos/microsoftazure.svg",
   Elasticsearch: "/skill-logos/elasticsearch.svg",
@@ -58,7 +56,7 @@ const skillCategories = [
     skills: ["AI Agents", "Agent Harnesses", "Pydantic AI", "Evals (LLM-as-a-Judge)", "Guardrails", "Human-in-the-Loop", "Multi-Tenant MCP", "LangGraph", "RAG", "Agentic Workflow Patterns"],
   },
   {
-    title: "Data Engineering & Infrastructure",
+    title: "Data Platforms & Infrastructure",
     icon: Database,
     description: "Streaming, lakehouse platforms, and batch data infrastructure.",
     tone: "bg-tone-data-bg text-tone-data-fg",
@@ -110,7 +108,7 @@ const Skills = () => {
     <Layout>
       <PageMeta
         title="Tech Stack & Focus Areas"
-        description="Kuldeep Pal’s tech stack and focus areas: backend engineering, AI engineering and agents, data engineering and infrastructure, cloud, databases, and platform workflow."
+        description="Kuldeep Pal’s tech stack: backend engineering, AI engineering & agents, data platforms & infrastructure, cloud, databases, and platform workflow."
         path="/skills"
       />
       <div className="px-4 sm:px-6">

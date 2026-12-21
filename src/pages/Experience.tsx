@@ -51,7 +51,7 @@ const Experience = () => {
     <Layout>
       <PageMeta
         title="Work Experience"
-        description="Kuldeep Pal’s work experience: Senior Software Engineer at Walmart Global Tech, with earlier roles at ZS Associates and TCS, across backend services, AI systems and data platforms."
+        description="Kuldeep Pal’s work experience: Senior Software Engineer at Walmart Global Tech, with earlier backend, AI and data roles at ZS Associates and TCS."
         path="/experience"
       />
       <div className="px-4 sm:px-6">
@@ -151,7 +151,7 @@ const Experience = () => {
                   <h2 className="text-xl font-semibold sm:text-2xl">IIT Kharagpur</h2>
                   <p className="mt-1 font-medium text-balance">Hands-on Approach to AI for Real-World Applications</p>
                   <p className="tnum mt-1 text-sm text-muted-foreground">
-                    2026 – 2027 · 6-month certificate program with capstone · Sponsored by Walmart
+                    2026 – 2027 (In progress) · 6-month certificate program with capstone · Sponsored by Walmart
                   </p>
                   <a
                     href="https://www.tcsion.com/hub/iit-kgp-certificate-program/hands-on-approach-to-ai/"

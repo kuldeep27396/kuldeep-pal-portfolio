@@ -16,7 +16,7 @@ const highlights = [
       "agent harnesses, Pydantic AI, evals & guardrails, MCP, and RAG platforms built for production",
   },
   {
-    title: "Data engineering & infrastructure",
+    title: "Data platforms & infrastructure",
     detail:
       "streaming & batch pipelines, lakehouse & warehousing, cloud infra (AWS/GCP, Kubernetes), and FinOps",
   },

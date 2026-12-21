@@ -22,7 +22,7 @@ type Project = {
   /** Where it can be used or read, when that is not the source */
   liveApp?: string;
   liveLabel?: string;
-  /** Year of the last push on GitHub. The table is newest first, and says so. */
+  /** Year of the last push on GitHub. Flagship backend & AI projects lead; the rest are newest first. */
   year?: string;
 };
 
@@ -130,7 +130,7 @@ const projects: Project[] = [
       "One click sends a YouTube video to Perplexity AI with a structured prompt, and the query submits itself.",
       "Returns summaries, key insights and actionable takeaways.",
       "Privacy first: no data collection, no tracking, nothing personal stored.",
-      "Published on the Chrome Web Store with 80+ installs and 82.56% user retention.",
+      "Published on the Chrome Web Store with 80+ installs and ~83% user retention.",
     ],
     tech: ["Chrome extension", "JavaScript"],
     github: "https://github.com/kuldeep27396/youtube-summary-with-perplexity-extension",
@@ -316,7 +316,7 @@ const Projects = () => {
     <Layout>
       <PageMeta
         title="GitHub & Personal Projects"
-        description="Kuldeep Pal’s public projects, flagship backend and AI systems first: an enterprise AI search engine, a GitHub App that reviews pull requests, a health-coordination monorepo, streaming pipelines and more."
+        description="Kuldeep Pal’s public projects: a self-hosted enterprise AI search engine, a GitHub App that reviews pull requests, real-time pipelines and more."
         path="/projects"
       />
       <div className="px-4 sm:px-6">
