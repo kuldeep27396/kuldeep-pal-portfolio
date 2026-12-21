@@ -8,8 +8,8 @@ const Index = () => {
   return (
     <Layout flushTop>
       <PageMeta
-        title="Kuldeep Pal | Senior Software Engineer"
-        description="Senior Software Engineer at Walmart Global Tech building backend systems, AI agents and data engineering platforms: FastAPI, Spring Boot, Pydantic AI, Kafka."
+        title="Senior Software Engineer — Backend, AI & Data"
+        description="Kuldeep Pal — Senior Software Engineer (Backend, AI & Data) at Walmart Global Tech, Bengaluru. FastAPI, Spring Boot, Pydantic AI, Kafka. Open to senior roles."
         path="/"
       />
       <Hero />

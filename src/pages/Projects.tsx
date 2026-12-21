@@ -324,7 +324,7 @@ const Projects = () => {
   return (
     <Layout>
       <PageMeta
-        title="GitHub & Personal Projects"
+        title="Backend, AI & Data Engineering Projects"
         description="Kuldeep Pal’s public projects: a self-hosted enterprise AI search engine, a GitHub App that reviews pull requests, real-time pipelines and more."
         path="/projects"
       />
