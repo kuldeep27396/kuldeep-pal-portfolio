@@ -18,6 +18,56 @@ const EXTENSIONS: Record<string, string> = {
   "audio/webm": "webm",
 };
 
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 6;
+const rateLimitStore = new Map<string, number[]>();
+
+function isSameOriginRequest(req: VercelRequest): boolean {
+  const forwardedHost = req.headers["x-forwarded-host"];
+  const hostHeader = (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) ?? req.headers.host;
+  const host = (Array.isArray(hostHeader) ? hostHeader[0] : hostHeader)?.split(",")[0]?.trim().toLowerCase();
+  if (!host) return false;
+
+  const originHeader = req.headers.origin ?? req.headers.referer;
+  const origin = Array.isArray(originHeader) ? originHeader[0] : originHeader;
+  if (!origin) return false;
+
+  try {
+    return new URL(origin).host.toLowerCase() === host;
+  } catch {
+    return false;
+  }
+}
+
+function enforceRateLimit(req: VercelRequest, res: VercelResponse): boolean {
+  const now = Date.now();
+  const cutoff = now - RATE_LIMIT_WINDOW_MS;
+  const forwarded = req.headers["x-forwarded-for"];
+  const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded;
+  const key = raw?.split(",")[0]?.trim() || req.socket?.remoteAddress || "unknown";
+
+  if (rateLimitStore.size > 5000) {
+    for (const [bucketKey, timestamps] of rateLimitStore) {
+      const active = timestamps.filter((t) => t > cutoff);
+      if (active.length === 0) rateLimitStore.delete(bucketKey);
+      else rateLimitStore.set(bucketKey, active);
+    }
+  }
+
+  const active = (rateLimitStore.get(key) ?? []).filter((t) => t > cutoff);
+  if (active.length >= RATE_LIMIT_MAX_REQUESTS) {
+    const retryAfter = Math.max(1, Math.ceil((active[0] + RATE_LIMIT_WINDOW_MS - now) / 1000));
+    rateLimitStore.set(key, active);
+    res.setHeader("Retry-After", String(retryAfter));
+    res.status(429).json({ error: "Too many requests. Please try again later." });
+    return false;
+  }
+
+  active.push(now);
+  rateLimitStore.set(key, active);
+  return true;
+}
+
 function badRequest(res: VercelResponse, error: string) {
   res.status(400).json({ error });
 }
@@ -27,6 +77,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.status(405).json({ error: "Method not allowed" });
     return;
   }
+  if (!isSameOriginRequest(req)) {
+    res.status(403).json({ error: "Forbidden" });
+    return;
+  }
+  if (!enforceRateLimit(req, res)) return;
 
   const apiKey = process.env.GROQ_API_KEY;
   if (!apiKey) {

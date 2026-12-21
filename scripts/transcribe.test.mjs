@@ -54,13 +54,21 @@ function response() {
   };
 }
 
-async function invokeHandler(body) {
+let ipCounter = 0;
+
+async function invokeHandler(body, headerOverrides = {}) {
   const handler = await loadHandler();
   const res = response();
   await handler(
     {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        host: "www.kuldeep-pal.in",
+        origin: "https://www.kuldeep-pal.in",
+        "x-forwarded-for": `203.0.113.${++ipCounter}`,
+        ...headerOverrides,
+      },
       body,
     },
     res,
@@ -161,4 +169,49 @@ test("transcription handler returns 502 when Groq fails", async () => {
 
   assert.equal(res.statusCode, 502);
   assert.deepEqual(res.body, { error: "Voice transcription is unavailable right now." });
+});
+
+test("transcription handler rejects cross-origin and origin-less requests", async () => {
+  let fetchCalls = 0;
+  const mockFetch = async () => {
+    fetchCalls += 1;
+    return new Response("{}", { status: 200 });
+  };
+  const body = {
+    audio: Buffer.from("fake audio").toString("base64"),
+    mimeType: "audio/webm",
+  };
+
+  const crossOrigin = await withFetchMock(mockFetch, () =>
+    invokeHandler(body, { origin: "https://evil.example" }),
+  );
+  assert.equal(crossOrigin.statusCode, 403);
+  assert.deepEqual(crossOrigin.body, { error: "Forbidden" });
+
+  const noOrigin = await withFetchMock(mockFetch, () =>
+    invokeHandler(body, { origin: "", referer: "" }),
+  );
+  assert.equal(noOrigin.statusCode, 403);
+  assert.equal(fetchCalls, 0);
+});
+
+test("transcription handler rate limits repeated requests per IP", async () => {
+  const mockFetch = async () =>
+    new Response(JSON.stringify({ text: "ok" }), {
+      status: 200,
+      headers: { "Content-Type": "application/json" },
+    });
+  const body = {
+    audio: Buffer.from("fake audio").toString("base64"),
+    mimeType: "audio/webm",
+  };
+  const headers = { "x-forwarded-for": "198.51.100.77" };
+
+  let lastResponse;
+  for (let i = 0; i < 7; i += 1) {
+    lastResponse = await withFetchMock(mockFetch, () => invokeHandler(body, headers));
+  }
+
+  assert.equal(lastResponse.statusCode, 429);
+  assert.ok(Number(lastResponse.headers["Retry-After"]) >= 1);
 });
