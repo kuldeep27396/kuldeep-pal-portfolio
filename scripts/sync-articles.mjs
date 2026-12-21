@@ -151,7 +151,7 @@ const fetchFeed = async (url) => {
 };
 
 const buildHighlightTags = (articles) => {
-  const priority = ["LinkedIn Newsletter", "Medium", "Backend", "AI", "Data Engineering"];
+  const priority = ["LinkedIn Newsletter", "Medium", "Data Engineering", "Backend", "AI"];
   const dynamicTags = Array.from(
     new Set(
       articles

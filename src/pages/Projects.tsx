@@ -46,7 +46,7 @@ const projects: Project[] = [
     tagline: "A GitHub App that reviews pull requests",
     details: [
       "A FastAPI service behind a GitHub App webhook: it verifies the webhook signature, fetches the pull request, analyses the diff and posts a review.",
-      "Analyses PR sections, generates architectural flowcharts, and responds in under 10 seconds with actionable fixes.",
+      "Maps each review to a GitHub verdict — approve, comment or request changes — with an AI-generated summary and a suggested test plan.",
       "Diff-first review with an LLM provider layer for Groq and OpenAI, and fallback between providers.",
       "Configured per repository in .pr_review_agent.toml: file filters, skipping trivial changes, inline comments on added lines only, and a cap on comment count.",
       "Incremental reviews, idempotent delivery protection, filtering of generated files, and replies to review comments.",
