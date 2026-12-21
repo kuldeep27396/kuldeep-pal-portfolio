@@ -60,35 +60,48 @@ function sanitizeMessages(input: unknown): ChatMessage[] | null {
 }
 
 async function resolveContent(messages: ChatMessage[], apiKey: string, model: string): Promise<string> {
-  const response = await fetch(GROQ_CHAT_URL, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json",
-    },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    body: JSON.stringify({
-      model,
-      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-      temperature: 0.6,
-      max_tokens: 500,
-    }),
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-  if (response.status === 429) {
-    throw new ChatRateLimitError(response.headers.get("retry-after") ?? undefined);
-  }
-  if (!response.ok) {
-    console.warn(`[chat] Groq returned ${response.status}`);
-    throw new Error(`Groq returned ${response.status}`);
-  }
+  try {
+    const response = await fetch(GROQ_CHAT_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+        temperature: 0.6,
+        max_tokens: 500,
+      }),
+    });
 
-  const result = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string } }>;
-  };
-  const content = result.choices?.[0]?.message?.content;
-  if (!content) throw new Error("Groq returned an empty response");
-  return content;
+    if (response.status === 429) {
+      throw new ChatRateLimitError(response.headers.get("retry-after") ?? undefined);
+    }
+    if (!response.ok) {
+      let detail = "";
+      try {
+        detail = (await response.text()).replace(/\s+/g, " ").trim().slice(0, 300);
+      } catch {
+        // Ignore unreadable error bodies; the status code is still logged.
+      }
+      console.warn(`[chat] Groq returned ${response.status}${detail ? `: ${detail}` : ""}`);
+      throw new Error(`Groq returned ${response.status}`);
+    }
+
+    const result = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const content = result.choices?.[0]?.message?.content;
+    if (!content) throw new Error("Groq returned an empty response");
+    return content;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {

@@ -22,6 +22,7 @@ npm run dev          # site on http://localhost:8080 + chat proxy
 To run them separately (for example `npx vite --port 5173`), start `npm run dev:proxy` in another
 terminal; it auto-loads `.env.local`. Vite proxies `/api` → `http://localhost:8787` (see
 `vite.config.ts`). Without the proxy running, everything works except the chat assistant.
+Both processes honor `CHAT_PROXY_PORT` from `.env.local` or the shell if you need another port.
 
 > The local proxy is a simplified emulation of `api/chat.ts`. The deployed function is the
 > source of truth for the system prompt and model fallback.

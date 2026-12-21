@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bot, X, Send, User, Sparkles, MessageCircleQuestion, Mic, Square, Loader2 } from "lucide-react";
-import { getChatResponse, transcribeAudio } from "@/lib/groq";
+import { getChatResponse, transcribeAudio, UserFacingError } from "@/lib/groq";
 import { Button } from "@/components/ui/button";
 import { EASE_OUT } from "@/lib/motion";
 
@@ -42,11 +42,13 @@ export const ChatAgent = () => {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [isRequestingMic, setIsRequestingMic] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [voiceError, setVoiceError] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const captureSessionRef = useRef(0);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -55,7 +57,7 @@ export const ChatAgent = () => {
   }, [messages, isLoading]);
 
   const handleSend = async () => {
-    if (!input.trim() || isLoading || isRecording || isTranscribing) return;
+    if (!input.trim() || isLoading || isRecording || isTranscribing || isRequestingMic) return;
 
     const userMessage: Message = { role: "user", content: input };
     setMessages((prev) => [...prev, userMessage]);
@@ -67,9 +69,10 @@ export const ChatAgent = () => {
       setMessages((prev) => [...prev, { role: "assistant", content: response }]);
     } catch (error) {
       const message =
-        error instanceof Error && error.message
+        error instanceof UserFacingError
           ? error.message
           : "The assistant is unavailable right now — please try again in a moment.";
+      if (!(error instanceof UserFacingError)) console.error("[chat] request failed", error);
       setMessages((prev) => [
         ...prev,
         {
@@ -88,11 +91,12 @@ export const ChatAgent = () => {
       const text = await transcribeAudio(audio);
       setInput((current) => (current.trim() ? `${current.trim()} ${text}` : text));
     } catch (error) {
-      setVoiceError(
-        error instanceof Error && error.message
+      const message =
+        error instanceof UserFacingError
           ? error.message
-          : "Voice transcription is unavailable right now.",
-      );
+          : "Voice transcription is unavailable right now.";
+      if (!(error instanceof UserFacingError)) console.error("[voice] transcription failed", error);
+      setVoiceError(message);
     } finally {
       setIsTranscribing(false);
     }
@@ -110,9 +114,29 @@ export const ChatAgent = () => {
       setVoiceError("Voice input is not supported in this browser.");
       return;
     }
+    if (isRequestingMic || recorderRef.current) return;
+
+    const session = ++captureSessionRef.current;
+    setIsRequestingMic(true);
+
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      if (session === captureSessionRef.current) {
+        setIsRequestingMic(false);
+        setVoiceError("Microphone access was denied or unavailable.");
+      }
+      return;
+    }
+
+    // The chat may have closed while the permission prompt was pending.
+    if (session !== captureSessionRef.current) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
       const supportedType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) =>
         MediaRecorder.isTypeSupported(type),
@@ -128,6 +152,8 @@ export const ChatAgent = () => {
         recorderRef.current = null;
         streamRef.current = null;
         setIsRecording(false);
+        setIsRequestingMic(false);
+        if (session !== captureSessionRef.current) return;
         const audio = new Blob(chunks, { type: recorder.mimeType || supportedType || "audio/webm" });
         if (audio.size > 0) void transcribeRecording(audio);
         else setVoiceError("No audio was recorded.");
@@ -135,18 +161,32 @@ export const ChatAgent = () => {
 
       recorderRef.current = recorder;
       recorder.start();
+      setIsRequestingMic(false);
       setIsRecording(true);
     } catch {
-      streamRef.current?.getTracks().forEach((track) => track.stop());
+      stream.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
-      setVoiceError("Microphone access was denied or unavailable.");
+      recorderRef.current = null;
+      if (session === captureSessionRef.current) {
+        setIsRequestingMic(false);
+        setVoiceError("Microphone access was denied or unavailable.");
+      }
     }
   };
 
   useEffect(
     () => () => {
-      if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+      captureSessionRef.current += 1;
+      const recorder = recorderRef.current;
+      if (recorder) {
+        recorder.ondataavailable = null;
+        recorder.onstop = null;
+        if (recorder.state !== "inactive") recorder.stop();
+        recorder.stream.getTracks().forEach((track) => track.stop());
+      }
       streamRef.current?.getTracks().forEach((track) => track.stop());
+      recorderRef.current = null;
+      streamRef.current = null;
     },
     [],
   );
@@ -156,7 +196,11 @@ export const ChatAgent = () => {
       <DialogPrimitive.Root
         open={isOpen}
         onOpenChange={(open) => {
-          if (!open) stopRecording();
+          if (!open) {
+            captureSessionRef.current += 1;
+            setIsRequestingMic(false);
+            stopRecording();
+          }
           setIsOpen(open);
         }}
       >
@@ -284,7 +328,7 @@ export const ChatAgent = () => {
                 />
                 <button
                   type="button"
-                  disabled={isLoading || isTranscribing}
+                  disabled={isLoading || isTranscribing || isRequestingMic}
                   aria-label={isRecording ? "Stop recording" : "Start voice input"}
                   aria-pressed={isRecording}
                   title={isRecording ? "Stop recording" : "Speak your question"}
@@ -293,8 +337,8 @@ export const ChatAgent = () => {
                     isRecording ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
-                  {isTranscribing ? (
-                    <Loader2 className="h-4 w-4" aria-hidden="true" />
+                  {isTranscribing || isRequestingMic ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                   ) : isRecording ? (
                     <Square className="h-4 w-4" aria-hidden="true" />
                   ) : (
@@ -304,7 +348,7 @@ export const ChatAgent = () => {
                 {/* 44×44, whatever the input's height */}
                 <button
                   type="submit"
-                  disabled={!input.trim() || isLoading || isRecording || isTranscribing}
+                  disabled={!input.trim() || isLoading || isRecording || isTranscribing || isRequestingMic}
                   aria-label="Send message"
                   className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-40"
                 >

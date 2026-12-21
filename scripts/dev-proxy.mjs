@@ -19,13 +19,13 @@ try {
   // no .env.local — the key check below reports it
 }
 
-const PORT = process.env.PORT ?? 8787;
+const PORT = Number(process.env.CHAT_PROXY_PORT) || 8787;
 const API_KEY = process.env.GROQ_API_KEY;
 const CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
 const TRANSCRIBE_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
 const CHAT_MODEL = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
 const TRANSCRIBE_MODEL = process.env.GROQ_TRANSCRIPTION_MODEL?.trim() || "whisper-large-v3-turbo";
-const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
+const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
 
 const SYSTEM_PROMPT =
   "You are the AI assistant on Kuldeep Pal's portfolio. You are not Kuldeep; never claim to be him and refer to him in the third person. " +
@@ -126,7 +126,7 @@ const handleTranscription = async (req, res) => {
 
   const audio = Buffer.from(body.audio, "base64");
   if (!audio.length || audio.length > MAX_AUDIO_BYTES) {
-    json(res, 400, { error: "Audio must be smaller than 10 MB" });
+    json(res, 400, { error: "Audio must be smaller than 3 MB" });
     return;
   }
 
@@ -140,7 +140,7 @@ const handleTranscription = async (req, res) => {
       method: "POST",
       headers: { Authorization: `Bearer ${API_KEY}` },
       body: form,
-      signal: AbortSignal.timeout(30_000),
+      signal: AbortSignal.timeout(25_000),
     });
     if (upstream.status === 429) {
       const retryAfter = upstream.headers.get("retry-after");

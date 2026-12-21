@@ -2,7 +2,11 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 
 const GROQ_TRANSCRIPTION_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
 const DEFAULT_MODEL = "whisper-large-v3-turbo";
-const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
+// Vercel caps function request bodies at 4.5 MB by default. Base64 adds ~33%,
+// so keep raw audio at 3 MiB to keep the JSON payload under that limit.
+const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
+// Leave headroom under the 30s maxDuration in vercel.json for the response.
+const REQUEST_TIMEOUT_MS = 25_000;
 
 const EXTENSIONS: Record<string, string> = {
   "audio/flac": "flac",
@@ -52,7 +56,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return;
   }
   if (!audio.length || audio.length > MAX_AUDIO_BYTES) {
-    badRequest(res, "Audio must be smaller than 10 MB");
+    badRequest(res, "Audio must be smaller than 3 MB");
     return;
   }
 
@@ -61,12 +65,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   form.append("model", process.env.GROQ_TRANSCRIPTION_MODEL?.trim() || DEFAULT_MODEL);
   form.append("response_format", "json");
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
   try {
     const response = await fetch(GROQ_TRANSCRIPTION_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}` },
       body: form,
-      signal: AbortSignal.timeout(30_000),
+      signal: controller.signal,
     });
 
     if (response.status === 429) {
@@ -76,7 +83,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return;
     }
     if (!response.ok) {
-      console.warn(`[transcribe] Groq returned ${response.status}`);
+      let detail = "";
+      try {
+        detail = (await response.text()).replace(/\s+/g, " ").trim().slice(0, 300);
+      } catch {
+        // Ignore unreadable error bodies; the status code is still logged.
+      }
+      console.warn(`[transcribe] Groq returned ${response.status}${detail ? `: ${detail}` : ""}`);
       res.status(502).json({ error: "Voice transcription is unavailable right now." });
       return;
     }
@@ -90,5 +103,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   } catch (error) {
     console.warn("[transcribe] Groq request failed", error instanceof Error ? error.name : "unknown error");
     res.status(502).json({ error: "Voice transcription is unavailable right now." });
+  } finally {
+    clearTimeout(timeout);
   }
 }

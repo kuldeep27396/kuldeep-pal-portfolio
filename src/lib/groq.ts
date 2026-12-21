@@ -3,15 +3,22 @@ export interface ChatMessage {
   content: string;
 }
 
-const responseError = async (response: Response, fallback: string): Promise<Error> => {
-  try {
-    const result = (await response.json()) as { error?: string };
-    if (result.error) return new Error(result.error);
-  } catch {
-    // Use the fallback when the response is not JSON.
+/** Error with a message that is safe to show directly to a visitor. */
+export class UserFacingError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "UserFacingError";
   }
-  return new Error(fallback);
-};
+}
+
+const CHAT_UNAVAILABLE = "The assistant is unavailable right now. Please try again in a moment.";
+const CHAT_RATE_LIMITED = "The assistant is temporarily rate-limited. Please try again later.";
+const TRANSCRIBE_UNAVAILABLE = "Voice transcription is unavailable right now.";
+const TRANSCRIBE_RATE_LIMITED = "Voice transcription is temporarily rate-limited. Please try again.";
+const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
+
+const responseError = (response: Response, fallback: string, rateLimited: string): UserFacingError =>
+  new UserFacingError(response.status === 429 ? rateLimited : fallback);
 
 /**
  * Calls the server-side Groq chat proxy. The Groq key never reaches the browser.
@@ -24,11 +31,11 @@ export const getChatResponse = async (messages: ChatMessage[]): Promise<string> 
   });
 
   if (!response.ok) {
-    throw await responseError(response, "The assistant is unavailable right now. Please try again later.");
+    throw responseError(response, CHAT_UNAVAILABLE, CHAT_RATE_LIMITED);
   }
 
   const result = (await response.json()) as { content?: string };
-  if (!result.content) throw new Error("The assistant returned an empty response.");
+  if (!result.content) throw new UserFacingError("The assistant returned an empty response.");
   return result.content;
 };
 
@@ -45,6 +52,10 @@ const toBase64 = (buffer: ArrayBuffer): string => {
  * Sends a browser recording to the server-side Groq Whisper proxy.
  */
 export const transcribeAudio = async (audio: Blob): Promise<string> => {
+  if (audio.size > MAX_AUDIO_BYTES) {
+    throw new UserFacingError("That recording is too large. Please record a shorter message and try again.");
+  }
+
   const response = await fetch("/api/transcribe", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -55,10 +66,10 @@ export const transcribeAudio = async (audio: Blob): Promise<string> => {
   });
 
   if (!response.ok) {
-    throw await responseError(response, "Voice transcription is unavailable right now.");
+    throw responseError(response, TRANSCRIBE_UNAVAILABLE, TRANSCRIBE_RATE_LIMITED);
   }
 
   const result = (await response.json()) as { text?: string };
-  if (!result.text) throw new Error("No speech was detected.");
+  if (!result.text) throw new UserFacingError("No speech was detected. Please try again.");
   return result.text;
 };
