@@ -246,7 +246,7 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   the raw sync tags (Medium writes kebab-case vendor names and typos); the curation lives in
   the page, keyed by the article's link so article syncs cannot overwrite it, and a post not
   yet curated falls back to its raw tags, title-cased. The source is still said — in the row's
-  mark, the Read link's label, and the open row (date · source). The open row shows the cover
+  mark, the Read link's label, and the open row (source). The open row shows the cover
   at reading size beside the summary and the curated tags as pills. Terracotta is for the Read
   link. A cover fills its 16:9 frame only when it has the pixels for it: a banner or a logo is
   shown whole (cropping one cuts it mid-wordmark), and an image under 480px wide is shown at

@@ -16,11 +16,11 @@ Kuldeep is a Senior Software Engineer at Walmart Global Tech, working primarily 
 
 Career history:
 - Walmart Global Tech (June 2022 – Present): Senior Software Engineer — Backend, AI & Data. Building production backend services, AI agent systems, and data infrastructure — FastAPI and Spring Boot microservices, auth/RBAC, multi-tenancy, distributed caching, and async workflows; Pydantic AI agents with evals, guardrails, and human-in-the-loop review; alongside Kafka/Spark pipelines, observability, and cloud cost optimization.
-- ZS Associates (Sept 2021 – June 2022): Software Engineer 2 — Backend, Data & AI. Built core Flask backend APIs powering clinical trial analytics alongside Airflow warehouse pipelines, Spark optimization, data modeling, and entity resolution on AWS.
+- ZS Associates (Sept 2021 – June 2022): Software Engineer 2 — Backend, AI & Data. Built core Flask backend APIs powering clinical trial analytics alongside Airflow warehouse pipelines, Spark optimization, data modeling, and entity resolution on AWS.
 - Tata Consultancy Services (Sept 2018 – Sept 2021): Software Engineer (Data Eng & Cloud). Delivered ETL, cloud migration, data warehousing, and serverless automation for enterprise clients (Morgan Stanley, Nassau Re) on AWS, alongside analytics and OCR pipelines.
 
 Education & AI credentials:
-- IIT Kharagpur: Hands-on Approach to AI for Real-World Applications (2026 – 2027, 6-month certificate program with capstone, Sponsored by Walmart, in progress).
+- IIT Kharagpur: Hands-on Approach to AI for Real-World Applications (2026 – 2027, 6-month certificate program with capstone, in progress, sponsored by Walmart).
 - Shri Vaishnav Institute of Technology and Science: B.E. (Honours) in Computer Science Engineering (2014 – 2018); GATE CSE 2020 90th percentile.
 - Additional AI certifications: Programming with Generative AI (IIT Guwahati, Coursera), Best-In-Class: GenAI Accelerator Program (Global Tech Academy / upGrad, Coursera), LangGraph (LangChain).
 

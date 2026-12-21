@@ -292,7 +292,7 @@ const BlogRow = ({
       {/* The open row: the cover at a size it can be seen (where there is one), the summary, the tags */}
       <div id={panelId} hidden={!open} className="pb-5 pl-[3.75rem] pr-4 pt-1 lg:pl-16">
         <p className="tnum text-xs font-medium text-muted-foreground">
-          {article.date} · {article.sourceLabel}
+          {article.sourceLabel}
         </p>
         <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-start">
           {src ? (

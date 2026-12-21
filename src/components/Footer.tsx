@@ -68,7 +68,7 @@ export const Footer = ({ closingCta = true }: { closingCta?: boolean }) => {
         </div>
       ) : null}
 
-      <div className="border-t border-border/70 px-4 py-10 sm:px-6">
+      <div className="border-t border-border/70 px-4 py-10 pb-24 sm:px-6 sm:py-10">
         <div className="mx-auto w-full max-w-6xl">
           {isHome ? (
             <blockquote className="mb-8 border-b border-border/50 pb-8 text-center">

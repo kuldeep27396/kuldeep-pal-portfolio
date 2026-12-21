@@ -34,7 +34,7 @@ const projects: Project[] = [
     details: [
       "A multi-tenant internal search engine that a company runs inside its own VPC, with PostgreSQL row-level security deciding what each person may see.",
       "Hybrid search: PostgreSQL full-text (tsvector) for exact matches and pgvector HNSW for semantic search, ranked together.",
-      "Brings its own LLM: requests route through an internal LLM gateway (LiteLLM proxy, Ollama, Azure or OpenAI), so no third party retains data.",
+      "Brings its own LLM: requests route through an internal LLM gateway (LiteLLM proxy, Ollama, Azure or OpenAI) — retention stays under your own provider and account settings.",
       "Answers must cite their documents, and every query is written to an append-only audit log.",
     ],
     tech: ["TypeScript", "PostgreSQL", "pgvector"],
@@ -49,7 +49,7 @@ const projects: Project[] = [
       "Maps each review to a GitHub verdict — approve, comment or request changes — with an AI-generated summary and a suggested test plan.",
       "Diff-first review with an LLM provider layer for Groq and OpenAI, and fallback between providers.",
       "Configured per repository in .pr_review_agent.toml: file filters, skipping trivial changes, inline comments on added lines only, and a cap on comment count.",
-      "Incremental reviews, idempotent delivery protection, filtering of generated files, and replies to review comments.",
+      "Incremental reviews, protection against duplicate delivery, filtering of generated files, and replies to review comments.",
       "Runs with Docker, Railway, Render and GitHub Actions.",
     ],
     tech: ["Python", "FastAPI", "OpenAI"],
@@ -190,7 +190,7 @@ const projects: Project[] = [
     title: "Engineering Newsletter",
     tagline: "12k+ views on software & AI engineering",
     details: [
-      "A professional engineering newsletter on where software engineering, AI, and distributed systems meet.",
+      "A professional newsletter where software engineering, AI, and distributed systems meet.",
       "Published as a LinkedIn newsletter; the newest posts are listed on the Blogs page.",
     ],
     tech: ["Technical writing", "Software & AI Engineering", "Distributed Systems"],
@@ -206,7 +206,7 @@ const OpensInNewTab = () => <span className="sr-only">(opens in new tab)</span>;
    lines; from lg it is one 44px line, with Stack and Links split into their own columns from xl.
    The first column is 32px wide, and the 44px button in it reaches 12px into the row's padding. */
 const ROW_GRID =
-  "grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2 lg:grid-cols-[2rem_17rem_minmax(0,1fr)_2.75rem_12rem] lg:h-11 lg:gap-x-4 lg:py-0 xl:grid-cols-[2rem_17rem_minmax(0,1fr)_2.75rem_11rem_13rem]";
+  "grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-4 py-2 lg:grid-cols-[2rem_17rem_minmax(0,1fr)_2.75rem_12rem] lg:h-11 lg:gap-x-4 lg:py-0 xl:grid-cols-[2rem_17rem_minmax(0,1fr)_2.75rem_11rem_13rem] xl:gap-x-6";
 
 const ProjectRow = ({
   project,
@@ -242,8 +242,17 @@ const ProjectRow = ({
           {project.title}
         </h2>
         <span className="tnum col-start-3 row-start-1 text-xs text-muted-foreground lg:col-start-4 lg:text-right">
-          <span className="sr-only">{project.year ? "Last updated " : "No date"}</span>
-          {project.year ?? "—"}
+          {project.year ? (
+            <>
+              <span className="sr-only">Last updated </span>
+              {project.year}
+            </>
+          ) : (
+            <>
+              <span className="sr-only">Ongoing</span>
+              <span aria-hidden="true">—</span>
+            </>
+          )}
         </span>
         <p
           className="col-span-2 col-start-2 row-start-2 min-w-0 text-sm text-muted-foreground lg:col-span-1 lg:col-start-3 lg:row-start-1 lg:truncate"
@@ -324,7 +333,7 @@ const Projects = () => {
           <PageHeader
             backLink
             title="GitHub & Personal Projects"
-            lede="Flagship backend & AI systems first, followed by remaining public projects newest first. Open a row for the details."
+            lede="Flagship backend & AI systems lead; the rest follow, newest first. Open a row for the details."
             action={
               <Button variant="outline" className="justify-center gap-2" asChild>
                 <a href={`https://github.com/${GITHUB_USER}`} target="_blank" rel="noopener noreferrer">
@@ -343,7 +352,7 @@ const Projects = () => {
           >
             <div
               aria-hidden="true"
-              className="hidden h-10 grid-cols-[2rem_17rem_minmax(0,1fr)_2.75rem_12rem] items-center gap-x-4 border-b border-border/50 bg-muted/40 px-4 text-xs font-medium uppercase tracking-widest text-muted-foreground lg:grid xl:grid-cols-[2rem_17rem_minmax(0,1fr)_2.75rem_11rem_13rem]"
+              className="hidden h-10 grid-cols-[2rem_17rem_minmax(0,1fr)_2.75rem_12rem] items-center gap-x-4 border-b border-border/50 bg-muted/40 px-4 text-xs font-medium uppercase tracking-widest text-muted-foreground lg:grid xl:grid-cols-[2rem_17rem_minmax(0,1fr)_2.75rem_11rem_13rem] xl:gap-x-6"
             >
               <span className="col-start-2">Project</span>
               <span className="col-start-3">What it is</span>

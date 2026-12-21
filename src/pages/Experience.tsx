@@ -77,7 +77,7 @@ const experiences = [
     role: "Senior Software Engineer — Backend, AI & Data",
     period: "Jun 2022 – Present",
     summary:
-      "Building production backend services, AI agent systems, and data infrastructure — FastAPI and Spring Boot microservices, auth/RBAC, multi-tenancy, distributed caching, and async workflows; Pydantic AI agents with evals, guardrails, and human-in-the-loop review; alongside Kafka/Spark pipelines, observability, and cloud cost optimization.",
+      "Building production backend services, AI agent systems, and data infrastructure across FastAPI and Spring Boot microservices, auth/RBAC, multi\u2011tenancy, distributed caching, and async workflows. Also shipping Pydantic AI agents with evals, guardrails, and human\u2011in\u2011the\u2011loop review alongside Kafka/Spark pipelines, observability, and cloud cost optimization.",
     tech: [
       "FastAPI", "Spring Boot", "REST APIs", "Microservices", "System Design", "Hazelcast",
       "Auth & RBAC", "Multi-Tenancy", "Pydantic AI", "AI Agents", "RAG", "Evals",
@@ -89,7 +89,7 @@ const experiences = [
     company: "ZS Associates",
     logo: "/company-logos/zs.svg",
     location: "Pune, India",
-    role: "Software Engineer\u00A02\u00A0— Backend, Data & AI",
+    role: "Software Engineer\u00A02\u00A0— Backend, AI & Data",
     period: "Sep 2021 – Jun 2022",
     summary:
       "Built core Flask backend APIs powering clinical trial analytics alongside Airflow warehouse pipelines, Spark optimization, data modeling, and entity resolution on AWS.",
@@ -154,10 +154,10 @@ const Experience = () => {
                         <img
                           src={exp.logo}
                           alt={`${exp.company} logo`}
-                          className="h-7 w-auto max-w-[120px] object-contain"
+                          className="h-6 w-auto max-w-[110px] object-contain sm:h-7 sm:max-w-[120px]"
                           loading="lazy"
                         />
-                        <h2 className="text-xl sm:text-2xl font-semibold">{exp.company}</h2>
+                        <h2 className="text-lg font-semibold sm:text-2xl">{exp.company}</h2>
                       </div>
                       <p className="tnum text-sm text-muted-foreground">{exp.period}</p>
                     </div>
@@ -226,40 +226,43 @@ const Experience = () => {
           </div>
 
           {/* Same left edge as the role cards above (they sit inside the timeline's pl-10) */}
-          <Reveal delay={0.1} className="mt-12 space-y-6 pl-10">
-            <Card className="p-5 sm:p-7">
-              <div className="flex flex-wrap items-start gap-5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tone-ai-bg text-tone-ai-fg">
-                  <GraduationCap className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold sm:text-2xl">IIT Kharagpur</h2>
-                  <p className="mt-1 font-medium text-balance">Hands-on Approach to AI for Real-World Applications</p>
-                  <p className="tnum mt-1 text-sm text-muted-foreground">
-                    2026 – 2027 (In progress) · 6-month certificate program with capstone · Sponsored by Walmart
-                  </p>
-                </div>
-              </div>
-            </Card>
-
-            <Card className="p-5 sm:p-7">
-              <div className="flex flex-wrap items-start gap-5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tone-frontend-bg text-tone-frontend-fg">
-                  <GraduationCap className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-semibold sm:text-2xl">Shri Vaishnav Institute of Technology and Science</h2>
-                  <p className="mt-1 font-medium text-balance">B.E. (Honours) in Computer&nbsp;Science Engineering</p>
-                  <p className="tnum mt-1 text-sm text-muted-foreground">
-                    Jul 2014 – Jul 2018 · Indore, MP, India
-                  </p>
-                  <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
-                    <FileCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span className="tnum">GATE CSE 2020 · 90th Percentile</span>
+          <Reveal delay={0.1} className="mt-12 pl-10">
+            <h2 className="mb-4 text-xl font-semibold sm:text-2xl">Education</h2>
+            <div className="space-y-6">
+              <Card className="p-5 sm:p-7">
+                <div className="flex flex-wrap items-start gap-5">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tone-ai-bg text-tone-ai-fg">
+                    <GraduationCap className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold sm:text-2xl">IIT Kharagpur</h3>
+                    <p className="mt-1 font-medium text-balance">Hands-on Approach to AI for Real-World Applications</p>
+                    <p className="tnum mt-1 text-sm text-muted-foreground">
+                      2026 – 2027 (In progress) · 6-month certificate program with capstone · Sponsored by Walmart
+                    </p>
                   </div>
                 </div>
-              </div>
-            </Card>
+              </Card>
+
+              <Card className="p-5 sm:p-7">
+                <div className="flex flex-wrap items-start gap-5">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-tone-frontend-bg text-tone-frontend-fg">
+                    <GraduationCap className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold sm:text-2xl">Shri Vaishnav Institute of Technology and Science</h3>
+                    <p className="mt-1 font-medium text-balance">B.E. (Honours) in Computer&nbsp;Science Engineering</p>
+                    <p className="tnum mt-1 text-sm text-muted-foreground">
+                      Jul 2014 – Jul 2018 · Indore, MP, India
+                    </p>
+                    <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
+                      <FileCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="tnum">GATE CSE 2020 · 90th Percentile</span>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </div>
           </Reveal>
         </div>
       </div>

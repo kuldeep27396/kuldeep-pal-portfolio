@@ -63,7 +63,7 @@ export const Stats = () => {
               </span>
               <h3 className="mt-3 text-base font-semibold">Product Builder, end to end</h3>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Backend is my craft. For UI, I design and build with AI-assisted development well enough
+                Backend is my craft. For UI, I design and build with AI-assisted tools well enough
                 to ship — fixing bugs anywhere in the stack and taking whole applications to production
                 single-handedly.
               </p>

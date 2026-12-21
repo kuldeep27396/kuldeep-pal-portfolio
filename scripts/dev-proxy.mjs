@@ -29,7 +29,7 @@ const MAX_AUDIO_BYTES = 3 * 1024 * 1024;
 
 const chatSource = readFileSync(new URL("../api/chat.ts", import.meta.url), "utf8");
 const promptMatch = chatSource.match(/const SYSTEM_PROMPT = `([\s\S]*?)`;/);
-if (!promptMatch) {
+if (!promptMatch || /\\`|\$\{/.test(promptMatch[1])) {
   console.error("[dev-proxy] Could not extract SYSTEM_PROMPT from api/chat.ts.");
   process.exit(1);
 }
