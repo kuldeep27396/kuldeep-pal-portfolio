@@ -26,7 +26,7 @@ const ContactCta = () => (
         <p className="font-hand text-2xl leading-none text-accent dark:text-accent-foreground sm:text-3xl">say hello</p>
         <h2 className="mt-1.5 text-2xl font-semibold sm:text-3xl">Let&rsquo;s talk.</h2>
         <p className="mt-2 max-w-[46ch] text-sm leading-relaxed text-secondary-foreground/75 sm:text-base">
-          Backend systems, AI systems, or data platforms &amp; infrastructure &mdash; I&rsquo;m happy to compare notes.
+          Backend systems, AI systems, or data engineering platforms &amp; infra &mdash; I&rsquo;m happy to compare notes.
         </p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-shrink-0">

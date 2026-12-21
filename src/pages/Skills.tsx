@@ -62,7 +62,7 @@ const skillCategories = [
     skills: ["AI Agents", "Agent Harnesses", "Pydantic AI", "Evals (LLM-as-a-Judge)", "Guardrails", "Human-in-the-Loop", "Multi-Tenant MCP", "LangGraph", "RAG", "Agent Workflows"],
   },
   {
-    title: "Data Platforms & Infrastructure",
+    title: "Data Engineering Platforms & Infra",
     icon: Database,
     description: "Streaming, lakehouse platforms, and batch data infrastructure.",
     tone: "bg-tone-data-bg text-tone-data-fg",
@@ -114,7 +114,7 @@ const Skills = () => {
     <Layout>
       <PageMeta
         title="Tech Stack & Focus Areas"
-        description="Kuldeep Pal’s tech stack: backend engineering, AI engineering & agents, data platforms & infrastructure, cloud, databases, and platform workflow."
+        description="Kuldeep Pal’s tech stack: backend engineering, AI engineering & agents, data engineering platforms & infra, cloud, databases, and platform workflow."
         path="/skills"
       />
       <div className="px-4 sm:px-6">
@@ -122,7 +122,7 @@ const Skills = () => {
           <PageHeader
             backLink
             title="Tech Stack & Focus Areas"
-            lede="The stack I reach for across backend services, AI systems, and data platforms & infrastructure."
+            lede="The stack I reach for across backend services, AI systems, and data engineering platforms & infra."
           />
 
           {/* The categories arrive whole; they never stagger */}

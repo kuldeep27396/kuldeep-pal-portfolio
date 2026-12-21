@@ -130,7 +130,7 @@ const Experience = () => {
           <PageHeader
             backLink
             title="Work Experience"
-            lede="Experience across product companies and consulting environments, focused on software engineering — backend services, production AI systems, and data platforms & infrastructure."
+            lede="Experience across product companies and consulting environments, focused on software engineering — backend services, production AI systems, and data engineering platforms & infra."
           />
 
           <div className="relative">

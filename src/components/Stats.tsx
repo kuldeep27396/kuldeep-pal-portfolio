@@ -30,7 +30,7 @@ const facts = [
   {
     icon: Database,
     tone: "bg-tone-data-bg text-tone-data-fg",
-    title: "Data platforms & infrastructure",
+    title: "Data engineering platforms & infra",
     detail: "Kafka & Spark pipelines, lakehouse, data modeling & FinOps",
     to: "/projects",
     page: "Projects",

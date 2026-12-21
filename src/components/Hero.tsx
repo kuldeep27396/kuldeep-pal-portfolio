@@ -16,7 +16,7 @@ const highlights = [
       "agent harnesses, Pydantic AI, evals & guardrails, MCP, and RAG platforms built for production",
   },
   {
-    title: "Data platforms & infrastructure",
+    title: "Data engineering platforms & infra",
     detail:
       "streaming & batch pipelines, lakehouse & warehousing, cloud infra (AWS/GCP, Kubernetes), and FinOps",
   },
@@ -117,7 +117,7 @@ export const Hero = () => {
 
             <p className="text-measure text-base sm:text-lg text-muted-foreground leading-relaxed">
               I build production software where backend architecture, AI systems, and data infrastructure
-              come together — with end-to-end ownership across APIs, agent harnesses, and data platforms.
+              come together — with end-to-end ownership across APIs, agent harnesses, and data engineering platforms.
             </p>
           </motion.div>
 
