@@ -23,7 +23,7 @@ const ContactCta = () => (
   >
     <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
       <div>
-        <p className="font-hand text-2xl leading-none text-accent sm:text-3xl">say hello</p>
+        <p className="font-hand text-2xl leading-none text-accent dark:text-accent-foreground sm:text-3xl">say hello</p>
         <h2 className="mt-1.5 text-2xl font-semibold sm:text-3xl">Let&rsquo;s talk.</h2>
         <p className="mt-2 max-w-[46ch] text-sm leading-relaxed text-secondary-foreground/75 sm:text-base">
           Backend systems, data platforms, or AI agents &mdash; I&rsquo;m happy to compare notes.

@@ -33,6 +33,21 @@
     <meta name="twitter:image" content="https://kuldeep-pal.in/og.png" />
 
     <meta name="theme-color" content="#f6f3ec" />
+    <!-- Apply an explicit dark choice before the app bundle and its CSS arrive, so a returning
+         reader never sees a light frame flash. Light remains the default when nothing is stored. -->
+    <script>
+      (() => {
+        try {
+          if (window.localStorage.getItem("theme") === "dark") {
+            document.documentElement.classList.add("dark");
+            document.documentElement.style.colorScheme = "dark";
+            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#1c1a18");
+          }
+        } catch {
+          // Storage can be unavailable in private browsing; the app still starts in light mode.
+        }
+      })();
+    </script>
     <!-- Structured data lives here, not in a component: a crawler that never runs scripts
          still reads it. It states only what the page states. -->
     <script type="application/ld+json">

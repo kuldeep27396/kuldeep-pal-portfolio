@@ -1,12 +1,17 @@
 /* eslint-disable react-refresh/only-export-components */
+import { useSyncExternalStore } from "react";
 import { Toaster as Sonner, toast } from "sonner";
+import { themeStore } from "@/lib/theme";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  const theme = useSyncExternalStore(themeStore.subscribe, themeStore.get, () => "light" as const);
+
   return (
     <Sonner
-      theme="light"
+      {...props}
+      theme={theme}
       className="toaster group"
       toastOptions={{
         classNames: {
@@ -17,7 +22,6 @@ const Toaster = ({ ...props }: ToasterProps) => {
           cancelButton: "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
         },
       }}
-      {...props}
     />
   );
 };

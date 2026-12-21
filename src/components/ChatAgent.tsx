@@ -223,7 +223,7 @@ export const ChatAgent = () => {
         {/* Open/close motion runs in CSS on Radix's data-state, so the exit plays before unmount.
             Leaving is quicker than arriving: the overlay 150/150, the panel 200 in and 150 out */}
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-foreground/20 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:duration-150 data-[state=closed]:duration-150" />
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/20 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:duration-150 data-[state=closed]:duration-150" />
 
           <DialogPrimitive.Content className="fixed inset-x-0 bottom-0 z-50 flex h-[92dvh] flex-col overflow-hidden rounded-t-2xl border border-border/70 bg-card shadow-lift data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:slide-in-from-bottom-6 data-[state=closed]:slide-out-to-bottom-6 data-[state=open]:duration-200 data-[state=closed]:duration-150 sm:inset-x-auto sm:right-6 sm:bottom-6 sm:h-[600px] sm:max-h-[calc(100vh-7.5rem)] sm:w-[420px] sm:rounded-2xl">
             {/* Header */}

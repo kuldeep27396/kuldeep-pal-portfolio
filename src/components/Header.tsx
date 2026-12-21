@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Menu } from "lucide-react";
+import { Menu, Moon, Sun } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { SocialRow } from "@/components/SocialRow";
+import { themeStore } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
@@ -29,6 +30,28 @@ const BrandMark = () => (
     </svg>
   </div>
 );
+
+const ThemeToggle = ({ showLabel = false, className }: { showLabel?: boolean; className?: string }) => {
+  const theme = useSyncExternalStore(themeStore.subscribe, themeStore.get, () => "light" as const);
+  const isDark = theme === "dark";
+  const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size={showLabel ? "default" : "icon"}
+      className={cn(showLabel && "w-full justify-between", className)}
+      onClick={themeStore.toggle}
+      aria-label={label}
+      aria-pressed={isDark}
+      title={label}
+    >
+      {isDark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+      {showLabel ? <span aria-hidden="true">{isDark ? "Light mode" : "Dark mode"}</span> : null}
+    </Button>
+  );
+};
 
 export const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -70,6 +93,7 @@ export const Header = () => {
 
           <div className="flex items-center gap-3">
             {/* 14px between the icons, so their 44px hit areas never overlap */}
+            <ThemeToggle className="hidden md:inline-flex" />
             <SocialRow size="sm" className="hidden gap-3.5 md:flex" />
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild>
@@ -87,6 +111,9 @@ export const Header = () => {
               <SheetContent side="right" className="flex w-72 flex-col gap-0 overflow-hidden" id="mobile-nav">
                 <SheetTitle className="sr-only">Navigation</SheetTitle>
                 <SheetDescription className="sr-only">Links to every page and social profile.</SheetDescription>
+                <div className="mt-6 shrink-0 border-b border-border pb-6">
+                  <ThemeToggle showLabel />
+                </div>
                 {/* On a short landscape viewport the sheet still scrolls its links while the
                     close button and social row stay put. */}
                 <div className="mt-6 min-h-0 overflow-y-auto overscroll-contain">

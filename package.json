@@ -11,9 +11,10 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "test": "npm run test:transcribe && npm run test:markdown",
+    "test": "npm run test:transcribe && npm run test:markdown && npm run test:theme",
     "test:transcribe": "node --test scripts/transcribe.test.mjs",
     "test:markdown": "node --test scripts/markdown.test.mjs",
+    "test:theme": "node --test scripts/theme.test.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "preview": "vite preview"
   },
