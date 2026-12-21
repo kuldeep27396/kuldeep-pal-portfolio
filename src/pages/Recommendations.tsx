@@ -167,6 +167,9 @@ const LeadRecommendation = ({ recommendation }: { recommendation: Recommendation
           <button
             onClick={() => setExpanded((value) => !value)}
             aria-expanded={expanded}
+            // Named for whose quote it opens: seven buttons all called "Read full recommendation" tell a
+            // screen-reader user nothing about which one this is
+            aria-label={expanded ? undefined : `Read full recommendation from ${recommendation.name}`}
             className="-my-1 mt-4 inline-flex items-center gap-1 py-3 text-sm font-medium text-primary hover:underline"
           >
             {expanded ? "Show less" : "Read full recommendation"}
@@ -197,7 +200,10 @@ const RecommendationCard = ({ recommendation }: { recommendation: Recommendation
         <div className="mt-auto flex pt-1">
           <Dialog>
             <DialogTrigger asChild>
-              <button className="-my-1 inline-flex items-center gap-1 py-3 text-sm font-medium text-primary hover:underline">
+              <button
+                aria-label={`Read full recommendation from ${recommendation.name}`}
+                className="-my-1 inline-flex items-center gap-1 py-3 text-sm font-medium text-primary hover:underline"
+              >
                 Read full recommendation
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
               </button>
