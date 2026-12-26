@@ -81,6 +81,14 @@ const pairs = [
   ["error text on the page", 1, "destructive", "background", TEXT],
   ["error text on a card", 1, "destructive", "card", TEXT],
   ...TONES.map((tone) => [`tone-${tone} text on its tint`, 1, `tone-${tone}-fg`, `tone-${tone}-bg`, TEXT]),
+  // The featured project cards sit on a tone tint (Projects page). Whatever is read on one of
+  // them must hold on every tone, whichever project is moved onto it next. Terracotta text is
+  // deliberately absent: it falls to 4.23:1 on a tint in dark, so the card's action is an
+  // outline button instead.
+  ...TONES.flatMap((tone) => [
+    [`ink title on a tone-${tone} card`, 1, "foreground", `tone-${tone}-bg`, TEXT],
+    [`outline button edge on a tone-${tone} card`, 1, "input", `tone-${tone}-bg`, EDGE],
+  ]),
   ["field edge on the page", 1, "input", "background", EDGE],
   ["field edge on a card", 1, "input", "card", EDGE],
   ["focus ring on the page", 1, "ring", "background", EDGE],

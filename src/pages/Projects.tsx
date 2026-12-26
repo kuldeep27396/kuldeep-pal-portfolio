@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { ChevronRight, ExternalLink, Github } from "lucide-react";
+import { ChevronRight, ExternalLink, Github, Ticket, type LucideIcon } from "lucide-react";
 import { Layout, PageHeader } from "@/components/layout/Layout";
 import { PageMeta } from "@/components/PageMeta";
 import { Button } from "@/components/ui/button";
@@ -12,52 +12,86 @@ const GITHUB_USER = "kuldeep27396";
 type Project = {
   /** Readable title — never the repository slug */
   title: string;
-  /** One line in the table */
+  /** One line under the title */
   tagline: string;
   /** How it works, in the builder's voice. Every fact comes from the project's own
-      repository — nothing here is invented. Shown when the row is open. */
+      repository or site — nothing here is invented. The highlights on a featured card;
+      what the visitor reads when a table row opens. */
   details: string[];
   tech: string[];
   github?: string;
   /** Where it can be used or read, when that is not the source */
   liveApp?: string;
   liveLabel?: string;
-  /** Year of the last push on GitHub. Flagship backend & AI projects lead; the rest are newest first. */
+  /** Year of the last push on GitHub */
   year?: string;
 };
 
-/* Flagship backend & AI systems pinned first; remaining public projects newest first. */
-const projects: Project[] = [
+/** A project that leads the page as a card. */
+type FeaturedProject = Project & {
+  /** The project's own mark — a solid tile from public/project-logos/, never hotlinked */
+  logo?: string;
+  /** Stands in where there is no logo: an icon that says what the project is, never initials */
+  icon?: LucideIcon;
+  /** One semantic tone (docs/DESIGN.md §2), chosen by what the project is. It is the card's
+      surface and the colour of every text on it but the title. */
+  tone: string;
+};
+
+/* The three to lead with. The third is standing in until a stronger project is ready. */
+const featured: FeaturedProject[] = [
   {
-    title: "Nucleus",
-    tagline: "Self-hosted enterprise AI search",
-    details: [
-      "A multi-tenant internal search engine that a company runs inside its own VPC, with PostgreSQL row-level security deciding what each person may see.",
-      "Hybrid search: PostgreSQL full-text (tsvector) for exact matches and pgvector HNSW for semantic search, ranked together.",
-      "Brings its own LLM: requests route through an internal LLM gateway (LiteLLM proxy, Ollama, Azure or OpenAI) — retention stays under your own provider and account settings.",
-      "Answers must cite their documents, and every query is written to an append-only audit log.",
-    ],
-    tech: ["TypeScript", "PostgreSQL", "pgvector"],
-    github: "https://github.com/kuldeep27396/nucleus-search-engine",
-    year: "2026",
-  },
-  {
-    title: "PR Review Agent",
+    title: "StaffReview",
     tagline: "A GitHub App that reviews pull requests",
     details: [
-      "A FastAPI service behind a GitHub App webhook: it verifies the webhook signature, fetches the pull request, analyses the diff and posts a review.",
-      "Maps each review to a GitHub verdict — approve, comment or request changes — with an AI-generated summary and a suggested test plan.",
-      "Diff-first review with an LLM provider layer for Groq and OpenAI, and fallback between providers.",
-      "Configured per repository in .pr_review_agent.toml: file filters, skipping trivial changes, inline comments on added lines only, and a cap on comment count.",
-      "Incremental reviews, protection against duplicate delivery, filtering of generated files, and replies to review comments.",
-      "Runs with Docker, Railway, Render and GitHub Actions.",
+      "A live GitHub App: it verifies the webhook, reads the diff and posts a review as a GitHub verdict.",
+      "Comments anchor to changed lines only, and prioritise security flaws, logic bugs and broken callers over style.",
+      "An incomplete review is disclosed as partial and never approved; webhook retries never double-post.",
+      "MIT open source, built in public: 32 PRs, 127 tests, 18/18 offline evals — fastest observed review, 10 seconds end to end.",
     ],
-    tech: ["Python", "FastAPI", "OpenAI"],
+    tech: ["Python", "FastAPI", "LangGraph"],
+    logo: "/project-logos/staffreview.png",
+    tone: "bg-tone-ai-bg text-tone-ai-fg",
     github: "https://github.com/kuldeep27396/pr-review-agent",
-    liveApp: "https://github.com/apps/staffreview",
-    liveLabel: "GitHub App",
-    year: "2026",
+    liveApp: "https://staffreview-ai.vercel.app/",
+    liveLabel: "Website",
   },
+  {
+    title: "Paisa",
+    tagline: "Offline expense tracking & bill splitting",
+    details: [
+      "An Android app for expenses and group bill splits: type it, say it in English or Hinglish, or scan a receipt. Works offline, with no account.",
+      "Rules parse first; an optional offline Qwen3 model only fills gaps, and nothing saves until you confirm.",
+      "Group splits, UPI settle-up requests, category budgets and estimated card rewards.",
+      "React Native and Expo app with a FastAPI sync backend; the OpenAPI contract between them is checked for drift in CI.",
+    ],
+    tech: ["React Native", "FastAPI", "On-device AI"],
+    logo: "/project-logos/paisa.png",
+    tone: "bg-tone-frontend-bg text-tone-frontend-fg",
+    github: "https://github.com/kuldeep27396/paisa-android-app",
+    liveApp: "https://paisa-pals.vercel.app/",
+    liveLabel: "Website",
+  },
+  {
+    title: "AIGenius Ticketing",
+    tagline: "Support tickets answered with RAG",
+    details: [
+      "Classifies incoming support tickets and drafts replies grounded in your own documents (RAG).",
+      "Tracks response and resolution SLAs in real time, with automated alerts; the SLA rules live in a YAML file.",
+      "Works with Groq, OpenAI or Z.AI, with automatic fallback between them.",
+      "Deployed on Render. The first visit after a quiet period can take a minute.",
+    ],
+    tech: ["Python", "FastAPI", "RAG"],
+    icon: Ticket,
+    tone: "bg-tone-backend-bg text-tone-backend-fg",
+    github: "https://github.com/kuldeep27396/aigenius-ticketing",
+    liveApp: "https://aigenius-ticketing.onrender.com",
+    liveLabel: "Live",
+  },
+];
+
+/* The rest, newest first. Nucleus is parked at the end for now. */
+const projects: Project[] = [
   {
     title: "ElderLink",
     tagline: "Family health-coordination platform",
@@ -106,21 +140,6 @@ const projects: Project[] = [
     ],
     tech: ["FastAPI", "LangGraph", "Next.js"],
     github: "https://github.com/kuldeep27396/strat-craft-ai-service",
-    year: "2026",
-  },
-  {
-    title: "AIGenius Ticketing",
-    tagline: "Support tickets answered with RAG",
-    details: [
-      "Classifies incoming support tickets and drafts replies grounded in your own documents (RAG).",
-      "Tracks response and resolution SLAs in real time, with automated alerts; the SLA rules live in a YAML file.",
-      "Works with Groq, OpenAI or Z.AI, with automatic fallback between them.",
-      "Deployed on Render. The first visit after a quiet period can take a minute.",
-    ],
-    tech: ["Python", "FastAPI", "RAG"],
-    github: "https://github.com/kuldeep27396/aigenius-ticketing",
-    liveApp: "https://aigenius-ticketing.onrender.com",
-    liveLabel: "Live",
     year: "2026",
   },
   {
@@ -197,10 +216,84 @@ const projects: Project[] = [
     liveApp: "https://www.linkedin.com/newsletters/software-ai-engineering-6983848189787271168/",
     liveLabel: "Newsletter",
   },
+  {
+    title: "Nucleus",
+    tagline: "Self-hosted enterprise AI search",
+    details: [
+      "A multi-tenant internal search engine that a company runs inside its own VPC, with PostgreSQL row-level security deciding what each person may see.",
+      "Hybrid search: PostgreSQL full-text (tsvector) for exact matches and pgvector HNSW for semantic search, ranked together.",
+      "Brings its own LLM: requests route through an internal LLM gateway (LiteLLM proxy, Ollama, Azure or OpenAI) — retention stays under your own provider and account settings.",
+      "Answers must cite their documents, and every query is written to an append-only audit log.",
+    ],
+    tech: ["TypeScript", "PostgreSQL", "pgvector"],
+    github: "https://github.com/kuldeep27396/nucleus-search-engine",
+    year: "2026",
+  },
 ];
 
 /** Every link leaves the site; say so for screen readers. */
 const OpensInNewTab = () => <span className="sr-only">(opens in new tab)</span>;
+
+/** The source link: the quiet one, beside an accent link in a row or an outline button on a card. */
+const SourceLink = ({ project }: { project: Project }) =>
+  project.github ? (
+    <a
+      href={project.github}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Source code for ${project.title} on GitHub (opens in new tab)`}
+      className="link-ink inline-flex h-11 items-center gap-1.5 text-sm font-medium text-foreground"
+    >
+      <Github className="h-4 w-4" aria-hidden="true" />
+      Source
+    </a>
+  ) : null;
+
+/** One of the three that lead the page. The action is an outline button, not a terracotta link:
+    terracotta text does not hold 4.5:1 on every tone in dark (scripts/theme.test.mjs). */
+const FeaturedCard = ({ project }: { project: FeaturedProject }) => {
+  const Icon = project.icon;
+
+  return (
+    <article className={cn("flex flex-col rounded-2xl p-6 shadow-card", project.tone)}>
+      {/* One tile for every mark, so a logo drawn on a white square and an app icon read as a set */}
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-card shadow-soft">
+        {project.logo ? (
+          <img src={project.logo} alt="" width={56} height={56} className="h-full w-full" />
+        ) : (
+          Icon && <Icon className="h-7 w-7" aria-hidden="true" />
+        )}
+      </div>
+
+      <h2 className="mt-5 text-xl font-semibold leading-snug text-foreground">{project.title}</h2>
+      <p className="mt-1.5 text-sm font-medium leading-relaxed">{project.tagline}</p>
+
+      <ul className="mt-4 max-w-[70ch] space-y-2">
+        {project.details.map((detail) => (
+          <li key={detail} className="flex gap-2.5 text-sm leading-relaxed">
+            <span className="mt-[0.65em] h-1 w-1 shrink-0 rounded-full bg-current" aria-hidden="true" />
+            {detail}
+          </li>
+        ))}
+      </ul>
+
+      <p className="mt-5 text-xs font-medium leading-relaxed">{project.tech.join(" · ")}</p>
+
+      <div className="mt-auto flex items-center gap-x-4 pt-6">
+        <SourceLink project={project} />
+        {project.liveApp && (
+          <Button variant="outline" asChild>
+            <a href={project.liveApp} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              {project.liveLabel ?? "Live"}
+              <OpensInNewTab />
+            </a>
+          </Button>
+        )}
+      </div>
+    </article>
+  );
+};
 
 /* One grid for every row, so the columns line up. Phones and tablets stack a row over three
    lines; from lg it is one 44px line, with Stack and Links split into their own columns from xl.
@@ -271,18 +364,7 @@ const ProjectRow = ({
 
         <div className="col-span-2 col-start-2 row-start-3 flex min-w-0 items-center justify-between gap-x-4 lg:col-span-1 lg:col-start-5 lg:row-start-1 lg:justify-end xl:col-start-6">
           <div className="flex shrink-0 items-center gap-x-4">
-            {project.github && (
-              <a
-                href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Source code for ${project.title} on GitHub (opens in new tab)`}
-                className="link-ink inline-flex h-11 items-center gap-1.5 text-sm font-medium text-foreground"
-              >
-                <Github className="h-4 w-4" aria-hidden="true" />
-                Source
-              </a>
-            )}
+            <SourceLink project={project} />
             {project.liveApp && (
               <a
                 href={project.liveApp}
@@ -325,7 +407,7 @@ const Projects = () => {
     <Layout>
       <PageMeta
         title="GitHub & Personal Projects"
-        description="Kuldeep Pal’s public projects: a self-hosted enterprise AI search engine, a GitHub App that reviews pull requests, real-time pipelines and more."
+        description="Kuldeep Pal’s public projects: a GitHub App that reviews pull requests, an offline bill-splitting app, an AI support desk, real-time pipelines and more."
         path="/projects"
       />
       <div className="px-4 sm:px-6">
@@ -333,7 +415,7 @@ const Projects = () => {
           <PageHeader
             backLink
             title="GitHub & Personal Projects"
-            lede="Flagship backend & AI systems lead; the rest follow, newest first. Open a row for the details."
+            lede="Three featured projects lead; the rest follow in the table, newest first. Open a row for the details."
             action={
               <Button variant="outline" className="justify-center gap-2" asChild>
                 <a href={`https://github.com/${GITHUB_USER}`} target="_blank" rel="noopener noreferrer">
@@ -345,10 +427,17 @@ const Projects = () => {
             }
           />
 
+          {/* The trio arrives whole, like the table below it. A card is not a link, so none of them lifts */}
+          <motion.div {...revealSection} className="grid gap-6 lg:grid-cols-3">
+            {featured.map((project) => (
+              <FeaturedCard key={project.title} project={project} />
+            ))}
+          </motion.div>
+
           {/* One box, one height per row, no row above the others. The box arrives whole; nothing in it staggers */}
           <motion.div
             {...revealSection}
-            className="overflow-hidden rounded-xl border border-border/70 bg-card shadow-soft"
+            className="mt-12 overflow-hidden rounded-xl border border-border/70 bg-card shadow-soft sm:mt-16"
           >
             <div
               aria-hidden="true"
