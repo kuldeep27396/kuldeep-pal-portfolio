@@ -157,7 +157,8 @@ Usage: `bg-tone-data-bg text-tone-data-fg` (badge/label pattern).
   fixed header (the one true value — not 16, not 20).
 - Tight groups, generous separation: items inside a group sit closer than the gap between groups.
 - Cards: internal padding `p-5 sm:p-6` (small) or `p-6 sm:p-8` (a large surface: the lead quote,
-  the resume band, the closing band). Nothing else — no card outranks another as "featured".
+  the resume band, the closing band). The featured project cards are `p-6`: a large surface, but
+  cut to a third of the row. Nothing else — within a group, no card outranks another as "featured".
 - **Every inner page closes the same way:** 64px after the last card, the closing band
   (`rounded-2xl`), 48–64px, the footer rule, the brand row. A page never just stops.
 
@@ -222,8 +223,18 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   The menu is never the only route to an inner page.
 - **Card:** the one recipe above. Content order: title, description, meta. No icon-tile
   decorations unless the icon carries information.
-- **Project list:** one table — flagship backend & AI systems pinned first, followed by
-  remaining public projects newest first. All rows live in one bordered rounded box with a column header bar (`Project · What it
+- **Project list:** three featured projects lead as cards; the rest follow in one table, newest
+  first. **Featured cards:** three to a row from 1024px, stacked below, arriving whole. Each is
+  `rounded-2xl p-6 shadow-card` on one semantic tone chosen by what the project is (`tone.ai` for
+  StaffReview, `tone.frontend` for the Paisa app, `tone.backend` for AIGenius Ticketing). The tint
+  is the surface and its own `tone-*-fg` is every text on it but the title, which stays ink —
+  never gray. The card opens with the project's own mark as a 56px solid tile
+  (`public/project-logos/`, never hotlinked); a project without a logo gets the tile with an icon
+  that says what it is, never initials. It carries the highlights only — the website behind the
+  link carries the rest. Its action is an outline button, not a terracotta link: terracotta text
+  falls to 4.23:1 on a tint in dark (`scripts/theme.test.mjs` holds ink and the button edge to
+  their minimums on every tone, so a project can be moved onto any of them). A card is not a
+  link, so it never lifts. **Table:** all remaining rows live in one bordered rounded box with a column header bar (`Project · What it
   is · Year · Stack · Links`, the bar hidden below 1024px and the Stack column below 1280px).
   From 1024px each row is one 44px line on one shared grid; phones stack a row over three lines.
   The chevron is a 44px target that turns when its row opens; one row is open at a time, and the
@@ -278,7 +289,8 @@ keeps to the professional story — no travel, hobbies or lifestyle sections.
   `rounded-lg px-5 py-2.5 text-sm font-medium`, and never under 44px tall. On the closing band the
   secondary is `border-secondary-foreground/40 bg-transparent`.
 - **Links beside an accent link:** `link-ink` — ink text with a hairline underline that fills on
-  hover. One terracotta link per card (Projects: the live app, else the source code).
+  hover. One terracotta link per card (Projects rows: the live app, else the source code). On a
+  tinted surface the accent is an outline button instead, where the tint would undercut it.
 - **Tap targets are at least 44px.** Buttons and icon buttons are `h-11`; inline links use
   `-my-1 py-3`, so the hit area grows without moving the row; icon-only links get an invisible
   rim (`after:absolute after:-inset-1`).
